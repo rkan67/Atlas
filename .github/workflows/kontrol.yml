@@ -20,9 +20,15 @@ jobs:
       - name: PHP-syntaks
         run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: JavaScript-syntaks
-        run: for f in assets/*.js; do node --check "$f"; done
+        run: for f in assets/*.js assets/app/*.js; do node --check "$f"; done
       - name: Sprogtest
         run: node test/sprog-test.cjs
+      - name: Modultest
+        run: node test/moduler-test.cjs
+      - name: Regnetest
+        run: node test/regn-test.cjs
+      - name: Opslagstest
+        run: php test/opslag-test.php
       - name: Siden og databasen starter
         run: |
           php -S 127.0.0.1:8080 >/dev/null 2>&1 &

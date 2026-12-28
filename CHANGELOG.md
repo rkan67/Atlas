@@ -1,5 +1,18 @@
 # Ændringer / Changelog
 
+## 1.12.1 (2026-12-28)
+- Koden i `assets/app.js` er delt op i 15 mindre filer i `assets/app/`. Ingen nye funktioner, og stadig intet byggetrin.
+- Ny automatisk test af, at filerne passer sammen.
+
+## 1.12.0 (2026-12-28)
+- Atlasset starter, selv om serveren er langsom eller ikke svarer, og bruger de senest gemte tal.
+- Del kortet: et link husker korttype, udsnit, årstal, lag og opslag.
+- Gemte billeder får overskrift, signaturforklaring, målestok og kilder.
+- Årstal ved tallene i ranglisten, Sammenlign og temakortet, og kilde ved hvert tal.
+- Søgningen finder navne med stavefejl og uden accenter og læser positioner.
+- Rettet: land og hav kunne blive byttet om på globussens klimakort.
+- Automatiske test af projektion, afstande, positioner, søgning og opslag.
+
 ## 1.11.3 (2026-12-28)
 - Engelsk udgave rettet og gjort færdig: stednavne, fejlbeskeder, tal og klokkeslæt.
 - Engelske opslag bruger engelsk Wikipedia og Wikidata.

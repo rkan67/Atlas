@@ -14,6 +14,7 @@ Det gode gamle skoleatlas som hjemmeside, med oplysninger, der holder sig selv o
 - Dag og nat, vejrkort, tidszoner, havstrømme, jordskælv og vulkaner
 - Flagtavle, bjerge og floder side om side, opdagelsesrejser og forsvarsalliancer
 - *Hvad er her?* for ethvert punkt på jorden, og måling af afstande
+- Del et link til præcis det kort, du ser, eller gem det som billede med overskrift, signaturforklaring, målestok og kilder
 - *Mine steder*: dine egne nåle med noter og fotos, som kun gemmes i din browser
 
 | | |
