@@ -1,5 +1,15 @@
 # Ændringer / Changelog
 
+## 1.13.0 (2026-12-28)
+- Offlinebrug: kort, søgning, historie og klassikere virker, når serveren er stoppet. Hele atlasset kan gemmes under Data.
+- Grafer og klimadiagrammer kan vises som tabel.
+- Kortet kan bruges med tasterne: Enter slår midten op, og skærmlæsere får at vide, hvad der er midt på kortet.
+- Fokus følger med ind i panelet og tilbage igen, når man bruger tasterne.
+
+## 1.12.1 (2026-12-28)
+- Koden i `assets/app.js` er delt op i 15 mindre filer i `assets/app/`. Ingen nye funktioner, og stadig intet byggetrin.
+- Ny automatisk test af, at filerne passer sammen.
+
 ## 1.12.0 (2026-12-28)
 - Atlasset starter, selv om serveren er langsom eller ikke svarer, og bruger de senest gemte tal.
 - Del kortet: et link husker korttype, udsnit, årstal, lag og opslag.

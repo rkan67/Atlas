@@ -33,8 +33,8 @@ header('Vary: Cookie');
 </header>
 <main>
   <div id="ramme">
-    <canvas id="kort" tabindex="0" aria-label="<?= atlas_t('Verdenskort. Brug piletaster til at flytte og plus og minus til at zoome.', $sprog) ?>"></canvas>
-    <canvas id="vind" aria-hidden="true"></canvas>
+    <canvas id="kort" tabindex="0" role="application" aria-label="<?= atlas_t('Verdenskort. Piletaster flytter, plus og minus zoomer, og Enter fortæller, hvad der er midt på kortet.', $sprog) ?>"></canvas>
+    <canvas id="vind" aria-hidden="true"></canvas><div id="sigte" aria-hidden="true"></div><div id="sige" class="sr" role="status"></div>
     <div id="styring">
       <div class="seg" id="stil" role="group" aria-label="<?= atlas_t('Korttype', $sprog) ?>"><button data-stil="fysisk"><?= atlas_t('Fysisk', $sprog) ?></button><button data-stil="politisk"><?= atlas_t('Politisk', $sprog) ?></button><button data-stil="tema"><?= atlas_t('Tema', $sprog) ?></button><button data-stil="klima"><?= atlas_t('Klima', $sprog) ?></button><button data-stil="historisk"><?= atlas_t('Historisk', $sprog) ?></button></div>
       <select id="kvalg" aria-label="<?= atlas_t('Klimakort', $sprog) ?>" hidden><option value="klima"><?= atlas_t('Klimazoner', $sprog) ?></option><option value="plante"><?= atlas_t('Plantebælter', $sprog) ?></option></select>
@@ -61,7 +61,7 @@ header('Vary: Cookie');
     <div id="skilt" hidden></div>
     <div id="fod"><span id="pos"></span><span id="maalestok"><i></i><b></b></span><button id="status" data-vis="data"></button></div>
   </div>
-  <aside id="panel" hidden aria-live="polite"><button id="luk" aria-label="<?= atlas_t('Luk panelet', $sprog) ?>">×</button><div id="indhold"></div></aside>
+  <aside id="panel" hidden aria-label="<?= atlas_t('Opslag', $sprog) ?>"><button id="luk" aria-label="<?= atlas_t('Luk panelet', $sprog) ?>">×</button><div id="indhold"></div></aside>
 </main>
 <dialog id="vindue"></dialog>
 <noscript><?= atlas_t('Atlas kræver JavaScript.', $sprog) ?></noscript>
@@ -78,6 +78,10 @@ header('Vary: Cookie');
 <script src="assets/klassisk.js?v=<?= $v ?>"></script>
 <script src="assets/alliancer.js?v=<?= $v ?>"></script>
 <script src="assets/rejser.js?v=<?= $v ?>"></script>
+<?php // Programmet. Rækkefølgen betyder noget: app.js starter atlasset og skal stå sidst.
+foreach (['faelles', 'grafer', 'opslag', 'soegning', 'tabeller', 'tema', 'klassikere', 'tid', 'uro', 'historisk', 'vejrkort', 'her', 'steder', 'data', 'offline', 'del'] as $del): ?>
+<script src="assets/app/<?= $del ?>.js?v=<?= $v ?>"></script>
+<?php endforeach ?>
 <script src="assets/app.js?v=<?= $v ?>"></script>
 </body>
 </html>
