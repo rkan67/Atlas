@@ -14,8 +14,8 @@ const Kort = (() => {
   // ---- hjælpere
   function opmaal(f) {                       // midte og radius på kuglen, så usynlige ting kan springes over
     const gm = f.geometry, vend = p => { if (G.geoArea({ type: 'Polygon', coordinates: p }) > 6.2832) p.forEach(q => q.reverse()); };
-    if (!f.hd && gm.type === 'Polygon') gm.coordinates = gm.coordinates.map(q => q.slice()), vend(gm.coordinates);   // ellers fyldes hele kloden undtagen landet
-    else if (gm.type === 'MultiPolygon') gm.coordinates = gm.coordinates.map(p => p.map(q => q.slice())), gm.coordinates.forEach(vend);
+    if (!f.hd && gm.type === 'Polygon') gm.coordinates = gm.coordinates.map(q => Regn.polRing(q.slice())), vend(gm.coordinates);   // ellers fyldes hele kloden undtagen landet
+    else if (gm.type === 'MultiPolygon') gm.coordinates = gm.coordinates.map(p => p.map(q => Regn.polRing(q.slice()))), gm.coordinates.forEach(vend);
     const b = G.geoBounds(f);
     let x0 = b[0][0], x1 = b[1][0]; if (x1 < x0) x1 += 360;
     f.m = [((x0 + x1) / 2 + 540) % 360 - 180, (b[0][1] + b[1][1]) / 2];
@@ -381,7 +381,7 @@ const Kort = (() => {
     } }
   }
   const uroVed = (px, py) => { let b = null, bd = 1e9; for (const u of uroPunkter) { const d = Math.hypot(u[0] - px, u[1] - py); if (d < u[2] && d < bd) { bd = d; b = u; } } return b; };
-  const km = (a, b) => G.geoDistance(a, b) * 6371;
+  const km = Regn.km;
   function maalTegn() {
     if (!maal) return;
     const R = '#d6401c', linje = p => ({ type: 'LineString', coordinates: p });
@@ -545,7 +545,7 @@ const Kort = (() => {
   new ResizeObserver(stoerrelse).observe(c.parentElement);
 
   return {
-    v, lag, h, bestil, zoom, til, tilLand, lerred: c,
+    v, lag, h, bestil, laag: () => ({ W, H }), zoom, til, tilLand, lerred: c,
     async hent() {
       const j = u => fetch(u + '?v=' + window.VERSION).then(r => { if (!r.ok) throw Error(AtlasSprog.saetning`${u} mangler`); return r.json(); });
       const [a, b, l, st] = await Promise.all([j('kort/lande_lav.json'), j('kort/lande_hoej.json'), j('kort/lande.json'), j('kort/steder.json')]);

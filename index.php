@@ -52,7 +52,7 @@ header('Vary: Cookie');
         <button id="gem"><?= atlas_t('Gem kort som billede', $sprog) ?></button></div></details>
     </div>
     <div id="overskrift" hidden></div>
-    <div id="zoom"><button id="ind" aria-label="<?= atlas_t('Zoom ind', $sprog) ?>">+</button><button id="ud" aria-label="<?= atlas_t('Zoom ud', $sprog) ?>">−</button><button id="hele" aria-label="<?= atlas_t('Vis hele verden', $sprog) ?>" title="<?= atlas_t('Hele verden (Home)', $sprog) ?>">⌂</button></div>
+    <div id="zoom"><button id="ind" aria-label="<?= atlas_t('Zoom ind', $sprog) ?>">+</button><button id="ud" aria-label="<?= atlas_t('Zoom ud', $sprog) ?>">−</button><button id="hele" aria-label="<?= atlas_t('Vis hele verden', $sprog) ?>" title="<?= atlas_t('Hele verden (Home)', $sprog) ?>">⌂</button><button id="del1" aria-label="<?= atlas_t('Del eller gem kortet', $sprog) ?>" title="<?= atlas_t('Del eller gem kortet (P)', $sprog) ?>"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v8h14v-8"/></svg></button></div>
     <div id="forklaring" hidden></div>
     <div id="hoejre"><div id="maalboks" hidden></div><div id="dagboks" hidden></div></div>
     <div id="vejrboks" class="bund" hidden><button id="wspil" class="knap h"><?= atlas_t('Afspil', $sprog) ?></button><div><output id="wtid"></output></div><input id="wskyd" type="range" min="0" max="40" step="1" value="0" aria-label="<?= atlas_t('Tidspunkt i prognosen', $sprog) ?>"><button id="wluk" class="knap"><?= atlas_t('Afslut', $sprog) ?></button></div>
@@ -70,6 +70,7 @@ header('Vary: Cookie');
 <script src="assets/sprog.js?v=<?= $v ?>"></script>
 <script>document.getElementById('sprogvalg').onchange = e => AtlasSprog.skift(e.target.value);</script>
 <script src="assets/geo.js?v=<?= $v ?>"></script>
+<script src="assets/regn.js?v=<?= $v ?>"></script>
 <script src="assets/kort.js?v=<?= $v ?>"></script>
 <script src="assets/hjaelp.js?v=<?= $v ?>"></script>
 <script src="assets/mine.js?v=<?= $v ?>"></script>
