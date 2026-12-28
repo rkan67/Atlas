@@ -571,14 +571,14 @@ final class Atlas
         // Grundtal fra Natural Earth, så atlasset også virker, før nettet er spurgt første gang.
         foreach (self::lande() as $k => $l) {
             if ($l['bef']) {
-                $tal['SP.POP.TOTL'][$k] = $l['bef'];
-                if ($l['areal'] > 0) $tal['EN.POP.DNST'][$k] = [$l['bef'][0] / $l['areal'], $l['bef'][1]];
+                $tal['SP.POP.TOTL'][$k] = [$l['bef'][0], $l['bef'][1], 1];      // 1: grundtal, ikke hentet fra nettet
+                if ($l['areal'] > 0) $tal['EN.POP.DNST'][$k] = [$l['bef'][0] / $l['areal'], $l['bef'][1], 1];
             }
             if ($l['bnp']) {
-                $tal['NY.GDP.MKTP.CD'][$k] = $l['bnp'];
-                if ($l['bef']) $tal['NY.GDP.PCAP.CD'][$k] = [$l['bnp'][0] / $l['bef'][0], $l['bnp'][1]];
+                $tal['NY.GDP.MKTP.CD'][$k] = [$l['bnp'][0], $l['bnp'][1], 1];
+                if ($l['bef']) $tal['NY.GDP.PCAP.CD'][$k] = [$l['bnp'][0] / $l['bef'][0], $l['bnp'][1], 1];
             }
-            if ($l['areal'] > 0) $tal['AG.SRF.TOTL.K2'][$k] = [$l['areal'], 0];
+            if ($l['areal'] > 0) $tal['AG.SRF.TOTL.K2'][$k] = [$l['areal'], 0, 1];
         }
         foreach ($db->query('SELECT * FROM tal') as $x) {
             if (isset(self::TAL[$x['kode']]) && $x['kode'] !== self::FAST) $tal[$x['kode']][$x['land']] = [(float)$x['vaerdi'], (int)$x['aar']];

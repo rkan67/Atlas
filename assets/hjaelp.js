@@ -38,7 +38,11 @@ Kortet kan vises fladt eller som globus. Det flade kort er tegnet i Equal Earth-
 - Flere navne kommer frem, jo mere du zoomer ind.
 - Nederst til venstre står musens position i grader og minutter og en målestok.
 ## Lag
-Under Lag slår du byer, floder og søer, have og bjerge, gradnet og verdensarv til og fra. Her kan du også gemme kortet som billede.
+Under Lag slår du byer, floder og søer, have og bjerge, gradnet og verdensarv til og fra. Her kan du også dele eller gemme kortet.
+## Del eller gem kortet
+Tryk på pilen under zoomknapperne, eller brug tasten P.
+- Linket åbner det samme kort hos en anden: korttype, udsnit, årstal, lag og det åbne opslag. Dine egne steder kommer ikke med.
+- Billedet får overskrift, signaturforklaring, målestok og kilder. Ret overskriften, eller lad feltet stå tomt.
 ## Flere eller færre byer
 Under Lag vælger du, hvor mange byer der er med:
 - Få: kun verdens større byer. Hurtigst.
@@ -298,6 +302,7 @@ Som registret bagerst i det gamle atlas: lande, byer, floder, søer, have, bjerg
 - Åbn med Register i menuen eller tasten N.
 - Skriv i søgefeltet, vælg en kategori, eller klik på et forbogstav.
 - Der søges både på dansk og engelsk, så "Danube" finder Donau.
+- Søgefeltet øverst finder også navne med stavefejl og læser positioner, fx 55.68, 12.57 eller 55°41′ N, 12°34′ Ø.
 - Klik på et navn for at se det på kortet. Floder og søer fremhæves med rødt i hele deres længde.`],
 ['Mål afstand', `
 Mål afstanden mellem to eller flere steder, fx København til New York eller en hel rundrejse.
@@ -364,7 +369,7 @@ Grænserne følger Natural Earth. Omstridte områder kan se anderledes ud i andr
 * L|Zoom til det valgte land
 * 1 til 8|Europa, Asien, Afrika, Nordamerika, Sydamerika, Oceanien, Antarktis, Norden
 * 0 eller Home|Hele verden
-* Ctrl+S|Gem kortet som billede
+* P eller Ctrl+S|Del eller gem kortet
 * Esc|Luk opslaget eller stop målingen
 ## Når kortet er valgt
 * Piletaster|Flytter kortet
@@ -373,6 +378,8 @@ Bogstaverne bruges uden Ctrl, fordi browseren selv bruger fx Ctrl+N og Ctrl+T.`]
 ['Fejlfinding', `
 ## Atlasset starter ikke
 - Åbn tjek.php i samme mappe. Siden viser, om serveren mangler noget, og hvad du skal gøre.
+## Serveren svarer ikke
+- Kortet, søgningen, de historiske kort og klassikerne virker stadig. Atlasset viser de senest gemte tal og prøver selv igen hvert halve minut.
 ## Tallene bliver ikke hentet
 - Åbn Data. Under hver kilde står, hvad der gik galt.
 - "Kilden svarede med fejl 403" fra Wikidata betyder ofte, at kontaktoplysningen mangler. Skriv din e-mail ved kontakt i filen app/config.php.

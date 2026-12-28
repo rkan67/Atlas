@@ -23,6 +23,10 @@ jobs:
         run: for f in assets/*.js; do node --check "$f"; done
       - name: Sprogtest
         run: node test/sprog-test.cjs
+      - name: Regnetest
+        run: node test/regn-test.cjs
+      - name: Opslagstest
+        run: php test/opslag-test.php
       - name: Siden og databasen starter
         run: |
           php -S 127.0.0.1:8080 >/dev/null 2>&1 &

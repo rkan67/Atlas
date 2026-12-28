@@ -15,7 +15,8 @@
   };
   let L = {}, S = [], D = null, arv = [], valgt = null, by = null, visning = null, fok = null, nr = 0;
   const husk = (() => { try { return JSON.parse(localStorage.atlas || '{}'); } catch { return {}; } })();
-  const gem = (k, v) => { husk[k] = v; try { localStorage.atlas = JSON.stringify(husk); } catch {} };
+  let laas = false;                          // åbnes et delt link, må det ikke ændre brugerens egne valg
+  const gem = (k, v) => { if (laas) return; husk[k] = v; try { localStorage.atlas = JSON.stringify(husk); } catch {} };
   const DELE = { Europa: [14, 54, 3.9], Asien: [90, 32, 2], Afrika: [18, 2, 2.3], Nordamerika: [-95, 48, 1.9], Sydamerika: [-60, -22, 2.3], Oceanien: [152, -22, 2.4], Antarktis: [0, -85, 1.6], Norden: [12, 65, 5.2] };
   const NORDEN = ['DNK', 'NOR', 'SWE', 'FIN', 'ISL', 'FRO', 'GRL', 'ALA'];
   const TEMA = ['#fff7bc', '#fee391', '#fec44f', '#fe9929', '#ec7014', '#cc4c02', '#8c2d04'];
@@ -33,6 +34,10 @@
   const dato = t => new Date(t * 1000).toLocaleDateString(AtlasSprog.locale, { day: 'numeric', month: 'short', year: 'numeric' });
   const mOver = h => h < 0 ? AtlasSprog.saetning`${tal(-h)} m under havets overflade` : AtlasSprog.saetning`${tal(h)} m over havet`;
   const landLink = k => L[k] ? AtlasSprog.skabelon`<button class="link" data-land="${k}">${esc(L[k].n)}</button>` : '';
+  const wbLink = (k, l) => `https://data.worldbank.org/indicator/${k}` + (l ? `?locations=${L[l].i2.toUpperCase()}` : '');
+  const kildeT = (k, l) => { const v = D.tal[k] && D.tal[k][l]; return !v ? '' : AtlasSprog.tekst('Kilde:') + ' ' + (k === AREAL ? 'world-countries' : v[2] ? 'Natural Earth' : AtlasSprog.tekst('Verdensbanken')) + (v[1] ? ', ' + v[1] : ''); };
+  const aarSpan = a => { const y = a.map(v => v[1]).filter(Boolean); if (!y.length) return ''; const x = Math.min(...y), z = Math.max(...y); return x === z ? String(z) : x + '–' + z; };
+  const kildeK = k => k === AREAL ? 'world-countries' : [...new Set(Object.values(D.tal[k] || {}).map(v => v[2] ? 'Natural Earth' : AtlasSprog.tekst('Verdensbanken')))].sort().reverse().join(', ');
   const rang = (k, l) => { if (!L[l].selv) return null; const v = vaerdi(k, l); if (v === null) return null; let r = 1, n = 0; for (const q in D.tal[k]) if (L[q] && L[q].selv) { n++; if (D.tal[k][q][0] > v) r++; } return [r, n]; };
 
   // ================================================= panel og vinduer
@@ -105,7 +110,7 @@
       <h3>Land og folk</h3><dl>${rk(AtlasSprog.tekst('Hovedstad'), hb ? l.hs.map((h, i) => i ? esc(byN(h)) : AtlasSprog.skabelon`<button class="link" data-sted="${hb.i}">${esc(byN(h))}</button>`).join(', ') || esc(AtlasSprog.sted(hb)) : esc(l.hs.map(byN).join(', ')))}${rk(AtlasSprog.tekst('Verdensdel'), esc(AtlasSprog.tekst(l.kd) + (l.sub && l.sub !== l.kd ? ` (${AtlasSprog.tekst(l.sub)})` : '')))}${rk(AtlasSprog.tekst('Officielle sprog'), li(l.sprog))}${rk(AtlasSprog.tekst('Nabolande'), l.naboer.map(landLink).filter(Boolean).join(', ') || (k === 'ATA' ? '' : AtlasSprog.tekst('Ingen landegrænser')))}${rk(AtlasSprog.tekst('Klokken'), z.length ? AtlasSprog.skabelon`<span data-ur="${esc(hb ? naerZone(k, hb) : z[0])}">${ur(hb ? naerZone(k, hb) : z[0])}</span>${z.length > 1 ? AtlasSprog.html(' <small>(landet har flere tidszoner)</small>') : ''}` : '')}</dl>
       <h3>Styre</h3><dl>${rk(AtlasSprog.tekst('Styreform'), li(f.form))}${rk(AtlasSprog.tekst('Statsoverhoved'), li(f.stat))}${rk(AtlasSprog.tekst('Regeringschef'), li(f.reg))}${f.form || f.stat ? '' : AtlasSprog.html('<dt>Styre</dt><dd>Hentes fra Wikidata ved næste opdatering</dd>')}</dl>
       ${aFor(k).length ? AtlasSprog.skabelon`<h3>Forsvarsalliancer</h3><p>${aFor(k).map(id => { const q = AL[id], y = q.m[aLand(id, k)]; return AtlasSprog.skabelon`<button class="link" data-alp="${id}"><i class="farve" style="background:${q.f}"></i>${esc(q.n)}</button>${y ? AtlasSprog.skabelon` <small>(${id === 'nato' || id === 'csto' ? AtlasSprog.tekst('med siden') : AtlasSprog.tekst('fra')} ${y}${(q.passiv || {})[k] ? ', ' + AtlasSprog.tekst('deltager ikke') : ''})</small>` : (q.passiv || {})[k] ? AtlasSprog.html(' <small>(deltager ikke)</small>') : ''}`; }).join(AtlasSprog.html('<br>'))}</p>` : ''}
-      <h3>Tal og udvikling</h3><table class="tal"><tr><th>Tal</th><th class="r">Værdi</th><th class="r">Plads</th></tr>${Object.keys(D.def).map(q => { const v = D.tal[q] && D.tal[q][k]; if (!v) return ''; const r = rang(q, k); return AtlasSprog.skabelon`<tr data-graf="${q}" tabindex="0"><td>${esc(D.def[q].n)}</td><td class="r">${esc(fmt(q, v[0]))}${q === 'NY.GDP.PCAP.CD' && D.kurser && D.kurser.r.USD ? AtlasSprog.skabelon`<small>ca. ${tal(Math.round(v[0] / D.kurser.r.USD / 1000) * 1000)} kr.</small>` : ''}${v[1] ? AtlasSprog.skabelon`<small>${v[1]}</small>` : ''}</td><td class="r">${r ? r[0] + (DANSK ? '.' : '') : '–'}</td></tr>`; }).join('')}</table><div id="lgraf"></div>
+      <h3>Tal og udvikling</h3><table class="tal"><tr><th>Tal</th><th class="r">Værdi</th><th class="r">Plads</th></tr>${Object.keys(D.def).map(q => { const v = D.tal[q] && D.tal[q][k]; if (!v) return ''; const r = rang(q, k); return AtlasSprog.skabelon`<tr data-graf="${q}" tabindex="0"><td>${esc(D.def[q].n)}</td><td class="r" title="${esc(kildeT(q, k))}">${esc(fmt(q, v[0]))}${q === 'NY.GDP.PCAP.CD' && D.kurser && D.kurser.r.USD ? AtlasSprog.skabelon`<small>ca. ${tal(Math.round(v[0] / D.kurser.r.USD / 1000) * 1000)} kr.</small>` : ''}${v[1] ? AtlasSprog.skabelon`<small>${v[1]}</small>` : ''}</td><td class="r">${r ? r[0] + (DANSK ? '.' : '') : '–'}</td></tr>`; }).join('')}</table><div id="lgraf"></div>
       <h3>Praktisk</h3><dl>${rk(AtlasSprog.tekst('Valuta'), l.valuta.map(c => esc(valutaNavn(c)) + kurs(c[0])).join(AtlasSprog.html('<br>')))}${rk(AtlasSprog.tekst('Højeste punkt'), f.top ? esc(f.top[0]) + (f.top[1] ? ` (${tal(f.top[1])} m)` : '') : '')}${rk(AtlasSprog.tekst('Kørsel i'), f.side ? /venstre/i.test(f.side[0]) ? AtlasSprog.tekst('Venstre side') : AtlasSprog.tekst('Højre side') : '')}${rk(AtlasSprog.tekst('Telefonkode'), esc(l.tlf))}${rk(AtlasSprog.tekst('Internetdomæne'), esc(l.tld))}${rk(AtlasSprog.tekst('ISO-koder'), `${l.i2.toUpperCase()} / ${k}`)}</dl>
       ${hb ? AtlasSprog.skabelon`<h3>Vejret i ${esc(AtlasSprog.sted(hb))}</h3><div id="lvejr"><p class="vent">Henter vejret …</p></div>` : ''}
       <div id="lwiki"><p class="vent">Henter fra Wikipedia …</p></div>
@@ -113,7 +118,7 @@
       ${steder.length ? AtlasSprog.skabelon`<h3>UNESCO’s verdensarv (${steder.length})</h3><div class="liste">${steder.map(([a, i]) => AtlasSprog.skabelon`<button class="rk" data-arv="${i}"><span>${esc(arvNavn(a))}</span><small>${a.aar || ''}</small></button>`).join('')}</div>` : ''}
       <p class="kilde">Kilder: Verdensbanken (CC BY 4.0), Wikidata (CC0), Natural Earth, world-countries (ODbL)${D.kurser ? AtlasSprog.html(', <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>') : ''}</p>`);
     mLand(k, mit); $('#zl').onclick = () => Kort.tilLand(k); $('#sl').onclick = () => sammen(k);
-    const visGraf = q => { if (q === AREAL) { $$('[data-graf]', ind).forEach(e => e.classList.toggle('valgt', e.dataset.graf === q)); $('#lgraf').innerHTML = AtlasSprog.html('<p class="vent">Arealet er et fast tal, så der er ingen udvikling at vise.</p>'); return; } $$('[data-graf]', ind).forEach(e => e.classList.toggle('valgt', e.dataset.graf === q)); const e = $('#lgraf'); e.innerHTML = AtlasSprog.html('<p class="vent">Henter udviklingen …</p>'); fyld('lgraf', mit, api('historik', { land: k, k: q }), (d, el) => { if ($('.valgt', ind).dataset.graf === q) graf(el, [{ n: l.n, f: '#1e4678', p: d.p }], q); }); };
+    const visGraf = q => { if (q === AREAL) { $$('[data-graf]', ind).forEach(e => e.classList.toggle('valgt', e.dataset.graf === q)); $('#lgraf').innerHTML = AtlasSprog.html('<p class="vent">Arealet er et fast tal, så der er ingen udvikling at vise.</p>'); return; } $$('[data-graf]', ind).forEach(e => e.classList.toggle('valgt', e.dataset.graf === q)); const e = $('#lgraf'); e.innerHTML = AtlasSprog.html('<p class="vent">Henter udviklingen …</p>'); fyld('lgraf', mit, api('historik', { land: k, k: q }), (d, el) => { if ($('.valgt', ind).dataset.graf === q) { graf(el, [{ n: l.n, f: '#1e4678', p: d.p }], q); el.insertAdjacentHTML('beforeend', AtlasSprog.skabelon`<p class="kilde" style="margin-top:4px">Kilde: <a href="${wbLink(q, k)}" target="_blank" rel="noopener">Verdensbanken</a>, ${esc(D.def[q].f)}</p>`); } }); };
     $$('[data-graf]', ind).forEach(e => { e.onclick = () => visGraf(e.dataset.graf); e.onkeydown = t => { if (t.key === 'Enter') visGraf(e.dataset.graf); }; });
     if ($('[data-graf]', ind)) visGraf('SP.POP.TOTL' in D.tal && D.tal['SP.POP.TOTL'][k] ? 'SP.POP.TOTL' : $('[data-graf]', ind).dataset.graf);
     if (hb) fyld('lvejr', mit, api('vejr', { land: k }), vejrHtml);
@@ -158,7 +163,7 @@
   }
 
   // ================================================= register og søgning
-  const rens = s => s.toLowerCase().normalize('NFD').replace(/(?<!a)[\u0300-\u036f]/g, '').normalize('NFC');
+  const rens = Regn.rens, fold = Regn.fold;
   const bog = s => s.replace(/å/g, 'a').replace(/ø/g, 'o').replace(/æ/g, 'ae');   // engelsk alfabet: Århus står under A
   let reg = [];
   const iNiveau = q => q[0] !== 'b' || (niv ? !q.n || q.n >= niv : !q[9]);
@@ -168,10 +173,33 @@
     reg = [...Object.values(L).map(l => ({ n: l.n, a: [l.en, l.da, l.k], t: 'l', id: l.k, art: l.selv ? AtlasSprog.tekst('Land') : AtlasSprog.tekst('Område'), l: AtlasSprog.tekst(l.kd), v: 9e9 })),
       ...S.filter(iNiveau).map(q => ({ n: AtlasSprog.sted(q), a: [q[8], q[1]], t: 'moig'.includes(q[0]) ? 'm' : q[0], id: q.i, art: q[7] && q[0] === 'b' ? AtlasSprog.tekst('Hovedstad') : q[0] === 't' ? AtlasSprog.saetning`Bjerg, ${tal(q[5])} m` : ART[q[0]], l: L[q[4]] ? L[q[4]].n : posT(q[2], q[3]), v: q[5] + (q[0] === 'b' ? 0 : 6e5 - q[6] * 5e4) })),
       ...arv.map((a, i) => ({ n: arvNavn(a), a: [a.en, a.n], t: 'arv', id: i, art: AtlasSprog.tekst('Verdensarv'), l: a.l.map(k => L[k] && L[k].n).filter(Boolean).join(', '), v: 1e4 }))];
-    reg.forEach(r => { const u = r.n.replace(/^[^\p{L}\d]+/u, '') || r.n; r.s = rens(u); r.sa = [...new Set(r.a.filter(Boolean).map(rens))].filter(x => x !== r.s); if (!DANSK) { const b = bog(r.s); if (b !== r.s) r.sa.push(b); } r.o = u; delete r.a; }); reg.sort((a, b) => c.compare(a.o, b.o)); reg.forEach((r, i) => r.ix = i);
+    reg.forEach(r => { const u = r.n.replace(/^[^\p{L}\d]+/u, '') || r.n; r.s = rens(u); r.sa = [...new Set(r.a.filter(Boolean).map(rens))].filter(x => x !== r.s); const u1 = [r.s, ...r.sa], u2 = u1.map(fold); r.b = u2.every((x, i) => x === u1[i]) ? null : [...new Set(u2)]; r.o = u; delete r.a; }); reg.sort((a, b) => c.compare(a.o, b.o)); reg.forEach((r, i) => r.ix = i);
   }
-  const find = (q, kun) => { q = rens(q.trim()); const a = [], b = []; for (const r of reg) { if (kun && !kun(r)) continue; if (r.s.startsWith(q) || r.sa.some(x => x.startsWith(q))) a.push(r); else if (r.s.includes(q) || r.sa.some(x => x.includes(q))) b.push(r); } return [a, b]; };
-  const aabn = r => r.t === 'l' ? land(r.id) : r.t === 'arv' ? visArv(r.id, true) : sted(r.id);
+  // 0: samme navn, 1: begynder med, 2: indeholder, 9: ikke fundet. En halv lægges til, når det kun passer uden særlige bogstaver.
+  function passer(r, q, qf) {
+    if (r.s === q || r.sa.includes(q)) return 0; if (r.s.startsWith(q) || r.sa.some(x => x.startsWith(q))) return 1; if (r.s.includes(q) || r.sa.some(x => x.includes(q))) return 2;
+    if (r.b) { if (r.b.includes(qf)) return .5; if (r.b.some(x => x.startsWith(qf))) return 1.5; if (r.b.some(x => x.includes(qf))) return 2.5; }
+    else if (qf !== q) { if (r.s === qf || r.sa.includes(qf)) return .5; if (r.s.startsWith(qf) || r.sa.some(x => x.startsWith(qf))) return 1.5; }
+    return 9;
+  }
+  function ligner(q, kun, antal = 8) {       // bedste gæt ved stavefejl
+    q = fold(rens(q.trim())); const n = q.length; if (n < 4) return []; let max = n < 6 ? 1 : n < 9 ? 2 : 3; const u = [];
+    for (const r of reg) {
+      if (kun && !kun(r)) continue; let d = 9;
+      for (const x of r.b || [r.s, ...r.sa]) { d = Math.min(d, Regn.afstand(q, x, max)); if (n >= 6 && x.length > n) d = Math.min(d, Regn.afstand(q, x.slice(0, n), max - 1) + .5); }
+      if (d <= max) u.push([d, r]);
+    }
+    u.sort((a, b) => a[0] - b[0] || b[1].v - a[1].v); return u.filter(a => a[0] <= u[0][0] + .5).slice(0, antal).map(a => a[1]);
+  }
+  const find = (q, kun) => { q = rens(q.trim()); const qf = fold(q), a = [], b = []; for (const r of reg) { if (kun && !kun(r)) continue; const p = passer(r, q, qf); if (p < 2) a.push(r); else if (p < 9) b.push(r); } return a.length || b.length ? [a, b] : [ligner(q, kun, 40), []]; };
+  function bedst(q, antal) {                 // de bedste forslag uden at sortere hele registret
+    q = rens(q.trim()); const qf = fold(q), u = [];
+    for (const r of reg) {
+      const p = passer(r, q, qf); if (p === 9) continue; if (u.length === antal) { const s = u[antal - 1]; if (p > s[0] || p === s[0] && r.v <= s[1].v) continue; u.pop(); }
+      let i = u.length; while (i && (p < u[i - 1][0] || p === u[i - 1][0] && r.v > u[i - 1][1].v)) i--; u.splice(i, 0, [p, r]);
+    } return u.map(a => a[1]);
+  }
+  const aabn = r => r.t === 'xy' ? her(r.g, 12) : r.t === 'l' ? land(r.id) : r.t === 'arv' ? visArv(r.id, true) : sted(r.id);
   let rb = '', rk0 = '', rq = '', rant = 200;
   function register() {
     vis('register', AtlasSprog.skabelon`<h2>Navneregister</h2><p class="under">${tal(reg.length)} navne med beliggenhed</p><div class="felter"><input type="search" id="rs" placeholder="Søg i registret" value="${esc(rq)}" aria-label="Søg i registret"><select id="rk" aria-label="Kategori">${[['', AtlasSprog.tekst('Alle navne')], ['l', AtlasSprog.tekst('Lande og områder')], ['b', AtlasSprog.tekst('Byer')], ['f', AtlasSprog.tekst('Floder')], ['s', AtlasSprog.tekst('Søer')], ['h', AtlasSprog.tekst('Have og stræder')], ['t', AtlasSprog.tekst('Bjergtoppe')], ['m', AtlasSprog.tekst('Bjergkæder, ørkener og øer')], ['arv', AtlasSprog.tekst('UNESCO’s verdensarv')]].map(o => AtlasSprog.skabelon`<option value="${o[0]}"${o[0] === rk0 ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div><div class="abc">${['Alle', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ...(DANSK ? 'ÆØÅ' : '')].map(b => AtlasSprog.skabelon`<button data-b="${b === 'Alle' ? '' : b}" aria-pressed="${(b === 'Alle' ? '' : b) === rb}">${esc(b === 'Alle' ? AtlasSprog.tekst(b) : b)}</button>`).join('')}</div><div class="liste" id="rl"></div>`);
@@ -187,8 +215,8 @@
   }
   const sf = $('#soeg'), fl = $('#forslag'); let sv = -1, sr = [];
   const lukF = () => { fl.hidden = true; sf.setAttribute('aria-expanded', false); };
-  function forslag() { const q = sf.value; if (q.trim().length < 1) return lukF(); let [a, b] = find(q); const qr = rens(q.trim()), ens = r => r.s === qr || !DANSK && r.sa.includes(qr), o = (x, y) => ens(y) - ens(x) || y.v - x.v; sr = [...a.sort(o), ...b.sort(o)].slice(0, 12); sv = sr.length ? 0 : -1;
-    fl.innerHTML = sr.length ? sr.map((r, i) => AtlasSprog.skabelon`<button role="option" data-f="${i}" aria-selected="${i === sv}" tabindex="-1"><span>${esc(r.n)}</span><small>${esc(r.art)}${r.t !== 'l' ? ', ' + esc(r.l) : ''}</small></button>`).join('') : AtlasSprog.html('<p class="vent" style="padding:4px 12px">Ingen navne passer. Prøv en anden stavemåde.</p>'); fl.hidden = false; sf.setAttribute('aria-expanded', true); }
+  function forslag() { const q = sf.value; if (q.trim().length < 1) return lukF(); const g = Regn.koord(q); let gaet = false; sr = bedst(q, g ? 6 : 12); if (!sr.length && !g) { sr = ligner(q); gaet = sr.length > 0; } if (g) sr.unshift({ t: 'xy', g, n: posT(...g), art: AtlasSprog.tekst('Position'), l: AtlasSprog.tekst('Hvad er der her?') }); sv = sr.length ? 0 : -1;
+    fl.innerHTML = sr.length ? (gaet ? AtlasSprog.html('<p class="vent" style="padding:6px 12px 2px;margin:0">Mente du:</p>') : '') + sr.map((r, i) => AtlasSprog.skabelon`<button role="option" data-f="${i}" aria-selected="${i === sv}" tabindex="-1"><span>${esc(r.n)}</span><small>${esc(r.art)}${r.t !== 'l' ? ', ' + esc(r.l) : ''}</small></button>`).join('') : AtlasSprog.html('<p class="vent" style="padding:4px 12px">Ingen navne passer. Prøv en anden stavemåde.</p>'); fl.hidden = false; sf.setAttribute('aria-expanded', true); }
   const tag = i => { if (!sr[i]) return; lukF(); sf.value = ''; sf.blur(); aabn(sr[i]); };
   sf.oninput = forslag; sf.onfocus = forslag; sf.onblur = () => setTimeout(lukF, 180); fl.onpointerdown = e => { const b = e.target.closest('[data-f]'); if (b) { e.preventDefault(); tag(+b.dataset.f); } };
   sf.onkeydown = e => { if (e.key === 'Enter') tag(sv); else if (e.key === 'Escape') { sf.value = ''; sf.blur(); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sv = Math.max(0, Math.min(sr.length - 1, sv + (e.key === 'ArrowDown' ? 1 : -1))); $$('button', fl).forEach((b, i) => { b.setAttribute('aria-selected', i === sv); if (i === sv) b.scrollIntoView({ block: 'nearest' }); }); } };
@@ -196,12 +224,14 @@
   // ================================================= rangliste, sammenligning, dagens land
   let rgV = 1, rgS = true, rgD = '';
   const temaValg = v => { const g = {}; for (const k in D.def) (g[D.def[k].g] ??= []).push(k); return Object.entries(g).map(([n, a]) => AtlasSprog.skabelon`<optgroup label="${esc(n)}">${a.map(k => AtlasSprog.skabelon`<option value="${k}"${k === v ? ' selected' : ''}>${esc(D.def[k].n)}</option>`).join('')}</optgroup>`).join(''); };
+  const temaListe = v => { $('#tema').innerHTML = temaValg(D.def[v] ? v : 'EN.POP.DNST') + AtlasSprog.skabelon`<optgroup label="Politik"><option value="${ALLI}"${v === ALLI ? ' selected' : ''}>Forsvarsalliancer</option></optgroup>`; };
   const iDel = (k, d) => !d || (d === 'Norden' ? NORDEN.includes(k) : L[k].kd === d);
   function rangliste(k = husk.rang || 'AG.SRF.TOTL.K2') {
+    if (!D.def[k]) k = AREAL;
     gem('rang', k);
     const a = Object.entries(D.tal[k] || {}).filter(([q]) => L[q] && (!rgS || L[q].selv) && iDel(q, rgD)).sort((p, q) => (q[1][0] - p[1][0]) * rgV), mx = Math.max(...a.map(q => Math.abs(q[1][0])));
     vis('rang', AtlasSprog.skabelon`<h2>Rangliste</h2><p class="under">${esc(D.def[k].f)}</p><div class="felter"><select id="gk" aria-label="Sortér efter">${temaValg(k)}</select><div class="to"><select id="gd" aria-label="Verdensdel"><option value="">Hele verden</option>${Object.keys(DELE).map(d => AtlasSprog.skabelon`<option value="${esc(d)}"${d === rgD ? ' selected' : ''}>${esc(AtlasSprog.tekst(d))}</option>`).join('')}</select><button class="knap" id="gv">${rgV > 0 ? AtlasSprog.tekst('Største først') : AtlasSprog.tekst('Mindste først')}</button></div><label><input type="checkbox" id="gs"${rgS ? ' checked' : ''} style="width:auto"> Kun selvstændige stater</label></div>
-      <div class="liste rang">${a.map(([q, v], i) => AtlasSprog.skabelon`<button class="rk" data-land="${q}"><small>${i + 1}${DANSK ? '.' : ''}</small><span>${esc(L[q].n)}</span><span>${esc(fmt(k, v[0]))}</span><i class="bar" style="width:${Math.max(.5, Math.abs(v[0]) / mx * 100)}%"></i></button>`).join('') || AtlasSprog.html('<p class="vent">Tallene er ikke hentet endnu. Åbn Data for at hente dem.</p>')}</div><div class="knapper"><button class="knap" id="gc">Kopiér listen</button></div>`);
+      <div class="liste rang">${a.map(([q, v], i) => AtlasSprog.skabelon`<button class="rk" data-land="${q}"><small>${i + 1}${DANSK ? '.' : ''}</small><span>${esc(L[q].n)}</span><span title="${esc(kildeT(k, q))}">${esc(fmt(k, v[0]))}${v[1] ? AtlasSprog.skabelon` <em class="aar">${v[1]}</em>` : ''}</span><i class="bar" style="width:${Math.max(.5, Math.abs(v[0]) / mx * 100)}%"></i></button>`).join('') || AtlasSprog.html('<p class="vent">Tallene er ikke hentet endnu. Åbn Data for at hente dem.</p>')}</div><div class="knapper"><button class="knap" id="gc">Kopiér listen</button></div><p class="kilde">Kilde: ${k === AREAL ? esc(kildeK(k)) : AtlasSprog.skabelon`<a href="${wbLink(k)}" target="_blank" rel="noopener">${esc(kildeK(k))}</a>`}. ${k === AREAL ? '' : AtlasSprog.tekst('Årstallet viser, hvor gammelt hvert tal er.')}</p>`);
     $('#gk').onchange = e => rangliste(e.target.value); $('#gd').onchange = e => { rgD = e.target.value; rangliste(k); }; $('#gv').onclick = () => { rgV = -rgV; rangliste(k); }; $('#gs').onchange = e => { rgS = e.target.checked; rangliste(k); };
     $('#gc').onclick = async e => { const t = a.map(([q, v], i) => [i + 1, L[q].n, DANSK ? String(v[0]).replace('.', ',') : String(v[0]), v[1] || ''].join('\t')).join('\n'); try { await navigator.clipboard.writeText([AtlasSprog.tekst('Nr.'), AtlasSprog.tekst('Land'), D.def[k].n, AtlasSprog.tekst('År')].join('\t') + '\n' + t); } catch { const x = document.createElement('textarea'); x.value = t; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); } e.target.textContent = AtlasSprog.tekst('Kopieret'); };
   }
@@ -211,10 +241,10 @@
     const valg = v => Object.values(L).sort((p, q) => C.compare(p.n, q.n)).map(l => AtlasSprog.skabelon`<option value="${l.k}"${l.k === v ? ' selected' : ''}>${esc(l.n)}</option>`).join('');
     const r = (n, p, q) => p || q ? AtlasSprog.skabelon`<tr><td>${esc(p || '–')}</td><td>${n}</td><td>${esc(q || '–')}</td></tr>` : '', j = x => (x || []).map(AtlasSprog.tekst).join(', '), si = x => x.side ? /venstre/i.test(x.side[0]) ? AtlasSprog.tekst('Venstre side') : AtlasSprog.tekst('Højre side') : '';
     const tr = q => { const p = vaerdi(q, a), s = vaerdi(q, b); if (p === null && s === null) return ''; const m = Math.max(Math.abs(p || 0), Math.abs(s || 0)) || 1, g = p > 0 && s > 0 ? Math.max(p, s) / Math.min(p, s) : 0;
-      const c = (v, st) => AtlasSprog.skabelon`<td class="${st ? 'st' : ''}">${v === null ? '–' : esc(fmt(q, v, true))}<div class="bar" style="width:${v === null ? 0 : Math.max(1, Math.abs(v) / m * 100)}%"></div></td>`; return AtlasSprog.skabelon`<tr>${c(p, p > s)}<td>${esc(D.def[q].n)}${g >= 1.1 ? AtlasSprog.skabelon`<br><small>${tal(g, g < 10 ? 1 : 0)} gange</small>` : ''}</td>${c(s, s > p)}</tr>`; };
+      const c = (v, st, l) => AtlasSprog.skabelon`<td class="${st ? 'st' : ''}" title="${esc(kildeT(q, l))}">${v === null ? '–' : esc(fmt(q, v, true))}${v !== null && D.tal[q][l][1] ? AtlasSprog.skabelon` <em class="aar">${D.tal[q][l][1]}</em>` : ''}<div class="bar" style="width:${v === null ? 0 : Math.max(1, Math.abs(v) / m * 100)}%"></div></td>`; return AtlasSprog.skabelon`<tr>${c(p, p > s, a)}<td>${esc(D.def[q].n)}${g >= 1.1 ? AtlasSprog.skabelon`<br><small>${tal(g, g < 10 ? 1 : 0)} gange</small>` : ''}</td>${c(s, s > p, b)}</tr>`; };
     const mit = vis('sammen', AtlasSprog.skabelon`<h2>Sammenlign lande</h2><div class="felter"><div class="to"><select id="ma" aria-label="Første land">${valg(a)}</select><select id="mb" aria-label="Andet land">${valg(b)}</select></div><button class="knap" id="mo">Byt om</button></div>
       <table class="sml"><tr><td><img src="flag/${A.i2}.svg" alt=""></td><td></td><td><img src="flag/${B.i2}.svg" alt=""></td></tr>${r(AtlasSprog.tekst('Hovedstad'), A.hs.map(byN).join(', '), B.hs.map(byN).join(', '))}${r(AtlasSprog.tekst('Verdensdel'), AtlasSprog.tekst(A.kd), AtlasSprog.tekst(B.kd))}${r(AtlasSprog.tekst('Styreform'), j(fa.form), j(fb.form))}${r(AtlasSprog.tekst('Statsoverhoved'), j(fa.stat), j(fb.stat))}${r(AtlasSprog.tekst('Sprog'), j(A.sprog), j(B.sprog))}${r(AtlasSprog.tekst('Valuta'), A.valuta.map(valutaNavn).join(', '), B.valuta.map(valutaNavn).join(', '))}${r(AtlasSprog.tekst('Kørsel i'), si(fa), si(fb))}${r(AtlasSprog.tekst('Telefonkode'), A.tlf, B.tlf)}${Object.keys(D.def).map(tr).join('')}</table>
-      <h3>Udvikling</h3><div class="felter"><select id="mk" aria-label="Tal i grafen">${temaValg(k)}</select></div><div id="mg"><p class="vent">Henter udviklingen …</p></div>`);
+      <h3>Udvikling</h3><div class="felter"><select id="mk" aria-label="Tal i grafen">${temaValg(k)}</select></div><div id="mg"><p class="vent">Henter udviklingen …</p></div><p class="kilde">Kilder: Verdensbanken (CC BY 4.0), Wikidata (CC0), world-countries (ODbL). Hold musen over et tal for at se dets kilde.</p>`);
     $('#ma').onchange = e => sammen(e.target.value, b, k); $('#mb').onchange = e => sammen(a, e.target.value, k); $('#mo').onclick = () => sammen(b, a, k);
     const hent = q => q === AREAL ? $('#mg').innerHTML = AtlasSprog.html('<p class="vent">Arealet er et fast tal, så der er ingen udvikling at vise.</p>') : fyld('mg', mit, Promise.all([api('historik', { land: a, k: q }), api('historik', { land: b, k: q })]), ([p, s], el) => { if ($('#mk').value === q) graf(el, [{ n: A.n, f: '#2f6db0', p: p.p }, { n: B.n, f: '#c96a0c', p: s.p }], q); });
     $('#mk').onchange = e => { k = e.target.value; $('#mg').innerHTML = AtlasSprog.html('<p class="vent">Henter udviklingen …</p>'); hent(k); }; hent(k);
@@ -262,13 +292,13 @@
     if (s !== 'historisk' && hi) { Kort.v.stil = s; hSlut(); } const nyH = s === 'historisk' && !hi; Kort.v.stil = s; if (nyH) hStart(); gem('stil', s); $$('#stil button').forEach(b => b.setAttribute('aria-pressed', b.dataset.stil === s)); $('#tema').hidden = $('#rejs').hidden = s !== 'tema'; if (s !== 'tema' && rejse) rejsSlut(); const f = $('#forklaring'); f.hidden = s !== 'tema'; $('#kvalg').hidden = s !== 'klima'; f.classList.toggle('zoner', s === 'klima' || s === 'tema' && k === ALLI); if (visning === 'alliance' && !(s === 'tema' && k === ALLI)) luk(); if (s === 'klima') return zKort($('#kvalg').value); if (visning === 'klima') luk();
     if (s !== 'tema') return Kort.bestil(); gem('tema', k); if (k === ALLI) { $('#rejs').hidden = true; if (rejse) rejsSlut(); return aKort(); } if (rejse) return rejse.k === k ? rejsTegn() : rejs(k);
     const a = Object.entries(D.tal[k] || {}).filter(([q]) => L[q] && L[q].f && (!fok || fok.has(q))).map(q => q[1][0]).sort((p, q) => p - q);
-    temaFarver(k, a, q => vaerdi(k, q));
+    temaFarver(k, a, q => vaerdi(k, q), kildeK(k) + (t => t ? ', ' + t : '')(aarSpan(Object.entries(D.tal[k] || {}).filter(([q]) => L[q] && (!fok || fok.has(q))).map(q => q[1]))));
   }
-  function temaFarver(k, a, hent) {          // a: alle værdier i stigende orden, hent: landets værdi
+  function temaFarver(k, a, hent, kilde) {          // a: alle værdier i stigende orden, hent: landets værdi
     const f = $('#forklaring'), n = Math.min(7, a.length), gr = []; for (let i = 1; i < n; i++) gr.push(a[Math.floor(i * a.length / n)]);
     const c = v => { let i = 0; while (i < gr.length && v >= gr[i]) i++; return i; }, fa = i => TEMA[n > 1 ? Math.round(i * 6 / (n - 1)) : 3], F = v => fmt(k, v, true).replace(' ' + AtlasSprog.tekst(D.def[k].e || '¤'), '').replace(DANSK ? / \$$/ : /\$/, '');
     Kort.tema(q => { const v = hent(q); return v === null ? '#d6d6d2' : fa(c(v)); });
-    f.innerHTML = AtlasSprog.skabelon`<b>${esc(D.def[k].n)}${D.def[k].e ? ` (${esc(AtlasSprog.tekst(D.def[k].e))})` : ''}</b>` + (n ? Array.from({ length: n }, (_, i) => AtlasSprog.skabelon`<div><i style="background:${fa(i)}"></i>${F(i ? gr[i - 1] : a[0])} – ${F(i < n - 1 ? gr[i] : a[a.length - 1])}</div>`).join('') + AtlasSprog.html('<div><i style="background:#d6d6d2"></i>Ingen tal</div>') : AtlasSprog.html('<div>Tallene er ikke hentet endnu</div>'));
+    f.innerHTML = AtlasSprog.skabelon`<b>${esc(D.def[k].n)}${D.def[k].e ? ` (${esc(AtlasSprog.tekst(D.def[k].e))})` : ''}</b>` + (n ? Array.from({ length: n }, (_, i) => AtlasSprog.skabelon`<div><i style="background:${fa(i)}"></i>${F(i ? gr[i - 1] : a[0])} – ${F(i < n - 1 ? gr[i] : a[a.length - 1])}</div>`).join('') + AtlasSprog.html('<div><i style="background:#d6d6d2"></i>Ingen tal</div>') : AtlasSprog.html('<div>Tallene er ikke hentet endnu</div>')) + (n && kilde ? AtlasSprog.skabelon`<small>${esc(kilde)}</small>` : '');
   }
 
   // ================================================= forsvarsalliancer (et emne under Tema)
@@ -466,9 +496,9 @@
     if (rTid) return rejsStop(); if (rejse.aar >= rejse.d.til) rejsAar(rejse.d.fra); $('#rspil').textContent = AtlasSprog.tekst('Pause');
     rTid = setInterval(() => { rejsAar(rejse.aar + 1); if (rejse.aar >= rejse.d.til) rejsStop(); }, +$('#rfart').value);
   }
-  async function rejs(k) {
+  async function rejs(k, oensk) {
     if (wk) vejrSkift(false); if (k === AREAL) { rejsSlut(); stil('tema', k); return vindue(AtlasSprog.html('<div class="dbund"><h2>Areal kan ikke rejse i tid</h2><p>Arealet er et fast tal. Vælg et andet emne til tidsrejsen. Vil du se, hvordan grænserne har ændret sig, så vælg Historisk over kortet.</p></div>')); }
-    const mit = ++rNr, b = $('#rejs'), spil = !!rTid, aar = rejse && rejse.aar; rejsStop(); b.disabled = true; b.textContent = AtlasSprog.tekst('Henter …');
+    const mit = ++rNr, b = $('#rejs'), spil = !!rTid, aar = oensk || rejse && rejse.aar; rejsStop(); b.disabled = true; b.textContent = AtlasSprog.tekst('Henter …');
     try {
       const d = await api('rejse', { k }); if (mit !== rNr) return;
       rejse = { k, d, aar: aar || d.fra }; const s = $('#rskyd'); s.min = d.fra; s.max = d.til; $('#rejseboks').hidden = false; $('#ramme').classList.add('rejser'); b.setAttribute('aria-pressed', true); rejsTegn(); if (spil || !aar) rejsSpil();
@@ -637,12 +667,13 @@
     if (hTid) return hStop(); if (hi.i >= hi.aar.length - 1) hAar(0, true); $('#hspil').textContent = AtlasSprog.tekst('Pause');
     hTid = setInterval(() => { if (hi.i >= hi.aar.length - 1) return hStop(); hAar(hi.i + 1, true); }, 2600);
   }
+  let hOensk = null;                         // årstal fra et delt link
   async function hStart() {
     if (wk) vejrSkift(false);
     $('#histboks').hidden = false; $('#ramme').classList.add('rejser');
     if (!hStart.d) { statusTekst(AtlasSprog.tekst('Henter det historiske atlas …')); try { hStart.d = await fetch('kort/historie/navne.json?v=' + window.VERSION).then(r => { if (!r.ok) throw Error(AtlasSprog.tekst('Filerne mangler')); return r.json(); }); } catch (e) { stil('fysisk'); return vindue(AtlasSprog.skabelon`<div class="dbund"><h2>Det historiske atlas kunne ikke hentes</h2><p>${esc(e.message)}</p></div>`); } if (!koerer) rolig(); }
     if (Kort.v.stil !== 'historisk') return;
-    hi = { aar: hStart.d.aar, navne: hStart.d.navne, i: 0, fs: null, valgt: null, nutid: false, byer: false }; $('#hskyd').max = hi.aar.length - 1; Kort.vaelg(null); Kort.maerk(null); visning = 'hist'; const i = hi.aar.indexOf(husk.haar ?? 1400); await hAar(i < 0 ? 30 : i);
+    hi = { aar: hStart.d.aar, navne: hStart.d.navne, i: 0, fs: null, valgt: null, nutid: false, byer: false }; $('#hskyd').max = hi.aar.length - 1; Kort.vaelg(null); Kort.maerk(null); visning = 'hist'; const i = hi.aar.indexOf(hOensk ?? husk.haar ?? 1400); await hAar(i < 0 ? 30 : i);
   }
   function hSlut() { hStop(); hNr++; hi = null; Kort.hist(null); $('#histboks').hidden = true; $('#ramme').classList.toggle('rejser', !!rejse); if (['hist', 'rige', 'hsted'].includes(visning)) luk(); }
   const hAreal = v => v >= 1e6 ? tal(v / 1e6, 1) + ' ' + AtlasSprog.tekst('mio.') + ' km²' : tal(Math.round(v / 1e3) * 1e3 || Math.round(v)) + ' km²';
@@ -759,7 +790,7 @@
   }
   const omv = g => [g[0] > 0 ? g[0] - 180 : g[0] + 180, -g[1]];
   function retning(a, b) {                   // kompasretning fra a mod b
-    const r = Math.PI / 180, d = (b[0] - a[0]) * r, y = Math.sin(d) * Math.cos(b[1] * r), x = Math.cos(a[1] * r) * Math.sin(b[1] * r) - Math.sin(a[1] * r) * Math.cos(b[1] * r) * Math.cos(d); return RETN((Math.atan2(y, x) / r + 360) % 360);
+    return RETN(Regn.kurs(a, b));
   }
   const naermest = (g, ok, n = 1, max = 1e9) => { const u = []; for (const q of S) if (ok(q)) { const d = Kort.km(g, [q[2], q[3]]); if (d <= max && (u.length < n || d < u[u.length - 1][0])) { u.push([d, q]); u.sort((a, b) => a[0] - b[0]); if (u.length > n) u.pop(); } } return u; };
   const kmT = d => d < 10 ? tal(d, 1) + ' km' : tal(d) + ' km';
@@ -892,9 +923,9 @@
   // ================================================= data og opdatering
   let koerer = false;
   const statusTekst = t => $('#status').textContent = t;
-  function rolig() { const m = D.kilder.filter(k => k.hentet).map(k => k.hentet), f = D.kilder.filter(k => k.fejl).length; statusTekst(m.length ? AtlasSprog.saetning`Data hentet ${dato(Math.max(...m))}${f ? AtlasSprog.saetning` · ${f} kilder svarede ikke` : ''}` : AtlasSprog.tekst('Data fra nettet er ikke hentet endnu')); }
+  function rolig() { if (D.uden) return statusTekst(D.uden > 1 ? AtlasSprog.saetning`Serveren svarer ikke. Viser tal gemt ${dato(D.uden)}` : AtlasSprog.tekst('Serveren svarer ikke. Viser grundtal')); const m = D.kilder.filter(k => k.hentet).map(k => k.hentet), f = D.kilder.filter(k => k.fejl).length; statusTekst(m.length ? AtlasSprog.saetning`Data hentet ${dato(Math.max(...m))}${f ? AtlasSprog.saetning` · ${f} kilder svarede ikke` : ''}` : AtlasSprog.tekst('Data fra nettet er ikke hentet endnu')); }
   async function opdater(tving) {
-    if (koerer) return; koerer = true; let ko = 0, ny = 0;
+    if (koerer || D.uden) return; koerer = true; let ko = 0, ny = 0;
     const a = D.kilder.filter(k => tving || k.hent);
     for (let i = 0; i < a.length; i++) {
       statusTekst(AtlasSprog.saetning`Henter ${i + 1} af ${a.length}: ${a[i].navn} …`);
@@ -906,10 +937,10 @@
   }
   function data() {
     const st = ind.scrollTop, samme = visning === 'data';
-    vis('data', AtlasSprog.skabelon`<h2>Data</h2><p class="under">Atlasset henter selv nye tal, når de gemte bliver for gamle. Alle kilder er gratis.</p><div class="knapper"><button class="knap h" id="op"${koerer ? ' disabled' : ''}>${koerer ? AtlasSprog.tekst('Henter …') : AtlasSprog.tekst('Opdatér alt nu')}</button></div>${D.kilder.some(k => k.fejl) ? AtlasSprog.html('<div class="besked">Nogle kilder svarede ikke. De gamle tal bruges imens, og atlasset prøver selv igen senere.</div>') : ''}
+    vis('data', AtlasSprog.skabelon`<h2>Data</h2>${D.uden ? AtlasSprog.html('<div class="besked"><b>Serveren svarer ikke.</b> Kort, søgning, historie og klassikere virker, men vejr, opslag på Wikipedia og nye tal gør ikke. Atlasset prøver selv igen hvert halve minut.<div class="knapper"><button class="knap" id="opi">Prøv igen</button><a class="knap" href="tjek.php">Åbn tjek.php</a></div></div>') : ''}<p class="under">Atlasset henter selv nye tal, når de gemte bliver for gamle. Alle kilder er gratis.</p><div class="knapper"><button class="knap h" id="op"${koerer ? ' disabled' : ''}>${koerer ? AtlasSprog.tekst('Henter …') : AtlasSprog.tekst('Opdatér alt nu')}</button></div>${D.kilder.some(k => k.fejl) ? AtlasSprog.html('<div class="besked">Nogle kilder svarede ikke. De gamle tal bruges imens, og atlasset prøver selv igen senere.</div>') : ''}
       <table class="tal"><tr><th>Data</th><th class="r">Hentet</th></tr>${D.kilder.map(k => AtlasSprog.skabelon`<tr><td>${esc(k.navn)}<small>${esc(AtlasSprog.tekst(k.fra))}${k.antal ? ', ' + AtlasSprog.saetning`${tal(k.antal)} poster` : ''}</small>${k.fejl ? AtlasSprog.skabelon`<small style="color:#a0280f">${esc(AtlasSprog.fejl(k.fejl))}</small>` : ''}</td><td class="r">${k.hentet ? dato(k.hentet) : AtlasSprog.tekst('Ikke endnu')}</td></tr>`).join('')}</table>
       <h3>Om Atlas</h3><p>Version ${esc(D.version)}<br>Copyright © Rasmus Andersen</p><p>Atlas er fri software under licensen <a href="LICENSE" target="_blank">GNU AGPL 3.0</a>. Du må bruge, ændre og dele det på licensens vilkår. Der følger ingen garanti med.</p><p class="under">Kort og data har deres egne licenser, se <a href="LAES-MIG.txt" target="_blank">LAES-MIG.txt</a>.</p>${/^https?:\/\//.test(D.kildekode || '') ? AtlasSprog.skabelon`<div class="knapper"><a class="knap" href="${esc(D.kildekode)}" target="_blank" rel="noopener">Hent kildekoden</a></div>` : ''}`);
-    if (samme) ind.scrollTop = st; $('#op').onclick = () => { opdater(true); data(); };
+    if (samme) ind.scrollTop = st; if ($('#opi')) $('#opi').onclick = async e => { e.target.disabled = true; try { await startProev(); } catch { if (e.target.isConnected) { e.target.disabled = false; e.target.textContent = AtlasSprog.tekst('Svarer stadig ikke'); } } }; $('#op').onclick = () => { opdater(true); data(); };
   }
 
   // ================================================= hjælp
@@ -938,13 +969,101 @@
     if (!koerer) rolig();
   }
   $('#niveau').onchange = e => byer(+e.target.value);
-  function gemBillede() { Kort.tegnNu(); const a = Kort.lerred, u = document.createElement('canvas'); u.width = a.width; u.height = a.height; const g = u.getContext('2d'), f = a.width / a.clientWidth; g.drawImage(a, 0, 0); if (wk && wk.vind) g.drawImage(Kort.vindLaerred, 0, 0, a.width, a.height); g.scale(f, f); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(0, a.clientHeight - 22, 330, 22); g.fillStyle = '#333'; g.font = '12px sans-serif'; g.fillText(($('#overskrift b') && fok ? $('#overskrift b').textContent + ' – ' : '') + (hi ? AtlasSprog.tekst('Verden') + ' ' + aarT(hi.aar[hi.i]) + ' – ' : '') + (Kort.v.stil === 'tema' ? ($('#tema').value === ALLI ? aValgt ? AL[aValgt].n : AtlasSprog.tekst('Forsvarsalliancer') : D.def[$('#tema').value].n) + (rejse ? ' ' + rejse.aar : '') + ' – ' : Kort.v.stil === 'klima' ? KLASSISK[$('#kvalg').value].navn + ' – ' : '') + 'Atlas, © Rasmus Andersen', 8, a.clientHeight - 7); u.toBlob(b => { const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = AtlasSprog.tekst('atlas-kort') + '.png'; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); }); } $('#gem').onclick = gemBillede;
+  // ================================================= del eller gem kortet
+  const LAGK = { b: 'byer', v: 'vand', n: 'natur', g: 'net', a: 'arv' }, ryd = n => +n.toFixed(3);
+  // Linket: først opslaget som før (#land=DNK), derefter kortets indstillinger som &navn=værdi
+  function linkLav() {
+    const h = location.hash.slice(1).split('&')[0], v = Kort.v, u = [['k', v.stil], ['m', [ryd(v.lon), ryd(v.lat), ryd(v.k)].join()], ['l', Object.keys(LAGK).filter(k => Kort.lag[LAGK[k]]).join('') || '0'], ['n', niv]];
+    if (v.globus) u.push(['g', 1]); if ($('#del').value) u.push(['d', Object.keys(DELE).indexOf($('#del').value) + 1]);
+    if (v.stil === 'tema') { u.push(['t', $('#tema').value]); if (rejse) u.push(['y', rejse.aar]); if ($('#tema').value === ALLI && aValgt) u.push(['al', aValgt]); }
+    if (v.stil === 'klima') { u.push(['q', $('#kvalg').value]); if (zFrem) u.push(['z', zFrem[1]]); } if (hi) u.push(['y', hi.aar[hi.i]]);
+    if (Kort.lag.dag) u.push(['dn', dTid ? Math.round(dTid / 6e4) : 1]); if (tzLag) u.push(['tz', 1]); if (strPaa) u.push(['s', 1]); if (uro) u.push(['u', uro.per]);
+    if (wk) u.push(['w', wk.felt + (wk.d ? ',' + wk.d.tid : '')]); if (visning === 'rejser') u.push(['r', opdValgt ?? 'alle']);
+    const opslag = { land: 'land', sted: 'sted', punkt: 'her' }[visning]; return location.origin + location.pathname + '#' + [opslag && h.startsWith(opslag + '=') ? h : 'kort', ...u.map(([a, b]) => a + '=' + encodeURIComponent(b).replace(/%2C/g, ','))].join('&');
+  }
+  function linkLaes() {                      // [opslag, indstillinger eller null]
+    const af = t => { try { return decodeURIComponent(t); } catch { return ''; } }, [h, ...r] = location.hash.slice(1).split('&'), o = {}; for (const q of r) { const i = q.indexOf('='); if (i > 0) o[q.slice(0, i)] = af(q.slice(i + 1)); }
+    return o.k ? [af(h), o] : [af(location.hash.slice(1)), null];   // gamle links har ingen indstillinger
+  }
+  const vente = async (ok, ms = 8000) => { const t = Date.now(); while (!ok() && Date.now() - t < ms) await new Promise(r => setTimeout(r, 60)); };
+  async function linkBrug(o) {               // alt i linket kontrolleres, så et forkert link højst giver standardkortet
+    laas = true;
+    try {
+      if (o.l !== undefined) for (const k in LAGK) { Kort.lag[LAGK[k]] = o.l.includes(k); const i = $(`[data-lag=${LAGK[k]}]`); if (i) i.checked = Kort.lag[LAGK[k]]; }
+      if (['0', '1000', '5000', '15000'].includes(o.n) && +o.n !== niv) await byer(+o.n);
+      globus(o.g === '1'); verdensdel(Object.keys(DELE)[o.d - 1] || '', false); if (Kort.lag.dag !== !!o.dn) dag(!!o.dn); if (+o.dn > 1) { const t = new Date(+o.dn * 6e4); if (!isNaN(t)) { dTid = t; dagVis(); } }
+      const k = ['fysisk', 'politisk', 'tema', 'klima', 'historisk'].includes(o.k) ? o.k : 'fysisk';
+      if (k === 'tema' && (Object.hasOwn(D.def, o.t || '') || o.t === ALLI)) $('#tema').value = o.t; if (k === 'klima') { $('#kvalg').value = o.q === 'plante' ? 'plante' : 'klima'; }
+      if (k === 'historisk') hOensk = +o.y; stil(k); if (k === 'historisk') { await vente(() => hi && hi.fs); hOensk = null; }
+      if (k === 'klima' && /^\d+$/.test(o.z) && KLASSISK[$('#kvalg').value].zoner[+o.z]) { await vente(() => zKort.v === $('#kvalg').value); await zPanel($('#kvalg').value, +o.z); }
+      if (k === 'tema' && $('#tema').value === ALLI) aPanel(Object.hasOwn(AL, o.al || '') ? o.al : undefined); else if (k === 'tema' && +o.y > 1900 && $('#tema').value !== AREAL) await rejs($('#tema').value, +o.y);
+      if (strPaa !== !!o.s) strSkift(!!o.s); if (o.tz) await tidSkift(true); if (['dag', 'uge', 'maaned'].includes(o.u)) { uroSkift(true); uro.per = o.u; $('#uper').value = o.u; uHent('s'); }
+      if (o.r !== undefined) opdagelser(/^\d+$/.test(o.r) && REJSER[+o.r] ? +o.r : undefined);
+      if (o.w) { const [f, t] = o.w.split(','); vejrSkift(true); if (Object.hasOwn(WF, f)) wk.felt = f; const n = Math.round((+t - Date.now() / 1000) / 10800); if (n > 0 && n <= 40) wGaa(n); wPanel(); }
+    } catch (e) { console.warn(e); } finally { laas = false; }
+  }
+  function linkUdsnit(o) { const [a, b, k] = (o.m || '').split(',').map(Number); if (Math.abs(a) <= 180 && Math.abs(b) <= 90 && k > 0) Kort.til(a, b, Math.max(1, Math.min(220, k)), true); }
+
+  function kortNavn() {                      // forslag til overskrift
+    const d = $('#del').value ? AtlasSprog.tekst($('#del').value) : '', s = Kort.v.stil, t = $('#tema').value;
+    if (visning === 'rejser' && opdValgt !== null) return REJSER[opdValgt].n + ', ' + REJSER[opdValgt].aar; if (wk && wk.d) return WF[wk.felt].n + ', ' + wT(wk.d.tid); if (hi) return AtlasSprog.tekst('Verden') + ' ' + aarT(hi.aar[hi.i]);
+    const n = s === 'tema' ? t === ALLI ? aValgt ? AL[aValgt].n : AtlasSprog.tekst('Forsvarsalliancer') : D.def[t].n + (rejse ? ' ' + rejse.aar : '') : s === 'klima' ? KLASSISK[$('#kvalg').value].navn : uro ? AtlasSprog.tekst('Jordskælv og vulkaner') : strPaa ? AtlasSprog.tekst('Havstrømme') : '';
+    return d && n ? d + ': ' + n : d || n || (valgt && L[valgt] ? L[valgt].n : AtlasSprog.tekst('Verden'));
+  }
+  function forklar() {                       // signaturforklaringen som [{t: overskrift, r: [[farve, tekst, form]], g: farveskala}]
+    const u = [], f = $('#forklaring'), s = Kort.v.stil;
+    if (!f.hidden && (s === 'tema' || s === 'klima')) {
+      let r = $$('div,button', f).filter(e => $('i', e) && !$('div,button', e)); const v = r.filter(e => e.getAttribute('aria-pressed') === 'true'); if (v.length) r = v;
+      u.push({ t: $('b', f).textContent, r: r.map(e => [getComputedStyle($('i', e)).backgroundColor, e.textContent.trim()]) });
+    }
+    if (wk && wk.d) { const F = WF[wk.felt]; u.push({ t: `${F.n} (${F.e})`, g: F.s.map(q => q[1]), fra: tal(F.s[0][0], 1), til: tal(F.s[F.s.length - 1][0], 1) }); }
+    if (uro) { const r = []; if (uro.s) r.push(['#d0021b', AtlasSprog.tekst('Skælv den seneste time'), 'o'], ['#f5820b', AtlasSprog.tekst('Skælv det seneste døgn'), 'o'], ['#f7cf2e', AtlasSprog.tekst('Ældre skælv'), 'o']); if (uro.v) r.push(['#d0021b', AtlasSprog.tekst('Vulkan i udbrud eller uro'), 't'], ['#a8541c', AtlasSprog.tekst('Udbrud siden år 1900'), 't']); if (r.length) u.push({ t: AtlasSprog.tekst('Jordskælv og vulkaner'), r }); }
+    if (strPaa) u.push({ t: AtlasSprog.tekst('Havstrømme'), r: [['#d2342a', AtlasSprog.tekst('Varm')], ['#1f63b8', AtlasSprog.tekst('Kold')]] });
+    if (mVis().lande && Object.keys(mig.lande).length && (s === 'fysisk' || s === 'politisk')) u.push({ t: AtlasSprog.tekst('Mine steder'), r: [['#3f9d63', AtlasSprog.tekst('Besøgt')], ['#e8b53a', AtlasSprog.tekst('Vil gerne hen')]] });
+    return u;
+  }
+  function kortKilder() {
+    const s = Kort.v.stil, t = $('#tema').value, k = ['Natural Earth']; if (niv && Kort.lag.byer) k.push('GeoNames (CC BY 4.0)');
+    if (hi) k.unshift('Historical Basemaps, André Ourednik (GPL 3.0)'); else if (s === 'fysisk') k.push('NASA'); else if (s === 'klima') k.unshift($('#kvalg').value === 'plante' ? 'RESOLVE Ecoregions 2017 (CC BY 4.0)' : 'Köppen-Geiger, Rubel et al. 2017');
+    else if (s === 'tema') k.unshift(t === ALLI ? AtlasSprog.tekst('Forsvarsalliancer') + ' ' + AtlasSprog.tekst(ALLIANCER.kontrolleret) : rejse ? AtlasSprog.tekst('Verdensbanken') + ' (CC BY 4.0), ' + rejse.aar : (kildeK(t) + ', ' + aarSpan(Object.values(D.tal[t] || {}))).replace(/, $/, ''));
+    if (wk) k.push('NOAA GFS, PacIOOS'); if (uro) k.push('USGS', 'Smithsonian GVP', 'NASA EONET'); if (tzLag) k.push('Timezone Boundary Builder, OpenStreetMap (ODbL)'); if (Kort.lag.arv) k.push('UNESCO, Wikidata'); return [...new Set(k)].join(' · ');
+  }
+  function billedLav(titel, medForkl) {
+    Kort.tegnNu(); const a = Kort.lerred, f = a.width / a.clientWidth, W = a.clientWidth, H0 = a.clientHeight;
+    const halv = Kort.v.globus ? H0 : 1.3173 * Kort.skala() + 14, H = Math.min(H0, Math.round(2 * halv)), fra = (H0 - H) / 2;   // tomt papir over og under verdenskortet skæres væk
+    const S = '"Segoe UI",system-ui,sans-serif', u = document.createElement('canvas'), g = u.getContext('2d'), top = titel ? 52 : 0, M = 16;
+    const op = [], skrift = (t, x, y, font, farve = '#23292f') => op.push(() => { g.font = font; g.fillStyle = farve; g.fillText(t, x, y); }), maal = (t, font) => { g.font = font; return g.measureText(t).width; };
+    let y = 24;                              // bunden lægges først ud, så højden kendes, og tegnes bagefter
+    if (medForkl) for (const o of forklar()) {
+      let x = M; const F = `13px ${S}`; skrift(o.t, x, y, `700 13px ${S}`); x += maal(o.t, `700 13px ${S}`) + 16; if (x > W * .45) { x = M; y += 21; }
+      if (o.g) { const x0 = x, y0 = y, b = Math.min(240, W - M - x - 90), p = maal(o.fra, F) + 7; skrift(o.fra, x0, y0, F); op.push(() => { const q = g.createLinearGradient(x0 + p, 0, x0 + p + b, 0); o.g.forEach((c, i) => q.addColorStop(i / (o.g.length - 1), c)); g.fillStyle = q; g.fillRect(x0 + p, y0 - 11, b, 13); }); skrift(o.til, x0 + p + b + 7, y0, F); }
+      else for (const [c, t, form] of o.r) { const b = 24 + maal(t, F) + 16; if (x + b - 16 > W - M && x > M) { x = M; y += 21; } const x0 = x, y0 = y; op.push(() => { g.fillStyle = c; g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.beginPath(); if (form === 'o') g.arc(x0 + 9, y0 - 4.5, 6, 0, 7); else if (form === 't') { g.moveTo(x0 + 9, y0 - 11); g.lineTo(x0 + 16, y0 + 1); g.lineTo(x0 + 2, y0 + 1); g.closePath(); } else g.rect(x0, y0 - 11, 18, 12); g.fill(); g.stroke(); }); skrift(t, x0 + 24, y0, F); x += b; }
+      y += 27;
+    }
+    const mst = $('#maalestok'), bar = mst.style.visibility === 'hidden' ? 0 : parseFloat($('i', mst).style.width) || 0, bt = $('b', mst).textContent, y1 = y; let hoj = W - M;
+    if (bar) { const b = bar + 8 + maal(bt, `12px ${S}`), x0 = W - M - b; hoj = x0 - 24; op.push(() => { g.strokeStyle = '#23292f'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, y1 - 8); g.lineTo(x0, y1); g.lineTo(x0 + bar, y1); g.lineTo(x0 + bar, y1 - 8); g.stroke(); }); skrift(bt, x0 + bar + 8, y1, `12px ${S}`); }
+    let l = ''; const F2 = `12px ${S}`, linje = () => { skrift(l, M, y, F2, '#4d5963'); y += 17; }; for (const o of (AtlasSprog.tekst('Kilder:') + ' ' + kortKilder()).split(' ')) { if (l && maal(l + ' ' + o, F2) > (y < y1 + 8 ? hoj : W - M) - M) { linje(); l = o; } else l += (l ? ' ' : '') + o; } linje();
+    skrift(`Atlas, © Rasmus Andersen · ${dato(Date.now() / 1000)}`, M, y, F2, '#4d5963'); y += 12;
+    u.width = a.width; u.height = Math.round((top + H + y) * f); g.scale(f, f); g.fillStyle = '#fff'; g.fillRect(0, 0, W, top + H + y);
+    if (titel) { let z = 25; while (z > 13 && maal(titel, `700 ${z}px Georgia,serif`) > W - 2 * M) z--; g.font = `700 ${z}px Georgia,serif`; g.fillStyle = '#1e4678'; g.fillText(titel, M, 34); }
+    const ud = q => { const k = q.height / H0; g.drawImage(q, 0, fra * k, q.width, H * k, 0, top, W, H); }; ud(a); if (wk && wk.vind) ud(Kort.vindLaerred); g.strokeStyle = '#c6ced6'; g.lineWidth = 1; g.strokeRect(.5, top + .5, W - 1, H - 1); g.translate(0, top + H); op.forEach(q => q()); return u;
+  }
+  function delVindue() {
+    if (!D) return; const link = linkLav(), lokal = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/.test(location.hostname) || !location.hostname.includes('.');
+    vindue(AtlasSprog.skabelon`<div class="dbund del"><h2>Del eller gem kortet</h2><h3>Link til dette kort</h3><div class="dellink"><input id="dl" readonly value="${esc(link)}" aria-label="Link til dette kort"><button class="knap h" id="dk">Kopiér link</button></div><p class="under" style="margin-top:6px">Linket husker korttype, udsnit, årstal og lag. Mine steder kommer ikke med.${lokal ? AtlasSprog.tekst(' Det virker kun for dem, der kan åbne din server på dit eget netværk.') : ''}</p>
+      <h3>Gem som billede</h3><div class="felter"><input id="dt" maxlength="90" value="${esc(kortNavn())}" placeholder="Titel (kan udelades)" aria-label="Titel (kan udelades)"></div><div class="flueben"><label><input type="checkbox" id="df" checked>Signaturforklaring</label></div><img id="dp" alt="Sådan bliver billedet"><div class="knapper"><button class="knap h" id="dg">Gem billede</button></div></div>`);
+    const lav = () => billedLav($('#dt').value.trim(), $('#df').checked), vis1 = () => { if (!$('#dp')) return; const a = lav(), c = document.createElement('canvas'); c.width = Math.min(1100, a.width); c.height = Math.round(a.height * c.width / a.width); c.getContext('2d').drawImage(a, 0, 0, c.width, c.height); $('#dp').src = c.toDataURL('image/jpeg', .85); }; let ur1 = 0;
+    $('#df').closest('.flueben').hidden = !forklar().length; vis1(); $('#df').onchange = vis1; $('#dt').oninput = () => { clearTimeout(ur1); ur1 = setTimeout(vis1, 250); };
+    $('#dk').onclick = async e => { const i = $('#dl'); try { await navigator.clipboard.writeText(link); } catch { i.focus(); i.select(); document.execCommand('copy'); } e.target.textContent = AtlasSprog.tekst('Kopieret'); };
+    $('#dg').onclick = () => { const n = $('#dt').value.trim().toLowerCase().replace(/[^\p{L}\d]+/gu, '-').replace(/^-|-$/g, ''); lav().toBlob(b => { const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = AtlasSprog.tekst('atlas-kort') + (n ? '-' + n : '') + '.png'; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 5000); }); };
+  }
+  $('#gem').onclick = $('#del1').onclick = delVindue;
   Object.assign(Kort.h, {
     klikRejse, klikLand: (k, g) => visning === 'rejser' ? null : hi ? (() => { const f = g && k && hi.fs && hVed(hi.fs, g); if (f) { hi.g = g; Kort.maerk(null); rige(f.properties.n, false); } else if (k) hSted(g); else if (visning !== 'hist') { hi.valgt = null; Kort.maerk(null); hTilKort(); hPanel(); } })() : tzLag && g ? zone(g, k) : k && g && Kort.v.stil === 'klima' ? zKlik(g) : k ? land(k, false) : ['land', 'klima'].includes(visning) && luk(), klikStroem: i => strPanel(i), klikSted: i => sted(i, false), klikArv: i => visArv(i, false), klikHer: g => her(g), klikMin: l => mSted(l[0].id), klikUro: (t, q) => t === 's' ? skaelv(q.id, false) : vulkan(q.nr, false),
     hover(l, i, p, a, u, mi, st, rj) {
       const s = $('#skilt'); if (l) $('#pos').textContent = posT(...l.g); if (!p || !D) { s.hidden = true; return; }
       const q = i !== null && i !== undefined ? S[i] : null; let t = '';
-      if (mi) t = mi.length > 1 ? AtlasSprog.skabelon`${mi.length} af mine steder<small>Klik for at zoome ind</small>` : esc(mi[0].n) + AtlasSprog.skabelon`<small>${esc([MA[mi[0].art][0], datoT(mi[0].dato)].filter(Boolean).join(', '))}</small>`; else if (u) t = u[3] === 's' ? AtlasSprog.skabelon`Styrke ${tal(u[4].m, 1)}<small>${esc(stedDa(u[4].s))}, ${siden(u[4].t)}</small>` : esc(u[4].n) + AtlasSprog.skabelon`<small>${u[4].akt ? AtlasSprog.tekst('Aktiv vulkan') : AtlasSprog.tekst('Vulkan, seneste kendte udbrud:') + ' ' + uAar(u[4]).toLowerCase()}</small>`; else if (a !== null && a !== undefined) t = esc(arvNavn(arv[a])) + AtlasSprog.html('<small>UNESCO’s verdensarv</small>'); else if (q) t = esc(stedN(q)) + AtlasSprog.skabelon`<small>${ART[q[0]]}${q[0] === 'b' ? ' – ' + AtlasSprog.tekst('klik for vejr og klima') : ''}</small>`; else if (rj) { const r = REJSER[rj.nr]; t = rj.stop ? (q => esc(q.g[2]) + (q.g[3] ? AtlasSprog.skabelon`<small>${esc(q.g[3])}</small>` : ''))(Kort.rute(r).stop[rj.stop - 1]) : esc(r.n) + AtlasSprog.skabelon`<small>${esc(r.aar)}</small>`; } else if (st !== null && st !== undefined && Kort.lag) { const r = KLASSISK.STROEM[st]; t = esc(r[0]) + AtlasSprog.skabelon`<small>${r[1] === 'v' ? AtlasSprog.tekst('Varm') : AtlasSprog.tekst('Kold')} havstrøm</small>`; } else if (hi && hi.fs && l && l.k) { const f = hi.fs.filter(e => Kort.indeni(e, l.g)).sort((a, b) => a.r - b.r)[0]; if (f) t = esc(hNavn(f.properties.n)) + (f.properties.s !== f.properties.n ? AtlasSprog.skabelon`<small>Hører under ${esc(hNavn(f.properties.s))}</small>` : '') + AtlasSprog.skabelon`<small>I dag: ${esc(L[l.k].n)}</small>`; } else if (l && l.k) { const alli = Kort.v.stil === 'tema' && $('#tema').value === ALLI, k = $('#tema').value, rv = rejse && rejsV(l.k), v = alli ? null : rejse ? rv && rv[0] : vaerdi(k, l.k); t = esc(L[l.k].n) + (Kort.v.stil === 'klima' && zKort.im ? (n => n < 0 ? '' : AtlasSprog.skabelon`<small>${esc(KLASSISK[zKort.v].zoner[n][0])}</small>`)(zNr(zKort.v)[Kort.zoneNr(zKort.im, l.g)]) : '') + (alli ? aFor(l.k).map(id => AtlasSprog.skabelon`<small>${esc(AL[id].kort)}</small>`).join('') || AtlasSprog.html('<small>Ikke med i de viste alliancer</small>') : Kort.v.stil === 'tema' ? AtlasSprog.skabelon`<small>${v === null ? AtlasSprog.tekst('Ingen tal') : esc(fmt(k, v, true)) + (rv ? I + rv[1] : '')}</small>` : '') + (wk && wk.d ? AtlasSprog.skabelon`<small>${tal(Kort.vejrVed(wk.d.temp, l.g))} °C, vind ${tal(Kort.vejrVed(wk.d.vind, l.g))} m/s, ${(r => r >= .1 ? AtlasSprog.saetning`nedbør ${tal(r, 1)} mm/t` : AtlasSprog.tekst('tørvejr'))(Kort.vejrVed(wk.d.regn, l.g))}</small>` : '') + (tzLag ? (z => z ? AtlasSprog.skabelon`<small>Klokken ${kl(z)}, ${forskel(z)}</small>` : '')(tzVedPunkt(l.g)) : ''); }
+      if (mi) t = mi.length > 1 ? AtlasSprog.skabelon`${mi.length} af mine steder<small>Klik for at zoome ind</small>` : esc(mi[0].n) + AtlasSprog.skabelon`<small>${esc([MA[mi[0].art][0], datoT(mi[0].dato)].filter(Boolean).join(', '))}</small>`; else if (u) t = u[3] === 's' ? AtlasSprog.skabelon`Styrke ${tal(u[4].m, 1)}<small>${esc(stedDa(u[4].s))}, ${siden(u[4].t)}</small>` : esc(u[4].n) + AtlasSprog.skabelon`<small>${u[4].akt ? AtlasSprog.tekst('Aktiv vulkan') : AtlasSprog.tekst('Vulkan, seneste kendte udbrud:') + ' ' + uAar(u[4]).toLowerCase()}</small>`; else if (a !== null && a !== undefined) t = esc(arvNavn(arv[a])) + AtlasSprog.html('<small>UNESCO’s verdensarv</small>'); else if (q) t = esc(stedN(q)) + AtlasSprog.skabelon`<small>${ART[q[0]]}${q[0] === 'b' ? ' – ' + AtlasSprog.tekst('klik for vejr og klima') : ''}</small>`; else if (rj) { const r = REJSER[rj.nr]; t = rj.stop ? (q => esc(q.g[2]) + (q.g[3] ? AtlasSprog.skabelon`<small>${esc(q.g[3])}</small>` : ''))(Kort.rute(r).stop[rj.stop - 1]) : esc(r.n) + AtlasSprog.skabelon`<small>${esc(r.aar)}</small>`; } else if (st !== null && st !== undefined && Kort.lag) { const r = KLASSISK.STROEM[st]; t = esc(r[0]) + AtlasSprog.skabelon`<small>${r[1] === 'v' ? AtlasSprog.tekst('Varm') : AtlasSprog.tekst('Kold')} havstrøm</small>`; } else if (hi && hi.fs && l && l.k) { const f = hi.fs.filter(e => Kort.indeni(e, l.g)).sort((a, b) => a.r - b.r)[0]; if (f) t = esc(hNavn(f.properties.n)) + (f.properties.s !== f.properties.n ? AtlasSprog.skabelon`<small>Hører under ${esc(hNavn(f.properties.s))}</small>` : '') + AtlasSprog.skabelon`<small>I dag: ${esc(L[l.k].n)}</small>`; } else if (l && l.k) { const alli = Kort.v.stil === 'tema' && $('#tema').value === ALLI, k = $('#tema').value, rv = rejse && rejsV(l.k), v = alli ? null : rejse ? rv && rv[0] : vaerdi(k, l.k); t = esc(L[l.k].n) + (Kort.v.stil === 'klima' && zKort.im ? (n => n < 0 ? '' : AtlasSprog.skabelon`<small>${esc(KLASSISK[zKort.v].zoner[n][0])}</small>`)(zNr(zKort.v)[Kort.zoneNr(zKort.im, l.g)]) : '') + (alli ? aFor(l.k).map(id => AtlasSprog.skabelon`<small>${esc(AL[id].kort)}</small>`).join('') || AtlasSprog.html('<small>Ikke med i de viste alliancer</small>') : Kort.v.stil === 'tema' ? AtlasSprog.skabelon`<small>${v === null ? AtlasSprog.tekst('Ingen tal') : esc(fmt(k, v, true)) + (rv ? I + rv[1] : D.tal[k] && D.tal[k][l.k] && D.tal[k][l.k][1] ? ` (${D.tal[k][l.k][1]})` : '')}</small>` : '') + (wk && wk.d ? AtlasSprog.skabelon`<small>${tal(Kort.vejrVed(wk.d.temp, l.g))} °C, vind ${tal(Kort.vejrVed(wk.d.vind, l.g))} m/s, ${(r => r >= .1 ? AtlasSprog.saetning`nedbør ${tal(r, 1)} mm/t` : AtlasSprog.tekst('tørvejr'))(Kort.vejrVed(wk.d.regn, l.g))}</small>` : '') + (tzLag ? (z => z ? AtlasSprog.skabelon`<small>Klokken ${kl(z)}, ${forskel(z)}</small>` : '')(tzVedPunkt(l.g)) : ''); }
       if (!t && wk && wk.d && l && l.g) t = AtlasSprog.skabelon`På havet<small>${tal(Kort.vejrVed(wk.d.temp, l.g))} °C, vind ${tal(Kort.vejrVed(wk.d.vind, l.g))} m/s, lufttryk ${tal(Kort.vejrVed(wk.d.tryk, l.g))} hPa</small>`;
       s.hidden = !t; if (t) { s.innerHTML = t; const w = Kort.lerred.clientWidth; s.style.left = Math.min(p[0] + 14, w - s.offsetWidth - 6) + 'px'; s.style.top = Math.max(4, p[1] + (p[1] > 80 ? -s.offsetHeight - 10 : 18)) + 'px'; }
     },
@@ -953,21 +1072,38 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'F1') { e.preventDefault(); return hjaelp(); } if (!D || vin.open) return; const i = e.target.matches('input:not([type=checkbox]),select,textarea');
     if (e.key === 'Escape') { if (maaler) return maal(false); if (herTil) return herSkift(false); if (rejse) return rejsSkift(); if (wk && visning !== 'vejr' && panel.hidden) return vejrSkift(false); if (!i) luk(); return; } if (i || e.altKey) return;
-    if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === 'f') { e.preventDefault(); sf.focus(); sf.select(); } else if (e.key.toLowerCase() === 's') { e.preventDefault(); gemBillede(); } return; }
-    const k = e.key.toLowerCase(), t = { r: () => rangliste(), k: VIS.sammen, n: register, t: () => dagens(), d: () => maal(), g: () => globus(!Kort.v.globus), j: rejsSkift, h: () => stil(hi ? 'fysisk' : 'historisk'), m: () => dag(), v: () => uroSkift(), w: () => vejrSkift(), x: () => herSkift(), e: () => visning === 'mine' ? luk() : minePanel(), z: () => tidSkift(), c: () => stil(Kort.v.stil === 'klima' ? 'fysisk' : 'klima'), o: () => strSkift(), b: () => tavle(), f: () => flagtavle(), u: () => visning === 'rejser' ? luk() : opdagelser(), l: () => valgt && Kort.tilLand(valgt), 0: hele, home: hele, backspace: () => Kort.maalFjern(), s: () => sf.focus() }[k];
+    if (e.ctrlKey || e.metaKey) { if (e.key.toLowerCase() === 'f') { e.preventDefault(); sf.focus(); sf.select(); } else if (e.key.toLowerCase() === 's') { e.preventDefault(); delVindue(); } return; }
+    const k = e.key.toLowerCase(), t = { r: () => rangliste(), k: VIS.sammen, n: register, t: () => dagens(), d: () => maal(), g: () => globus(!Kort.v.globus), j: rejsSkift, h: () => stil(hi ? 'fysisk' : 'historisk'), m: () => dag(), v: () => uroSkift(), w: () => vejrSkift(), x: () => herSkift(), e: () => visning === 'mine' ? luk() : minePanel(), z: () => tidSkift(), c: () => stil(Kort.v.stil === 'klima' ? 'fysisk' : 'klima'), o: () => strSkift(), b: () => tavle(), f: () => flagtavle(), u: () => visning === 'rejser' ? luk() : opdagelser(), l: () => valgt && Kort.tilLand(valgt), 0: hele, home: hele, backspace: () => Kort.maalFjern(), s: () => sf.focus(), p: delVindue }[k];
     if (t) { e.preventDefault(); t(); } else if (/^[1-8]$/.test(k)) verdensdel(Object.keys(DELE)[k - 1]);
   });
+
+  // ================================================= start uden server
+  // Seneste svar gemmes i browseren. Mangler det, bruges grundtallene fra kortmaterialet.
+  const startGem = d => { try { localStorage.atlasStart = JSON.stringify({ v: window.VERSION, t: Math.round(Date.now() / 1000), d }); } catch {} };
+  function startUden() {
+    let g = null; try { g = JSON.parse(localStorage.atlasStart || 'null'); } catch {}
+    const ok = g && g.v === window.VERSION && g.d && g.d.def && g.d.tal; return { ...(ok ? g.d : Regn.grunddata(L)), version: window.VERSION, uden: ok ? g.t : 1 };
+  }
+  async function startNaa(d) {               // serveren svarer igen
+    if (!D.uden) return; startGem(d); D = AtlasSprog.stat(d); arv = await api('arv').catch(() => []); Kort.arv(arv); bygRegister(); const t = $('#tema').value; temaListe(t); if (Kort.v.stil === 'tema') stil('tema'); rolig();
+    if (visning === 'data') data(); else if (visning === 'land' && valgt && ind.scrollTop < 60) land(valgt, false); opdater(false);
+  }
+  const startProev = () => api('start').then(startNaa);
+  function startIgen() { const u = setInterval(() => { if (!D.uden) return clearInterval(u); if (!document.hidden) startProev().catch(() => {}); }, 30000); addEventListener('online', () => { if (D.uden) startProev().catch(() => {}); }); }
 
   // ================================================= start
   (async () => {
     try {
-      const [k, d] = await Promise.all([Kort.hent(), api('start')]); L = k.lande; S = k.steder; D = AtlasSprog.stat(d); arv = await api('arv').catch(() => []); Kort.arv(arv); bygRegister();
-      $('#kvalg').value = husk.klima === 'plante' ? 'plante' : 'klima'; if (husk.stroem) { strPaa = true; $('#stroem').setAttribute('aria-pressed', true); Kort.stroem({ l: KLASSISK.STROEM, valgt: null }); } $('#tema').innerHTML = temaValg(husk.tema || 'EN.POP.DNST') + AtlasSprog.skabelon`<optgroup label="Politik"><option value="${ALLI}"${husk.tema === ALLI ? ' selected' : ''}>Forsvarsalliancer</option></optgroup>`; $('#del').innerHTML = AtlasSprog.html('<option value="">Hele verden</option>') + Object.keys(DELE).map(q => AtlasSprog.skabelon`<option value="${esc(q)}">${esc(AtlasSprog.tekst(q))}</option>`).join('');
+      const svar = api('start'); svar.catch(() => {}); const k = await Kort.hent(); L = k.lande; S = k.steder;
+      // Kortet skal kunne bruges, selv om serveren er langsom eller ikke svarer.
+      const d = await Promise.race([svar.catch(() => null), new Promise(r => setTimeout(r, 5000, null))]);
+      if (d) startGem(d); D = AtlasSprog.stat(d || startUden()); arv = d ? await api('arv').catch(() => []) : []; Kort.arv(arv); bygRegister(); if (!d) { svar.then(startNaa).catch(() => {}); startIgen(); }
+      $('#kvalg').value = husk.klima === 'plante' ? 'plante' : 'klima'; if (husk.stroem) { strPaa = true; $('#stroem').setAttribute('aria-pressed', true); Kort.stroem({ l: KLASSISK.STROEM, valgt: null }); } temaListe(husk.tema); $('#del').innerHTML = AtlasSprog.html('<option value="">Hele verden</option>') + Object.keys(DELE).map(q => AtlasSprog.skabelon`<option value="${esc(q)}">${esc(AtlasSprog.tekst(q))}</option>`).join('');
       globus(!!husk.globus); if (Kort.lag.dag) dag(true); stil(husk.stil === 'historisk' ? 'fysisk' : husk.stil || 'fysisk'); rolig();
-      mKlar().catch(() => {}); const klar = byer(niv); if (location.hash.startsWith('#sted=')) await klar;
-      const h = decodeURIComponent(location.hash.slice(1)); let m;
-      if ((m = /^land=(\w{3})$/.exec(h)) && L[m[1]]) land(m[1]); else if (m = /^sted=(.*),([-\d.]+),([-\d.]+)$/.exec(h)) { const q = S.find(q => q[1] === m[1] && q[2] === +m[2] && q[3] === +m[3]); if (q) sted(q.i); } else if ((m = /^her=([-\d.]+),([-\d.]+)$/.exec(h)) && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) her([+m[2], +m[1]], 7); else { if (husk.del) verdensdel(husk.del); if (husk.dagens !== false) dagens(); }
-      opdater(false);
+      mKlar().catch(() => {}); const klar = byer(niv); if (/^#(sted=|.*&n=)/.test(location.hash)) await klar;
+      const [h, valg] = linkLaes(); let m; if (valg) await linkBrug(valg);
+      if ((m = /^land=(\w{3})$/.exec(h)) && L[m[1]]) land(m[1], !valg); else if (m = /^sted=(.*),([-\d.]+),([-\d.]+)$/.exec(h)) { const q = S.find(q => q[1] === m[1] && q[2] === +m[2] && q[3] === +m[3]); if (q) sted(q.i, !valg); } else if ((m = /^her=([-\d.]+),([-\d.]+)$/.exec(h)) && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) her([+m[2], +m[1]], valg ? 0 : 7); else if (!valg) { if (husk.del) verdensdel(husk.del); if (husk.dagens !== false) dagens(); }
+      if (valg) linkUdsnit(valg); addEventListener('hashchange', () => location.reload()); if (D.uden) rolig(); else opdater(false);
     } catch (e) { vis('fejl', AtlasSprog.skabelon`<h2>Atlas kunne ikke starte</h2><div class="besked">${esc(e.message)}</div><p>Åbn <a href="tjek.php">tjek.php</a> for at se, om serveren mangler noget.</p>`); }
   })();
 })();

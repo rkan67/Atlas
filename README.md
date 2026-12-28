@@ -14,6 +14,7 @@ The good old school atlas as a web page, with information that keeps itself up t
 - Day and night, weather map, time zones, ocean currents, earthquakes and volcanoes
 - Flags, mountains and rivers side by side, great voyages of discovery, defence alliances
 - *What is here?* for any point on Earth, and distance measuring
+- Share a link to exactly the map you see, or save it as an image with title, legend, scale and sources
 - *My places*: your own pins with notes and photos, stored only in your browser
 
 | | |
