@@ -1,4 +1,4 @@
-ATLAS – webudgave 1.12.0
+ATLAS – webudgave 1.13.0
 Copyright © Rasmus Andersen
 
 SÅDAN KOMMER DU I GANG
@@ -44,6 +44,11 @@ brugerne adgang til den ændrede kildekode. Skriv adressen ud for kildekode i
 app/config.php, så vises et link under Data, Om Atlas.
 Licensen gælder programmet. Kort, data og de nævnte biblioteker herunder har
 deres egne licenser.
+
+OFFLINEBRUG
+Atlasset kan bruges, når serveren er stoppet eller nettet er væk. Det kræver, at
+siden åbnes med https eller på localhost, og at et https-certifikat er godkendt på
+computeren. Hele atlasset gemmes under Data, Uden forbindelse.
 
 KILDER OG LICENSER
 Natural Earth (public domain): grænser, floder, søer, navne

@@ -340,6 +340,7 @@ Alle kilder er gratis og kræver ingen nøgle eller konto.
 Åbn Data, og tryk Opdatér alt nu. En kilde kan tidligst hentes igen efter 10 minutter, så de gratis tjenester ikke belastes.
 ## Uden internet
 Alt, der er hentet, gemmes i databasen på serveren. Er der ingen forbindelse, bruges de gemte tal.
+Browseren gemmer også kortet, så atlasset kan åbnes, når serveren er stoppet. Under Data, Uden forbindelse, kan du gemme hele atlasset eller slette kopien igen. Det kræver, at atlasset åbnes med https eller på localhost.
 ## Hvor nye er tallene?
 Verdensbankens tal er typisk et til to år gamle, fordi landene selv skal indberette dem først. Årstallet står ved hvert tal.
 ## Grænser
@@ -373,6 +374,7 @@ Grænserne følger Natural Earth. Omstridte områder kan se anderledes ud i andr
 * Esc|Luk opslaget eller stop målingen
 ## Når kortet er valgt
 * Piletaster|Flytter kortet
+* Enter|Slår stedet midt på kortet op
 * + og -|Zoomer ind og ud
 Bogstaverne bruges uden Ctrl, fordi browseren selv bruger fx Ctrl+N og Ctrl+T.`],
 ['Fejlfinding', `

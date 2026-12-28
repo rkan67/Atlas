@@ -25,7 +25,7 @@ Programmet bruger:
 * assets/sprog.js: tekst(), html(), skabelon (tagged template),
   saetning (tagged template), land(), sted(), stat(). Oversættelser må
   ikke anvendes på ID'er, data-attributter, koordinater eller andre nøgler.
-* assets/app.js: lokaliserede visningstekster og valg af dato/tal-format.
+* assets/app.js og assets/app/: lokaliserede visningstekster og valg af dato/tal-format.
 * assets/hjaelp.js, historie.js, klassisk.js, alliancer.js, rejser.js:
   redaktionelt indhold kan oversættes med sprogfilerne.
 * kort/kortmateriale og databasen er uændret.
