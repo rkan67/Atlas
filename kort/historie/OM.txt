@@ -1,0 +1,3 @@
+Bygget ud fra Historical Basemaps af André Ourednik m.fl. (https://github.com/aourednik/historical-basemaps), GPL 3.0.
+Ændringer i december 2026: forenklet, navne oversat til dansk, enkelte år udeladt, manglende øer tilføjet, Danmark 1938 rettet.
+Filerne i denne mappe er omfattet af samme licens, se LICENSE.

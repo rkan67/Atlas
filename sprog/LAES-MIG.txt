@@ -1,0 +1,40 @@
+ATLAS 1.11.3 – SPROG
+====================
+Det klassiske atlas i 1.11.0 er bevaret. Dansk er standardsproget.
+English omfatter menuer, kortstyring, statistik, klassikere, historiske
+opslag, opdagelsesrejser, fejlbeskeder og hjælp. Stednavne uden en kendt
+engelsk form beholder deres lokale form. Tomme felter viser den oprindelige tekst.
+
+SÅDAN TILFØJER DU ET SPROG
+1. Kopiér skabelon.json til fx sv.json.
+2. Udfyld værdierne til højre for kolon. De danske nøgler til venstre skal
+   bevares uændret. Bevar pladsholdere såsom {0}, {1} (de kan bytte plads).
+   Tekster skal være almindelig tekst, ikke HTML. Flere linjer skrives \n.
+3. Tilføj i sprog.json fx
+   "sv": {"navn":"Svenska","locale":"sv-SE"}
+   Husk komma mellem poster. Gem filerne som UTF-8.
+   Samme navn kan være flere ting. Tema er både et ord i menuen og en by i
+   Ghana. Skriv da slagsen foran navnet: "b:Tema". Slagsene er b by, i ø,
+   f flod, s sø, h hav, m bjergkæde, t bjergtop, o ørken og g landskab.
+   Fejlbeskeder med tal skrives med pladsholder: "... med fejl {0}".
+4. Genindlæs siden, vælg det nye sprog, og kontroller brugerfladen.
+   Udfyld gerne felter løbende: tomme felter og ukendte nøgler bruger dansk.
+
+Programmet bruger:
+* app/sprog.php: sprogvalg og oversættelse af den statiske PHP-side.
+* assets/sprog.js: tekst(), html(), skabelon (tagged template),
+  saetning (tagged template), land(), sted(), stat(). Oversættelser må
+  ikke anvendes på ID'er, data-attributter, koordinater eller andre nøgler.
+* assets/app.js: lokaliserede visningstekster og valg af dato/tal-format.
+* assets/hjaelp.js, historie.js, klassisk.js, alliancer.js, rejser.js:
+  redaktionelt indhold kan oversættes med sprogfilerne.
+* kort/kortmateriale og databasen er uændret.
+* Wikipedia og byfakta: engelsk vælges først i alle andre sprog end dansk,
+  med dansk som reserve. De gemmes hver for sig for da og en.
+* Wikidata: statsoverhoved, regeringschef, styreform, højeste punkt og
+  verdensarv hentes på både dansk og engelsk. Tal, der er hentet med en
+  ældre version, står på dansk, til de hentes igen (tryk Opdatér alt nu).
+
+Sprogvalget gemmes i en cookie. Stedernes originale nøgler, besøgte lande,
+koordinater og note/foto-data gemmes på samme måde som tidligere.
+Brug samme webadresse som før; tag gerne backup af Mine steder først.

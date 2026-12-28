@@ -1,0 +1,31 @@
+name: Kontrol
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['7.4', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_sqlite, mbstring, curl
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: PHP-syntaks
+        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: JavaScript-syntaks
+        run: for f in assets/*.js; do node --check "$f"; done
+      - name: Sprogtest
+        run: node test/sprog-test.cjs
+      - name: Siden og databasen starter
+        run: |
+          php -S 127.0.0.1:8080 >/dev/null 2>&1 &
+          sleep 2
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'id="kort"'
+          curl -fsS 'http://127.0.0.1:8080/api.php?a=start' | grep -q '"version"'

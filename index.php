@@ -1,0 +1,82 @@
+<?php
+// Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
+$v = require __DIR__ . '/app/version.php';
+require __DIR__ . '/app/sprog.php';
+$sprog = atlas_sprog();
+if (($_GET['lang'] ?? null) === $sprog['id']) setcookie('atlas_sprog', $sprog['id'], ['expires'=>time()+31536000,'samesite'=>'Lax']);
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-cache');   // siden er forskellig fra sprog til sprog
+header('Vary: Cookie');
+?>
+<!DOCTYPE html>
+<html lang="<?= atlas_e($sprog['id']) ?>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= atlas_t('Atlas', $sprog) ?></title>
+<meta name="description" content="<?= atlas_t('Det gode gamle atlas – med oplysninger, der altid er opdaterede.', $sprog) ?>">
+<link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/stil.css?v=<?= $v ?>">
+</head>
+<body>
+<header>
+  <h1><img src="assets/ikon.svg" alt="" width="26" height="26"><?= atlas_t('Atlas', $sprog) ?></h1>
+  <div class="soeg"><input id="soeg" type="search" placeholder="<?= atlas_t('Søg i atlasset', $sprog) ?>" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="forslag" aria-label="<?= atlas_t('Søg i atlasset', $sprog) ?>"><div id="forslag" role="listbox" hidden></div></div>
+  <select id="sprogvalg" aria-label="<?= atlas_t('Sprog', $sprog) ?>">
+    <?php foreach ($sprog['liste'] as $id => $info): ?>
+    <option value="<?= atlas_e($id) ?>"<?= $id === $sprog['id'] ? ' selected' : '' ?>><?= atlas_e($info['navn']) ?></option>
+    <?php endforeach; ?>
+  </select>
+  <nav id="menu">
+    <button data-vis="dagens"><?= atlas_t('Dagens land', $sprog) ?></button><button data-vis="mine"><?= atlas_t('Mine steder', $sprog) ?></button><button data-vis="register"><?= atlas_t('Register', $sprog) ?></button><button data-vis="rang"><?= atlas_t('Rangliste', $sprog) ?></button><button data-vis="sammen"><?= atlas_t('Sammenlign', $sprog) ?></button><button data-vis="klassikere"><?= atlas_t('Klassikere', $sprog) ?></button><button data-vis="her"><?= atlas_t('Hvad er her?', $sprog) ?></button><button data-vis="maal"><?= atlas_t('Mål afstand', $sprog) ?></button><button data-vis="data"><?= atlas_t('Data', $sprog) ?></button><button data-vis="hjaelp"><?= atlas_t('Hjælp', $sprog) ?></button>
+  </nav>
+</header>
+<main>
+  <div id="ramme">
+    <canvas id="kort" tabindex="0" aria-label="<?= atlas_t('Verdenskort. Brug piletaster til at flytte og plus og minus til at zoome.', $sprog) ?>"></canvas>
+    <canvas id="vind" aria-hidden="true"></canvas>
+    <div id="styring">
+      <div class="seg" id="stil" role="group" aria-label="<?= atlas_t('Korttype', $sprog) ?>"><button data-stil="fysisk"><?= atlas_t('Fysisk', $sprog) ?></button><button data-stil="politisk"><?= atlas_t('Politisk', $sprog) ?></button><button data-stil="tema"><?= atlas_t('Tema', $sprog) ?></button><button data-stil="klima"><?= atlas_t('Klima', $sprog) ?></button><button data-stil="historisk"><?= atlas_t('Historisk', $sprog) ?></button></div>
+      <select id="kvalg" aria-label="<?= atlas_t('Klimakort', $sprog) ?>" hidden><option value="klima"><?= atlas_t('Klimazoner', $sprog) ?></option><option value="plante"><?= atlas_t('Plantebælter', $sprog) ?></option></select>
+      <select id="tema" aria-label="<?= atlas_t('Temakort', $sprog) ?>" hidden></select>
+      <button id="rejs" class="kn" aria-pressed="false" hidden><?= atlas_t('Tidsrejse', $sprog) ?></button>
+      <select id="del" aria-label="<?= atlas_t('Verdensdel', $sprog) ?>"></select>
+      <button id="globus" class="kn" aria-pressed="false"><?= atlas_t('Globus', $sprog) ?></button>
+      <button id="dag" class="kn" aria-pressed="false"><?= atlas_t('Dag og nat', $sprog) ?></button>
+      <button id="vejr" class="kn" aria-pressed="false"><?= atlas_t('Vejrkort', $sprog) ?></button>
+      <button id="tid" class="kn" aria-pressed="false"><?= atlas_t('Tidszoner', $sprog) ?></button>
+      <button id="stroem" class="kn" aria-pressed="false"><?= atlas_t('Havstrømme', $sprog) ?></button>
+      <button id="uro" class="kn" aria-pressed="false"><?= atlas_t('Jordskælv og vulkaner', $sprog) ?></button>
+      <details id="lagboks"><summary><?= atlas_t('Lag', $sprog) ?></summary><div>
+        <label><input type="checkbox" data-lag="byer"><?= atlas_t('Byer', $sprog) ?></label><label class="niv"><?= atlas_t('Hvor mange byer', $sprog) ?><select id="niveau"><option value="0"><?= atlas_t('Få, kun de største', $sprog) ?></option><option value="15000"><?= atlas_t('Over 15.000 indbyggere', $sprog) ?></option><option value="5000"><?= atlas_t('Over 5.000 indbyggere', $sprog) ?></option><option value="1000"><?= atlas_t('Over 1.000 indbyggere', $sprog) ?></option></select></label><label><input type="checkbox" data-lag="vand"><?= atlas_t('Floder og søer', $sprog) ?></label><label><input type="checkbox" data-lag="natur"><?= atlas_t('Have og bjerge', $sprog) ?></label><label><input type="checkbox" data-lag="net"><?= atlas_t('Gradnet', $sprog) ?></label><label><input type="checkbox" data-lag="arv"><?= atlas_t('Verdensarv', $sprog) ?></label>
+        <button id="gem"><?= atlas_t('Gem kort som billede', $sprog) ?></button></div></details>
+    </div>
+    <div id="overskrift" hidden></div>
+    <div id="zoom"><button id="ind" aria-label="<?= atlas_t('Zoom ind', $sprog) ?>">+</button><button id="ud" aria-label="<?= atlas_t('Zoom ud', $sprog) ?>">−</button><button id="hele" aria-label="<?= atlas_t('Vis hele verden', $sprog) ?>" title="<?= atlas_t('Hele verden (Home)', $sprog) ?>">⌂</button></div>
+    <div id="forklaring" hidden></div>
+    <div id="hoejre"><div id="maalboks" hidden></div><div id="dagboks" hidden></div></div>
+    <div id="vejrboks" class="bund" hidden><button id="wspil" class="knap h"><?= atlas_t('Afspil', $sprog) ?></button><div><output id="wtid"></output></div><input id="wskyd" type="range" min="0" max="40" step="1" value="0" aria-label="<?= atlas_t('Tidspunkt i prognosen', $sprog) ?>"><button id="wluk" class="knap"><?= atlas_t('Afslut', $sprog) ?></button></div>
+    <div id="histboks" class="bund" hidden><button id="hspil" class="knap h"><?= atlas_t('Afspil', $sprog) ?></button><div><output id="haar"></output></div><button id="hfoer" class="knap" aria-label="<?= atlas_t('Forrige kort', $sprog) ?>">‹</button><input id="hskyd" type="range" min="0" step="1" aria-label="<?= atlas_t('Årstal', $sprog) ?>"><button id="hnaeste" class="knap" aria-label="<?= atlas_t('Næste kort', $sprog) ?>">›</button></div>
+    <div id="rejseboks" class="bund" hidden><button id="rspil" class="knap h"><?= atlas_t('Afspil', $sprog) ?></button><div><output id="raar"></output><span id="rverden"></span></div><input id="rskyd" type="range" step="1" aria-label="<?= atlas_t('Årstal', $sprog) ?>"><select id="rfart" aria-label="<?= atlas_t('Hastighed', $sprog) ?>"><option value="600"><?= atlas_t('Langsom', $sprog) ?></option><option value="300" selected><?= atlas_t('Normal', $sprog) ?></option><option value="130"><?= atlas_t('Hurtig', $sprog) ?></option></select><button id="rluk" class="knap"><?= atlas_t('Afslut', $sprog) ?></button></div>
+    <div id="skilt" hidden></div>
+    <div id="fod"><span id="pos"></span><span id="maalestok"><i></i><b></b></span><button id="status" data-vis="data"></button></div>
+  </div>
+  <aside id="panel" hidden aria-live="polite"><button id="luk" aria-label="<?= atlas_t('Luk panelet', $sprog) ?>">×</button><div id="indhold"></div></aside>
+</main>
+<dialog id="vindue"></dialog>
+<noscript><?= atlas_t('Atlas kræver JavaScript.', $sprog) ?></noscript>
+<script>window.VERSION = '<?= $v ?>';</script>
+<script>window.ATLAS_SPROG = <?= json_encode(['id'=>$sprog['id'],'locale'=>$sprog['locale'],'tekster'=>(object)$sprog['tekster']], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) ?>;</script>
+<script src="assets/sprog.js?v=<?= $v ?>"></script>
+<script>document.getElementById('sprogvalg').onchange = e => AtlasSprog.skift(e.target.value);</script>
+<script src="assets/geo.js?v=<?= $v ?>"></script>
+<script src="assets/kort.js?v=<?= $v ?>"></script>
+<script src="assets/hjaelp.js?v=<?= $v ?>"></script>
+<script src="assets/mine.js?v=<?= $v ?>"></script>
+<script src="assets/historie.js?v=<?= $v ?>"></script>
+<script src="assets/klassisk.js?v=<?= $v ?>"></script>
+<script src="assets/alliancer.js?v=<?= $v ?>"></script>
+<script src="assets/rejser.js?v=<?= $v ?>"></script>
+<script src="assets/app.js?v=<?= $v ?>"></script>
+</body>
+</html>

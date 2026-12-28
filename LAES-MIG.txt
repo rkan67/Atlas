@@ -1,0 +1,72 @@
+ATLAS – webudgave 1.11.3
+Copyright © Rasmus Andersen
+
+SÅDAN KOMMER DU I GANG
+1. Læg mappen atlas i webserverens mappe (www eller htdocs).
+2. Åbn http://localhost/atlas/tjek.php (brug din egen port og adresse).
+   Siden viser, om PHP mangler noget.
+3. Åbn http://localhost/atlas/
+
+Uden webserver kan du prøve med PHP alene. Stå i mappen atlas, og skriv:
+   php -S localhost:8080
+Åbn derefter http://localhost:8080/
+
+KRAV
+PHP 7.4 eller nyere med pdo_sqlite, mbstring og curl.
+Webserveren skal kunne skrive i mappen data.
+
+OPDATERING FRA EN ÆLDRE UDGAVE
+Pak ud oven i den gamle mappe. Har du rettet i app/config.php, så behold din egen.
+Den må gerne være fra en ældre udgave. Nye standardværdier ligger i app/standard.php.
+De hentede tal i mappen data bliver liggende.
+
+MINE STEDER
+Hver bruger har sine egne steder. De gemmes i brugerens egen browser og sendes ikke til serveren.
+De hører til den adresse, atlasset åbnes på. Skifter adressen (fx fra localhost til dit domæne),
+så tag en kopi under Mine steder først, og hent den ind på den nye adresse.
+
+INDSTILLINGER
+Kopiér app/config.eksempel.php til app/config.php, og ret i kopien.
+Skriv gerne din e-mail ved kontakt, for Wikipedia og Wikidata
+vil vide, hvem der spørger, og kan ellers afvise forespørgslerne.
+
+PÅ INTERNETTET
+Mapperne app og data må ikke kunne hentes udefra. På Apache sørger de to
+.htaccess-filer for det. På andre servere skal du selv spærre dem.
+Vejret fra Open-Meteo er kun gratis til ikke-kommerciel brug.
+
+LICENS
+Atlas – Copyright © 2026 Rasmus Andersen
+Atlas er fri software under GNU Affero General Public License, version 3
+(AGPL 3.0). Hele teksten ligger i filen LICENSE. Der følger ingen garanti med.
+Den, der ændrer Atlas og lader andre bruge det over et netværk, skal give
+brugerne adgang til den ændrede kildekode. Skriv adressen ud for kildekode i
+app/config.php, så vises et link under Data, Om Atlas.
+Licensen gælder programmet. Kort, data og de nævnte biblioteker herunder har
+deres egne licenser.
+
+KILDER OG LICENSER
+Natural Earth (public domain): grænser, floder, søer, navne
+NASA Blue Marble, topografi og Black Marble (public domain): det fysiske kort og byernes lys
+GeoNames (CC BY 4.0): mindre byer
+Rubel m.fl. (2017), Køppen-Geiger, via kgcPy (BSD-licens, Case Western Reserve University m.fl.): klimazoner
+  Ændret: grovere net, kyster udfyldt, typer samlet i 15 zoner.
+RESOLVE Ecoregions 2017 (CC BY 4.0), Dinerstein m.fl., forenklet af Biome Atlas (github.com/jplaney/biome-atlas): plantebælter
+  Ændret: omdannet til billede, kyster udfyldt, is og klippe tilføjet.
+Historical Basemaps af André Ourednik m.fl. (GPL 3.0): historiske grænser i kort/historie.
+  Ændret: forenklet, navne oversat til dansk, enkelte år udeladt, manglende øer tilføjet,
+  og Danmark i 1938 rettet efter kortet for 1930.
+  Licensen ligger i kort/historie/LICENSE. Original: github.com/aourednik/historical-basemaps
+Timezone Boundary Builder og OpenStreetMap-bidragydere (ODbL): tidszoner
+Hugo Ahlenius, Nordpil og Peter Bird (ODC-By): pladegrænser
+world-countries (ODbL): grunddata om lande
+flag-icons (MIT): flag
+d3-geo og topojson-client (ISC): kortprojektioner, assets/geo.js
+Mozilla CA-certifikater (MPL 2.0): app/cacert.pem
+Hentes undervejs: Verdensbanken (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA 4.0),
+Open-Meteo (CC BY 4.0), ExchangeRate-API, Mapzen Terrain Tiles via OpenTopoData: højde og havdybde, NOAA GFS via PacIOOS, University of Hawaii: vejrkort,
+USGS (public domain): jordskælv,
+Smithsonian Global Volcanism Program: vulkaner, NASA EONET: igangværende udbrud
+
+SPROG
+Dansk er standard. English kan vælges øverst. Se sprog/LAES-MIG.txt for oversættelse.

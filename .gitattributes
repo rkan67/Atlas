@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+assets/geo.js linguist-vendored
+kort/** linguist-generated
+sprog/*.json linguist-generated

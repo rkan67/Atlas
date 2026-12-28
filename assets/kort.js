@@ -1,0 +1,592 @@
+// Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
+'use strict';
+/* Atlas – kortmotoren. Tegner fladt kort (Equal Earth, arealtro) og globus på et canvas. */
+const Kort = (() => {
+  const G = Geo, RAD = Math.PI / 180, MAXK = 220;
+  const c = document.getElementById('kort'), x = c.getContext('2d');
+  const FARVER = ['#f3c6b4', '#f7e3a1', '#c9dfae', '#d9c5e0', '#f6cf98', '#bfdcd2', '#efb9c1', '#e6dcb8', '#c3cfe8'];
+  const v = { lon: 12, lat: 20, k: 1, globus: false, stil: 'fysisk' };   // udsnit
+  const lag = { byer: true, natur: true, vand: true, net: true, arv: false, dag: false };
+  let W = 0, H = 0, D = 1, s = 1, proj, sti, bestilt = false, valgt = null, tema = null, flyv = 0, bev = 0;
+  let lav = [], hoej = [], fin = [], floder = [], soeer = [], steder = [], lande = {}, tegnede = [], maerke = null, fokus = null, arv = [], arvPunkter = [], maal = null, herTil = false, engang = null, vedFin = null, mine = null, minePunkter = [], mus = null, streg = null, tid = null, uro = null, uroPunkter = [], plader = null, tz = null, datolinje = null, vejr = null, zone = null, stroem = null, stroemPunkter = [], rejser = null, rejsePunkter = [], rejseStop = [], hist = null, hist0 = null; const kyst = {};
+  const h = { klikLand() {}, klikSted() {}, klikArv() {}, klikUro() {}, klikHer() {}, klikMin() {}, klikStroem() {}, maalt() {}, hover() {}, flyt() {} };
+
+  // ---- hjælpere
+  function opmaal(f) {                       // midte og radius på kuglen, så usynlige ting kan springes over
+    const gm = f.geometry, vend = p => { if (G.geoArea({ type: 'Polygon', coordinates: p }) > 6.2832) p.forEach(q => q.reverse()); };
+    if (!f.hd && gm.type === 'Polygon') gm.coordinates = gm.coordinates.map(q => q.slice()), vend(gm.coordinates);   // ellers fyldes hele kloden undtagen landet
+    else if (gm.type === 'MultiPolygon') gm.coordinates = gm.coordinates.map(p => p.map(q => q.slice())), gm.coordinates.forEach(vend);
+    const b = G.geoBounds(f);
+    let x0 = b[0][0], x1 = b[1][0]; if (x1 < x0) x1 += 360;
+    f.m = [((x0 + x1) / 2 + 540) % 360 - 180, (b[0][1] + b[1][1]) / 2];
+    let r = 0, n = 0;
+    (function g(a) { if (typeof a[0] === 'number') { n++; const d = G.geoDistance(f.m, a); if (d > r) r = d; } else a.forEach(g); })(f.geometry.coordinates);
+    f.r = r; f.n = n; return f;
+  }
+  function hoveddel(f) {                   // største sammenhængende stykke – Frankrig uden Guyana osv.
+    if (f.hd) return f.hd;
+    const p = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    let b = null, ba = -1;
+    for (const q of p) {
+      let a = 0; const r = q[0];
+      for (let i = 1; i < r.length; i++) a += (r[i][0] - r[i - 1][0]) * (Math.sin(r[i][1] * RAD) + Math.sin(r[i - 1][1] * RAD));
+      a = Math.abs(a); if (a > ba) { ba = a; b = q; }
+    }
+    return f.hd = opmaal({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: b } });
+  }
+  const grund = () => v.globus ? Math.min(W, H) * .46 : Math.min(W / 5.5, H / 2.72);
+
+  function saet() {
+    s = grund() * v.k;
+    if (v.globus) {
+      v.lat = Math.max(-90, Math.min(90, v.lat));
+      proj = G.geoOrthographic().rotate([-v.lon, -v.lat]).scale(s).translate([W / 2, H / 2]).clipAngle(90);
+    } else {
+      const p = G.geoEqualEarth().rotate([-v.lon, 0]).scale(s).translate([0, 0]);
+      const top = 1.3173 * s, fri = Math.max(0, top - H / 2 + 26);
+      let y = p([v.lon, Math.max(-89.9, Math.min(89.9, v.lat))])[1];
+      y = Math.max(-fri, Math.min(fri, y));
+      v.lat = p.invert([0, y])[1];
+      proj = p.translate([W / 2, H / 2 - y]);
+    }
+    v.lon = ((v.lon + 540) % 360 + 360) % 360 - 180;
+    proj.precision(v.k > 8 ? 0 : .6).clipExtent([[-60, -60], [W + 60, H + 60]]);
+    sti = G.geoPath(proj, x);
+  }
+  function ses(f) {
+    const rv = Math.hypot(W, H) / 2 / s * (v.globus ? 1.15 : 1.7);
+    return rv > 1.3 || G.geoDistance([v.lon, v.lat], f.m) < rv + f.r;
+  }
+  function paaKort(lo, la) {
+    if (v.globus && G.geoDistance([v.lon, v.lat], [lo, la]) > 1.52) return null;
+    const p = proj([lo, la]);
+    return p && p[0] > -20 && p[0] < W + 20 && p[1] > -20 && p[1] < H + 20 ? p : null;
+  }
+
+  // ---- relief: ét lille WebGL-program regner kortprojektionen baglæns for hvert punkt
+  const relief = (() => {
+    const cv = document.createElement('canvas'), g = cv.getContext('webgl', { preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false });
+    if (!g) return { ok: false };
+    const sh = (t, k) => { const o = g.createShader(t); g.shaderSource(o, k); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); return o; };
+    const p = g.createProgram();
+    g.attachShader(p, sh(g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;uniform vec2 r,t;uniform float s,l0,p0,gl,nat;uniform vec3 sol;uniform float fp;uniform sampler2D b,ly,vj,zi,zp,sk;const float PI=3.14159265;
+      void main(){vec2 q=vec2(gl_FragCoord.x-t.x,gl_FragCoord.y-(r.y-t.y))/s;float la,lo;
+        if(gl>.5){float d=dot(q,q);if(d>1.)discard;float z=sqrt(1.-d),cp=cos(p0),sp=sin(p0);la=asin(clamp(z*sp+q.y*cp,-1.,1.));lo=l0+atan(q.x,z*cp-q.y*sp);}
+        else{if(abs(q.y)>1.3174)discard;float l=q.y,l2,l6;for(int i=0;i<7;i++){l2=l*l;l6=l2*l2*l2;l-=(l*(1.340264-.081106*l2+l6*(.000893+.003796*l2))-q.y)/(1.340264-.243318*l2+l6*(.006251+.034164*l2));}
+          l2=l*l;l6=l2*l2*l2;float sl=sin(l)/.8660254;if(abs(sl)>1.)discard;la=asin(sl);
+          float x=.8660254*q.x*(1.340264-.243318*l2+l6*(.006251+.034164*l2))/cos(l);if(abs(x)>PI)discard;lo=l0+x;}
+        vec2 uv=vec2(fract(lo/(2.*PI)+.5),.5-la/PI);
+        if(nat>2.5){vec3 f=vec3(0.);float st=max(fp,1./8192.)/3.,sx=st/max(cos(la),.05);      // klassekort: gennemsnit af 9 felter, så grænserne bliver bløde
+          for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){float n=floor(texture2D(zi,uv+vec2(float(i)*sx,float(j)*st*2.)).r*31.875+.5);f+=texture2D(zp,vec2((n+.5)/32.,.5)).rgb;}
+          gl_FragColor=vec4(f/9.*clamp(texture2D(sk,uv).r*1.5,.7,1.16),1.);return;}
+        if(nat>1.5){gl_FragColor=texture2D(vj,uv);return;}
+        if(nat<.5){gl_FragColor=vec4(texture2D(b,uv).rgb,1.);return;}
+        float h=dot(vec3(cos(la)*cos(lo),cos(la)*sin(lo),sin(la)),sol),m=smoothstep(.02,-.25,h);if(m<=0.)discard;
+        float g=texture2D(ly,uv,-1.).r*smoothstep(-.02,-.18,h);
+        gl_FragColor=vec4(mix(vec3(.02,.05,.16),vec3(1.,.86,.5),clamp(g*1.8,0.,1.)),max(m*.7,min(1.,g*1.7)*.95));}`));
+    g.linkProgram(p); g.useProgram(p);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    g.enableVertexAttribArray(0); g.bindAttribLocation(p, 0, 'a'); g.linkProgram(p); g.useProgram(p); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
+    const u = n => g.getUniformLocation(p, n), U = {}; ['r', 't', 's', 'l0', 'p0', 'gl', 'nat', 'sol', 'b', 'ly', 'vj', 'fp', 'zi', 'zp', 'sk'].forEach(n => U[n] = u(n));
+    g.uniform1i(U.b, 0); g.uniform1i(U.ly, 1); g.uniform1i(U.vj, 2); g.uniform1i(U.zi, 3); g.uniform1i(U.zp, 4); g.uniform1i(U.sk, 5); let vt = null, zt = {}, pt = null;
+    const lag1 = (plads, tk, im, form, filt, w = g.CLAMP_TO_EDGE) => { g.activeTexture(g.TEXTURE0 + plads); g.bindTexture(g.TEXTURE_2D, tk); if (im) g.texImage2D(g.TEXTURE_2D, 0, form, form, g.UNSIGNED_BYTE, im); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, filt); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, filt); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, w); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); };
+    g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE);
+    lag1(5, g.createTexture(), new ImageData(new Uint8ClampedArray([170, 170, 170, 255]), 1, 1), g.RGB, g.LINEAR);
+    const o = { ok: true, klar: false, lys: false,
+      billede(im, plads = 0) {
+        const mx = g.getParameter(g.MAX_TEXTURE_SIZE); if (im.width > mx) return;
+        g.activeTexture(g.TEXTURE0 + plads); g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im);
+        if (plads) g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, plads ? g.LINEAR_MIPMAP_LINEAR : g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.REPEAT); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+        if (plads) o.lys = true; else o.klar = true;
+      },
+      vejr(im) {                           // farvelaget som billede på 1024 × 512
+        g.activeTexture(g.TEXTURE2); if (!vt) vt = g.createTexture(); g.bindTexture(g.TEXTURE_2D, vt); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im);
+        g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.REPEAT); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+      },
+      skygge(im) { if (im.width <= g.getParameter(g.MAX_TEXTURE_SIZE)) lag1(5, g.createTexture(), im, g.RGB, g.LINEAR, g.REPEAT); },
+      zone(o) {                            // o.im: klassenumre i gråtoner, o.pal: 32 farver
+        if (!zt[o.id]) { let im = o.im; const mx = g.getParameter(g.MAX_TEXTURE_SIZE); if (im.width > mx) { const c2 = document.createElement('canvas'); c2.width = Math.min(4096, mx); c2.height = c2.width / 2; const q = c2.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(im, 0, 0, c2.width, c2.height); im = c2; } zt[o.id] = g.createTexture(); lag1(3, zt[o.id], im, g.LUMINANCE, g.NEAREST, g.REPEAT); }
+        g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, zt[o.id]); lag1(4, pt ??= g.createTexture(), new ImageData(new Uint8ClampedArray(o.pal), 32, 1), g.RGBA, g.NEAREST);
+      },
+      tegn(sol) {
+        if (cv.width !== c.width || cv.height !== c.height) { cv.width = c.width; cv.height = c.height; }
+        g.viewport(0, 0, cv.width, cv.height); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
+        const t = proj.translate();
+        g.uniform2f(U.r, cv.width, cv.height); g.uniform2f(U.t, t[0] * D, t[1] * D); g.uniform1f(U.s, s * D);
+        g.uniform1f(U.l0, v.lon * RAD); g.uniform1f(U.p0, v.lat * RAD); g.uniform1f(U.gl, v.globus ? 1 : 0); g.uniform1f(U.nat, sol === 'zone' ? 3 : sol === 'vejr' ? 2 : sol ? 1 : 0); g.uniform1f(U.fp, 1 / (s * D * 2 * Math.PI)); if (Array.isArray(sol)) g.uniform3f(U.sol, Math.cos(sol[1] * RAD) * Math.cos(sol[0] * RAD), Math.cos(sol[1] * RAD) * Math.sin(sol[0] * RAD), Math.sin(sol[1] * RAD));
+        g.drawArrays(g.TRIANGLES, 0, 3); x.drawImage(cv, 0, 0, W, H);
+      } };
+    return o;
+  })();
+
+  // ---- solens plads: det punkt på jorden, hvor den står lodret (NOAA's formler, nøjagtige til en brøkdel af en grad)
+  function solen(d) {
+    const t = (d.getTime() / 864e5 + 2440587.5 - 2451545) / 36525, r = RAD;
+    const L = (280.46646 + t * (36000.76983 + t * .0003032)) % 360, M = 357.52911 + t * (35999.05029 - .0001537 * t), e = .016708634 - t * .000042037;
+    const c0 = Math.sin(M * r) * (1.914602 - t * .004817) + Math.sin(2 * M * r) * (.019993 - .000101 * t) + Math.sin(3 * M * r) * .000289;
+    const lam = L + c0 - .00569 - .00478 * Math.sin((125.04 - 1934.136 * t) * r), ob = 23.4392911 - .0130042 * t + .00256 * Math.cos((125.04 - 1934.136 * t) * r);
+    const de = Math.asin(Math.sin(ob * r) * Math.sin(lam * r)) / r, y = Math.tan(ob * r / 2) ** 2;
+    const eot = 4 / r * (y * Math.sin(2 * L * r) - 2 * e * Math.sin(M * r) + 4 * e * y * Math.sin(M * r) * Math.cos(2 * L * r) - .5 * y * y * Math.sin(4 * L * r) - 1.25 * e * e * Math.sin(2 * M * r));
+    const ut = d.getUTCHours() * 60 + d.getUTCMinutes() + d.getUTCSeconds() / 60;
+    return [((-(ut + eot - 720) / 4 + 540) % 360 + 360) % 360 - 180, de];
+  }
+  const modsat = q => [q[0] > 0 ? q[0] - 180 : q[0] + 180, -q[1]];
+  function natTegn(so) {
+    if (relief.ok) relief.tegn(so);
+    else for (const g of [89.2, 84, 78, 72]) { x.beginPath(); sti(G.geoCircle().center(modsat(so)).radius(g).precision(2)()); x.fillStyle = 'rgba(8,18,50,.2)'; x.fill(); }
+  }
+  function solTegn(so) {                   // linjerne, hvor solen står op og går ned, og solen selv
+    const pk = G.geoCircle().center(modsat(so)).radius(89.17).precision(1)().coordinates[0], op = [], ned = []; proj.precision(.5);
+    const morgen = p => ((p[0] - so[0] + 540) % 360 + 360) % 360 - 180 < 0;
+    for (let i = 1; i < pk.length; i++) (morgen(pk[i]) ? op : ned).push([pk[i - 1], pk[i]]);
+    for (const [l, f] of [[op, '#ffd23c'], [ned, '#ff7a3c']]) { x.beginPath(); sti({ type: 'MultiLineString', coordinates: l }); x.strokeStyle = 'rgba(40,20,0,.35)'; x.lineWidth = 4; x.stroke(); x.strokeStyle = f; x.lineWidth = 2.2; x.stroke(); }
+    const p = paaKort(...so); if (!p) return;
+    x.strokeStyle = '#e08a00'; x.lineWidth = 2.2; x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; x.moveTo(p[0] + Math.cos(a) * 12, p[1] + Math.sin(a) * 12); x.lineTo(p[0] + Math.cos(a) * 17, p[1] + Math.sin(a) * 17); } x.stroke();
+    x.beginPath(); x.arc(p[0], p[1], 9, 0, 7); x.fillStyle = '#ffd23c'; x.fill(); x.stroke();
+  }
+
+  // ---- tegning
+  function tegn() {
+    bestilt = false; if (!W || !lav.length) return;
+    saet();
+    const fys = v.stil === 'fysisk', tm = v.stil === 'tema' && tema;
+    x.setTransform(D, 0, 0, D, 0, 0); x.lineJoin = 'round'; x.fillStyle = v.globus ? '#22364a' : '#f4f1e8'; x.fillRect(0, 0, W, H);
+    x.beginPath(); sti({ type: 'Sphere' }); x.fillStyle = tm ? '#e3ebef' : '#bcdcee'; x.fill();
+    const hi = v.stil === 'historisk' && hist, zo = v.stil === 'klima' && zone, r = zo || (fys || hi) && relief.ok && relief.klar; if (zo) zoneTegn(); else if (r) relief.tegn(); const ude = k => fokus && !fokus.has(k);
+    if (lag.net) {
+      const tr = v.k > 24 ? 1 : v.k > 9 ? 2 : v.k > 4 ? 5 : v.k > 1.8 ? 10 : 20;
+      const g = G.geoGraticule().step([tr, tr]);
+      if (v.k > 4) { const d = Math.min(80, Math.hypot(W, H) / s / RAD); g.extent([[v.lon - d * 2, Math.max(-89, v.lat - d)], [v.lon + d * 2, Math.min(89, v.lat + d)]].map(p => p.map(q => Math.round(q / tr) * tr))); }
+      x.beginPath(); sti(g()); x.strokeStyle = 'rgba(40,80,110,.2)'; x.lineWidth = .6; x.stroke();
+    }
+    let kilde = lav;
+    if (v.k > 1.9) { const n = l => l.reduce((a, f) => a + (ses(f) ? f.n : 0), 0); if (v.k > 5 && fin.length && (!bev || n(fin) < 30000)) kilde = fin; else if (!bev || n(hoej) < 26000) kilde = hoej; }
+    const syn = kilde.filter(ses);
+    if (!r) for (const f of syn) {
+      const k = f.properties.k;
+      x.beginPath(); sti(f);
+      x.fillStyle = ude(k) ? '#e5e2db' : tm ? tema(k) : k === 'ATA' ? '#fbfbf8' : fys || hi || v.stil === 'klima' ? '#e9e2b8' : FARVER[(f.properties.f - 1 + 9) % 9]; x.fill();
+    }
+    if (r && v.k > 4 && !zo) {                     // tæt på: skarp kyst i stedet for reliefbilledets slørede
+      x.beginPath(); sti({ type: 'Sphere' }); for (const f of syn) sti(f);
+      x.globalAlpha = Math.min(1, (v.k - 4) / 5); x.fillStyle = '#c3e0f0'; x.fill('evenodd'); x.globalAlpha = 1;
+    }
+    if (vejr) { if (relief.ok) relief.tegn('vejr'); else vejrGrov(); }
+    if (tz) tzTegn();
+    if (mine && mine.lande && !hi) for (const f of syn) { const q = mine.lande[f.properties.k]; if (q) { x.beginPath(); sti(f); x.globalAlpha = .62; x.fillStyle = q === 'b' ? '#3f9d63' : '#e8b53a'; x.fill(); x.globalAlpha = 1; } }
+    if (hi) histTegn();
+    if (r && fokus && !hi) { x.beginPath(); for (const f of syn) if (ude(f.properties.k)) sti(f); x.fillStyle = 'rgba(236,234,228,.72)'; x.fill(); }
+    if (lag.vand && v.k > 1.4) {
+      const z = Math.log2(v.k) * 1.7 + (fys ? 1.6 : .4);
+      x.strokeStyle = '#5c9cc4'; x.lineWidth = Math.min(1.6, .55 + v.k / 40);
+      x.beginPath(); for (const f of floder) if (f.properties.r <= z && ses(f)) sti(f); x.stroke();
+      x.beginPath(); for (const f of soeer) if (f.properties.r <= z + .5 && ses(f)) sti(f); x.fillStyle = tm ? '#e3ebef' : '#bcdcee'; x.fill(); x.lineWidth = .6; x.stroke();
+    }
+    if (!hi || hist.nutid) { x.beginPath(); for (const f of syn) sti(f); }
+    if (hi) { if (hist.nutid) { x.setLineDash([2, 3]); x.strokeStyle = '#1e4678'; x.lineWidth = 1; x.stroke(); x.setLineDash([]); } } else x.strokeStyle = fys ? 'rgba(96,60,48,.62)' : tm ? 'rgba(255,255,255,.95)' : 'rgba(112,72,66,.8)'; x.lineWidth = Math.min(1.5, .6 + v.k / 30); if (!hi) x.stroke();
+    if (valgt && !hi) for (const f of syn) if (f.properties.k === valgt) {
+      x.beginPath(); sti(f); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 5; x.stroke(); x.strokeStyle = '#b3261e'; x.lineWidth = 2.2; x.stroke();
+    }
+    stroemTegn(); rejseTegn();
+    const so = lag.dag ? solen(tid || new Date()) : null; if (so) natTegn(so);
+    navne(fys || !!zo); if (so) solTegn(so);
+    if (uro && uro.p && plader) { proj.precision(.5); x.beginPath(); sti(plader); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 4.5; x.stroke(); x.strokeStyle = '#c2183c'; x.lineWidth = 1.8; x.stroke(); }
+    uroTegn();
+    if (streg) { x.beginPath(); for (const f of streg) sti(f); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#cd1e28'; x.lineWidth = 2.6; x.stroke(); }
+    arvTegn(z0()); mineTegn(); maalTegn();
+    if (maerke) { const p = paaKort(maerke[0], maerke[1]); if (p) { x.beginPath(); x.arc(p[0], p[1], 11, 0, 7); x.strokeStyle = '#fff'; x.lineWidth = 5; x.stroke(); x.strokeStyle = '#b3261e'; x.lineWidth = 2.5; x.stroke(); } }
+    x.beginPath(); sti({ type: 'Sphere' }); x.strokeStyle = '#33506a'; x.lineWidth = 1.2; x.stroke();
+    h.flyt(v, s);
+  }
+  // ---- vejrkort: farvelag og vind som striber
+  const vc = document.getElementById('vind'), vx = vc.getContext('2d'); let dele = [], vrAF = 0, sidst = '', stille = matchMedia('(prefers-reduced-motion: reduce)');
+  function gitter(a, lo, la) {             // blød aflæsning mellem nettets punkter
+    const b = vejr.b, x0 = ((lo % 360 + 360) % 360) / 360 * b, y0 = Math.max(0, Math.min(vejr.h - 1.001, (90 - la) / 180 * (vejr.h - 1))), i = Math.floor(x0) % b, j = Math.floor(y0), p = x0 - Math.floor(x0), q = y0 - j, k = (i + 1) % b;
+    return (a[j * b + i] * (1 - p) + a[j * b + k] * p) * (1 - q) + (a[(j + 1) * b + i] * (1 - p) + a[(j + 1) * b + k] * p) * q;
+  }
+  function vejrGrov() {                    // uden WebGL: samme farver i små felter
+    const n = 6; for (let py = 0; py < H; py += n) for (let px = 0; px < W; px += n) { const g = proj.invert([px + 3, py + 3]); if (!g || !isFinite(g[0])) continue; const q = proj(g); if (!q || Math.hypot(q[0] - px - 3, q[1] - py - 3) > 1) continue; const i = (Math.floor((90 - g[1]) / 180 * 511.9) * 1024 + Math.floor((g[0] + 180) / 360 * 1023.9)) * 4, d = vejr.im.data; if (d[i + 3]) { x.fillStyle = `rgba(${d[i]},${d[i + 1]},${d[i + 2]},${d[i + 3] / 255})`; x.fillRect(px, py, n, n); } }
+  }
+  function nyDel(d) {
+    for (let i = 0; i < 6; i++) { const px = Math.random() * W, py = Math.random() * H, g = proj.invert([px, py]); if (!g || !isFinite(g[0])) continue; const q = proj(g); if (q && Math.hypot(q[0] - px, q[1] - py) < 1) { d.x = g[0]; d.y = g[1]; d.p = q; d.a = 20 + Math.random() * 70; return; } }
+    d.a = 5; d.p = null;
+  }
+  function vindSkridt() {
+    const f = .13 / (s * RAD); vx.beginPath();
+    for (const d of dele) {
+      if (--d.a < 0 || !d.p) { nyDel(d); continue; }
+      const u = gitter(vejr.u, d.x, d.y) / 2, w = gitter(vejr.v, d.x, d.y) / 2; d.x += u * f / Math.max(.08, Math.cos(d.y * RAD)); d.y = Math.max(-89, Math.min(89, d.y + w * f));
+      const q = v.globus && G.geoDistance([v.lon, v.lat], [d.x, d.y]) > 1.54 ? null : proj([d.x, d.y]); if (!q || q[0] < -5 || q[0] > W + 5 || q[1] < -5 || q[1] > H + 5) { d.a = 0; continue; }
+      if (Math.hypot(q[0] - d.p[0], q[1] - d.p[1]) < 30) { vx.moveTo(d.p[0], d.p[1]); vx.lineTo(q[0], q[1]); } d.p = q;
+    }
+    vx.strokeStyle = vejr.streg; vx.lineWidth = 1.25; vx.stroke();
+  }
+  function vind() {
+    cancelAnimationFrame(vrAF); if (!vejr || !vejr.vind) { vc.width = vc.height = 1; dele = []; sidst = ''; return; }
+    if (!proj || document.hidden) { vrAF = requestAnimationFrame(vind); return; }
+    const nu = [W, H, D, v.lon.toFixed(4), v.lat.toFixed(4), v.k.toFixed(4), v.globus, vejr.nr].join();
+    if (nu !== sidst) {                    // kortet er flyttet: begynd forfra med rene striber
+      sidst = nu; vc.width = W * D; vc.height = H * D; vx.setTransform(D, 0, 0, D, 0, 0); vx.lineCap = 'round'; const n = Math.min(3200, Math.round(W * H / 260)); dele = Array.from({ length: n }, () => { const d = {}; nyDel(d); d.a *= Math.random(); return d; });
+      if (stille.matches) { for (let i = 0; i < 16; i++) vindSkridt(); }
+    }
+    if (!stille.matches) { vx.globalCompositeOperation = 'destination-in'; vx.fillStyle = 'rgba(0,0,0,.94)'; vx.fillRect(0, 0, W, H); vx.globalCompositeOperation = 'source-over'; vindSkridt(); }
+    vrAF = requestAnimationFrame(vind);
+  }
+
+  // ---- historisk atlas: rigerne males på et lærred for sig og klippes til efter kysten, for de gamle grænser er grovere end kortet
+  const hc = document.createElement('canvas'), hx = hc.getContext('2d');
+  // ---- klimazoner og plantebælter: farver på land, klippet skarpt til efter kysten
+  function zoneTegn() {
+    if (relief.ok) relief.tegn('zone'); else zoneGrov();
+    const land = ((v.k > 6 && kystHent('fin')) || (v.k > 1.9 && kystHent('hoej')) || kystHent('lav') || lav).filter(f => ses(f) && (!v.globus || G.geoDistance([v.lon, v.lat], f.m) < 1.57 + f.r));   // småøer på bagsiden kan ellers vende billedet om
+    x.beginPath(); sti({ type: 'Sphere' }); for (const f of land) sti(f); x.fillStyle = '#cbe3f1'; x.fill('evenodd');
+    x.beginPath(); for (const f of land) sti(f); x.strokeStyle = '#7fa6bf'; x.lineWidth = .8; x.stroke();
+  }
+  const zc = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); zc.canvas.width = zc.canvas.height = 1; zc.imageSmoothingEnabled = false;
+  function zoneNr(im, g) {                 // klassens nummer i et punkt
+    zc.drawImage(im, Math.min(im.width - 1, Math.floor((g[0] + 180) / 360 * im.width)), Math.min(im.height - 1, Math.floor((90 - g[1]) / 180 * im.height)), 1, 1, 0, 0, 1, 1); return Math.round(zc.getImageData(0, 0, 1, 1).data[0] / 8);
+  }
+  function zoneGrov() {                    // uden WebGL: små felter
+    if (!zone.lille) { const q = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); q.canvas.width = 2048; q.canvas.height = 1024; q.imageSmoothingEnabled = false; q.drawImage(zone.im, 0, 0, 2048, 1024); zone.lille = q.getImageData(0, 0, 2048, 1024).data; }
+    const n = bev ? 6 : 3; for (let py = 0; py < H; py += n) for (let px = 0; px < W; px += n) { const g = proj.invert([px, py]); if (!g || !isFinite(g[0])) continue; const q = proj(g); if (!q || Math.hypot(q[0] - px, q[1] - py) > 1) continue; const i = Math.round(zone.lille[(Math.min(1023, Math.floor((90 - g[1]) / 180 * 1024)) * 2048 + Math.min(2047, Math.floor((g[0] + 180) / 360 * 2048))) * 4] / 8) * 4, d = zone.pal; x.fillStyle = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; x.fillRect(px, py, n, n); }
+  }
+  // ---- havstrømme: bløde kurver med pil, røde er varme og blå er kolde
+  const KURVE = new Map();
+  function kurve(p) {                      // Catmull-Rom gennem punkterne, også hen over datolinjen
+    if (KURVE.has(p)) return KURVE.get(p); const a = p.map(q => q.slice()); for (let i = 1; i < a.length; i++) { while (a[i][0] - a[i - 1][0] > 180) a[i][0] -= 360; while (a[i][0] - a[i - 1][0] < -180) a[i][0] += 360; }
+    const u = []; for (let i = 0; i < a.length - 1; i++) { const p0 = a[i - 1] || a[i], p1 = a[i], p2 = a[i + 1], p3 = a[i + 2] || p2; for (let k = 0; k < 10; k++) { const t = k / 10; u.push([0, 1].map(j => .5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t))); } } u.push(a[a.length - 1]);
+    for (const q of u) q[0] = ((q[0] + 540) % 360 + 360) % 360 - 180; KURVE.set(p, u); return u;
+  }
+  function stroemTegn() {
+    stroemPunkter = []; if (!stroem) return; x.lineCap = 'round';
+    stroem.l.forEach((q, nr) => {
+      const stk = []; let nu = null, sidste = null;             // delt op, hvor den går ud af kortet eller om bag kloden
+      for (const g of kurve(q[4])) { const ok = !(v.globus && G.geoDistance([v.lon, v.lat], g) > 1.5), p = ok ? proj(g) : null; if (!p || sidste && Math.hypot(p[0] - sidste[0], p[1] - sidste[1]) > Math.max(120, s * .35)) { nu = null; sidste = null; if (!p) continue; } if (!nu) stk.push(nu = []); nu.push(p); sidste = p; }
+      const valgt1 = stroem.valgt === q[0], svag = stroem.valgt && !valgt1, f = q[1] === 'v' ? '#d2342a' : '#1f63b8', b = (q[2] + (valgt1 ? 1 : 0)) * Math.min(2, .72 + v.k * .13) * (W < 600 ? .75 : 1);
+      stk.forEach((p, n) => {
+        if (p.length < 2) return; const slut = n === stk.length - 1, e = p[p.length - 1], l = 5 + b * 2.6; let i = p.length - 2; while (i > 0 && Math.hypot(p[i][0] - e[0], p[i][1] - e[1]) < l) i--;
+        const w = Math.atan2(e[1] - p[i][1], e[0] - p[i][0]), pil = (r, u) => { x.moveTo(e[0] + Math.cos(w) * (u + 1), e[1] + Math.sin(w) * (u + 1)); x.lineTo(e[0] - Math.cos(w) * l + Math.sin(w) * (l * .62 + r), e[1] - Math.sin(w) * l - Math.cos(w) * (l * .62 + r)); x.lineTo(e[0] - Math.cos(w) * l - Math.sin(w) * (l * .62 + r), e[1] - Math.sin(w) * l + Math.cos(w) * (l * .62 + r)); x.closePath(); };
+        const linje = () => { x.beginPath(); const m = slut ? Math.max(1, i + 1) : p.length; x.moveTo(p[0][0], p[0][1]); for (let k = 1; k < m; k++) x.lineTo(p[k][0], p[k][1]); if (slut) x.lineTo(e[0] - Math.cos(w) * l * .8, e[1] - Math.sin(w) * l * .8); x.stroke(); };
+        x.globalAlpha = svag ? .3 : 1; x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = b + 2.6; linje(); if (slut) { x.beginPath(); pil(1.5, 2); x.fillStyle = 'rgba(255,255,255,.85)'; x.fill(); }
+        x.strokeStyle = x.fillStyle = f; x.lineWidth = b; linje(); if (slut) { x.beginPath(); pil(0, 0); x.fill(); } x.globalAlpha = 1; stroemPunkter.push([p, nr]);
+      });
+    }); x.lineCap = 'butt';
+  }
+  const stroemVed = (px, py) => { let b = null, bd = 9; for (const [p, nr] of stroemPunkter) for (let i = 1; i < p.length; i++) { const [a, c1] = [p[i - 1], p[i]], dx = c1[0] - a[0], dy = c1[1] - a[1], t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(a[0] + dx * t - px, a[1] + dy * t - py); if (d < bd) { bd = d; b = nr; } } return b; };
+  // ---- opdagelsesrejser: rejser = { l: listen, valgt: nummer eller null, t: så langt er vi nået (punkt), stop: fremhævet stop }
+  const RUTE = new Map();
+  const SKR = '"Segoe UI",system-ui,sans-serif';
+  function rute(r) {                       // blød linje, hvor hvert stykke kun bøjer så meget, som nabostykkerne er lange
+    if (RUTE.has(r)) return RUTE.get(r); let land = false; const a = [], md = [], stop = [];
+    for (const q of r.p) { if (q === 'land' || q === 'hav') { land = q === 'land'; continue; } if (q[2]) stop.push({ i: a.length, g: q, n: stop.length + 1 }); const p = [q[0], q[1]], f = a[a.length - 1]; if (f) { while (p[0] - f[0] > 180) p[0] -= 360; while (p[0] - f[0] < -180) p[0] += 360; } a.push(p); md.push(land); }
+    const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), T = a.map((p, i) => { const f = a[i - 1], n = a[i + 1]; if (!f || !n) return [0, 0]; const l = d(f, n) || 1, m = Math.min(d(f, p), d(p, n)) * .8; return [(n[0] - f[0]) / l * m, (n[1] - f[1]) / l * m]; });
+    const u = []; for (let i = 0; i < a.length - 1; i++) { const n = d(a[i], a[i + 1]) > 2 ? 10 : 3; for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t, w = j => (2 * t3 - 3 * t2 + 1) * a[i][j] + (t3 - 2 * t2 + t) * T[i][j] + (3 * t2 - 2 * t3) * a[i + 1][j] + (t3 - t2) * T[i + 1][j]; u.push({ g: [((w(0) + 540) % 360 + 360) % 360 - 180, Math.max(-89.9, w(1))], i: i + t, land: md[i + 1] }); } }
+    u.push({ g: [((a[a.length - 1][0] + 540) % 360 + 360) % 360 - 180, a[a.length - 1][1]], i: a.length - 1, land: md[a.length - 1] });
+    let km = 0; for (let i = 1; i < u.length; i++) km += G.geoDistance(u[i - 1].g, u[i].g) * 6371; const o = { u, stop, km }; RUTE.set(r, o); return o;
+  }
+  function rejseTegn() {
+    rejsePunkter = []; rejseStop = []; if (!rejser) return; const en = rejser.valgt !== null, prik = g => { if (v.globus && G.geoDistance([v.lon, v.lat], g) > 1.55) return null; const p = proj(g); return p && isFinite(p[0]) ? p : null; };
+    x.save(); x.lineCap = x.lineJoin = 'round';
+    rejser.l.forEach((r, nr) => {
+      if (en && nr !== rejser.valgt) return; const R = rute(r), til = en && rejser.t !== null ? rejser.t : 1e9, stk = []; let nu = null, sid = null;
+      for (const q of R.u) { if (q.i > til) break; const p = prik(q.g); if (!p || sid && Math.hypot(p[0] - sid[0], p[1] - sid[1]) > Math.max(150, s * .4)) { nu = null; sid = null; if (!p) continue; } if (!nu || nu.land !== q.land) { const start = nu && nu.p[nu.p.length - 1]; stk.push(nu = { land: q.land, p: start ? [start] : [] }); } nu.p.push(p); sid = p; }
+      const b = en ? 3 : 2, streg = (f, w, dash) => { for (const q of stk) { if (q.p.length < 2) continue; x.beginPath(); q.p.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.setLineDash(dash && q.land ? [w * 1.1, w * 2.4] : []); x.strokeStyle = f; x.lineWidth = w; x.stroke(); } x.setLineDash([]); };
+      streg('rgba(255,255,255,.88)', b + 2.6); streg(r.f, b, true); for (const q of stk) rejsePunkter.push([q.p, nr]);
+      // små pile viser retningen
+      x.fillStyle = r.f; for (const q of stk) { let l = 0, naeste = en ? 55 : 110; for (let i = 1; i < q.p.length; i++) { const a = q.p[i - 1], c1 = q.p[i], d = Math.hypot(c1[0] - a[0], c1[1] - a[1]); l += d; if (l > naeste && d > .5) { naeste = l + (en ? 120 : 260); const w = Math.atan2(c1[1] - a[1], c1[0] - a[0]), z = en ? 7.5 : 5.5; x.beginPath(); x.moveTo(c1[0] + Math.cos(w) * z, c1[1] + Math.sin(w) * z); x.lineTo(c1[0] + Math.cos(w + 2.5) * z, c1[1] + Math.sin(w + 2.5) * z); x.lineTo(c1[0] + Math.cos(w - 2.5) * z, c1[1] + Math.sin(w - 2.5) * z); x.closePath(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); x.fill(); } } }
+      if (!en) return; for (const q of R.stop) { if (q.i > til + .01) break; const p = prik(q.g); if (p) rejseStop.push({ p, n: q.n, navn: q.g[2], f: r.f }); }
+    });
+    // stoppene tegnes bagfra, så det nyeste ligger øverst; det fremhævede allersidst
+    const brugt = []; for (const q of [...rejseStop].sort((a, b) => (a.n === rejser.stop) - (b.n === rejser.stop) || a.n - b.n)) { const nu = q.n === rejser.stop, r = nu ? 11 : 8.5; x.beginPath(); x.arc(q.p[0], q.p[1], r, 0, 7); x.fillStyle = nu ? '#fff' : q.f; x.fill(); x.lineWidth = nu ? 3 : 1.6; x.strokeStyle = nu ? q.f : '#fff'; x.stroke(); x.fillStyle = nu ? q.f : '#fff'; x.font = `700 ${nu ? 12 : 10}px ${SKR}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(q.n, q.p[0], q.p[1] + .5); }
+    x.restore();
+  }
+  const rejseVed = (px, py) => { for (let i = rejseStop.length - 1; i >= 0; i--) { const q = rejseStop[i]; if (Math.hypot(q.p[0] - px, q.p[1] - py) < 12) return { nr: rejser.valgt, stop: q.n }; } let b = null, bd = 8; for (const [p, nr] of rejsePunkter) for (let i = 1; i < p.length; i++) { const a = p[i - 1], c1 = p[i], dx = c1[0] - a[0], dy = c1[1] - a[1], t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(a[0] + dx * t - px, a[1] + dy * t - py); if (d < bd) { bd = d; b = nr; } } return b === null ? null : { nr: b, stop: null }; };
+  function kystHent(n) {
+    if (kyst[n]) return kyst[n] === 1 ? null : kyst[n]; kyst[n] = 1;
+    fetch(`kort/land_${n}.json?v=${window.VERSION}`).then(q => q.json()).then(t => {
+      const u = []; for (const f of G.feature(t, t.objects.lande).features) { const g = f.geometry; if (g) for (const p of g.type === 'MultiPolygon' ? g.coordinates : [g.coordinates]) u.push(opmaal({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: p } })); }
+      kyst[n] = u; bestil();
+    }).catch(() => { delete kyst[n]; }); return null;
+  }
+  function histTegn() {
+    if (hc.width !== c.width || hc.height !== c.height) { hc.width = c.width; hc.height = c.height; }
+    let land = (v.k > 6 && kystHent('fin')) || (v.k > 1.9 && kystHent('hoej')) || kystHent('lav') || lav; land = land.filter(ses);
+    const fs = hist.fs.filter(ses), p = G.geoPath(proj, hx);
+    hx.setTransform(D, 0, 0, D, 0, 0); hx.globalCompositeOperation = 'source-over'; hx.clearRect(0, 0, W, H); hx.lineJoin = 'round';
+    const bred = Math.min(26, 3 + v.k * .9);      // lidt overmaling, så der ikke er huller ved kysten
+    for (const f of fs) { hx.beginPath(); p(f); hx.fillStyle = hx.strokeStyle = hist.farve(f); hx.lineWidth = bred; hx.globalCompositeOperation = 'destination-over'; hx.stroke(); }
+    hx.globalCompositeOperation = 'source-over';
+    for (const f of fs) { hx.beginPath(); p(f); hx.fillStyle = hist.farve(f); hx.fill(); }
+    for (const f of fs) { hx.beginPath(); p(f); const u = f.properties.p < 2; hx.setLineDash(u ? [4, 3] : []); hx.strokeStyle = u ? 'rgba(90,60,50,.55)' : 'rgba(70,35,30,.95)'; hx.lineWidth = u ? .9 : 1.2; hx.stroke(); } hx.setLineDash([]);
+    if (hist.valgt !== null) for (const f of fs) if (f.properties.n === hist.valgt) { hx.beginPath(); p(f); hx.strokeStyle = '#fff'; hx.lineWidth = 6; hx.stroke(); hx.strokeStyle = '#b3001b'; hx.lineWidth = 3; hx.stroke(); }
+    hx.globalCompositeOperation = 'destination-in'; hx.beginPath(); for (const f of land) p(f); hx.fillStyle = '#000'; hx.fill();
+    x.globalAlpha = .8; x.drawImage(hc, 0, 0, W, H); x.globalAlpha = 1;
+    x.beginPath(); for (const f of land) sti(f); x.strokeStyle = 'rgba(70,50,45,.85)'; x.lineWidth = .9; x.stroke();
+  }
+  function histNavne(skriv, F) {
+    const a = []; for (const f of hist.fs) { const q = f.properties; if (q.q === undefined) continue; const r = q.q * RAD * s; if (r > 5) a.push([r, q]); }
+    a.sort((p, q) => q[0] - p[0]); const set = new Map();
+    for (const [r, q] of a) {
+      const n = hist.navn(q.n), st = Math.max(10, Math.min(22, 7 + r / 7)), gange = set.get(q.n) || 0; if (gange > 2 || gange && r < 26) continue;
+      const stort = r > 42; x.font = `600 ${st}px ${F}`; const w = x.measureText(stort ? n.toUpperCase() : n).width * (stort ? 1.12 : 1); if (w > r * (v.k > 6 ? 5.5 : 4.2) + 14) continue;
+      const p = paaKort(q.x, q.y); if (p && skriv(stort ? n.toUpperCase() : n, p[0], p[1] + st * .35, `600 ${st}px ${F}`, '#3a1717', st, true, stort ? 1.4 : 0)) set.set(q.n, gange + 1);
+    }
+  }
+  const z0 = () => Math.log2(v.k);
+  function arvTegn(z) {                    // UNESCO's verdensarv
+    arvPunkter = []; if (!lag.arv) return;
+    const br = new Set(), fd = { k: '#d67818', n: '#2e8c46', u: '#285aa0' };
+    arv.forEach((a, i) => {
+      if (fokus && !a.l.some(k => fokus.has(k))) return;
+      const p = paaKort(a.x, a.y); if (!p) return;
+      const c1 = Math.round(p[0] / 9) + ',' + Math.round(p[1] / 9); if (br.has(c1)) return; br.add(c1);
+      const rr = v.k > 6 ? 5 : 3.8; x.beginPath(); x.arc(p[0], p[1], rr, 0, 7); x.fillStyle = a.t === 'b' ? fd.k : fd[a.t]; x.fill();
+      if (a.t === 'b') { x.beginPath(); x.arc(p[0], p[1], rr, -Math.PI / 2, Math.PI / 2); x.fillStyle = fd.n; x.fill(); }
+      x.beginPath(); x.arc(p[0], p[1], rr, 0, 7); x.lineWidth = 1.4; x.strokeStyle = '#fff'; x.stroke(); arvPunkter.push([p[0], p[1], i]);
+      if (z > 4.6) { x.font = '11px "Segoe UI",system-ui,sans-serif'; x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.8)'; x.strokeText(a.n, p[0] + 8, p[1] - 4); x.fillStyle = '#7a4208'; x.fillText(a.n, p[0] + 8, p[1] - 4); }
+    });
+  }
+  function mineTegn() {                    // egne nåle; ligger flere oven i hinanden, vises antallet
+    minePunkter = []; if (!mine || !mine.pins) return; const gr = [];
+    for (const q of mine.pins) { const p = paaKort(q.x, q.y); if (!p) continue; const g = gr.find(a => Math.hypot(a.p[0] - p[0], a.p[1] - p[1]) < 24); if (g && v.k < MAXK * .9) g.l.push(q); else gr.push({ p, l: [q] }); }
+    for (const { p, l } of gr) {
+      const q = l.find(a => a.im) || l[0], [a, b] = p, foto = q.im && q.im.complete && q.im.naturalWidth, r = foto ? 17 : 10, cy = b - (foto ? 26 : 20); x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 5; x.shadowOffsetY = 1.5;
+      x.beginPath(); x.arc(a, cy, r + 2, Math.PI * .8, Math.PI * .2); x.lineTo(a, b); x.closePath(); x.fillStyle = foto ? '#fff' : q.farve; x.fill(); x.restore();
+      if (foto) { x.save(); x.beginPath(); x.arc(a, cy, r, 0, 7); x.clip(); const im = q.im, s = Math.max(2 * r / im.naturalWidth, 2 * r / im.naturalHeight); x.drawImage(im, a - im.naturalWidth * s / 2, cy - im.naturalHeight * s / 2, im.naturalWidth * s, im.naturalHeight * s); x.restore(); x.beginPath(); x.arc(a, cy, r + .5, 0, 7); x.strokeStyle = q.farve; x.lineWidth = 2.5; x.stroke(); }
+      else { x.beginPath(); x.arc(a, cy, 4.2, 0, 7); x.fillStyle = '#fff'; x.fill(); }
+      x.font = '700 11px "Segoe UI",system-ui,sans-serif'; if (l.length > 1) { const t = String(l.length), w = Math.max(17, x.measureText(t).width + 9); x.fillStyle = '#1e4678'; x.beginPath(); x.roundRect ? x.roundRect(a + r - 6, cy - r - 5, w, 17, 9) : x.rect(a + r - 6, cy - r - 5, w, 17); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(t, a + r - 6 + w / 2, cy - r + 7.5); x.textAlign = 'start'; }
+      else if (v.k > 3) { x.font = '600 12px "Segoe UI",system-ui,sans-serif'; x.lineWidth = 3.5; x.strokeStyle = 'rgba(255,255,255,.9)'; x.strokeText(q.n, a + r + 6, cy + 4); x.fillStyle = '#1e2c3a'; x.fillText(q.n, a + r + 6, cy + 4); }
+      minePunkter.push([a, cy, b, r + 3, l]);
+    }
+  }
+  const minVed = (px, py) => { for (let i = minePunkter.length - 1; i >= 0; i--) { const [a, cy, b, r, l] = minePunkter[i]; if (Math.hypot(px - a, py - cy) < r || Math.abs(px - a) < 6 && py > cy && py < b + 3) return l; } return null; };
+  const SF = t => t < 3600 ? '#d0021b' : t < 86400 ? '#f5820b' : '#f7cf2e';
+  function uroTegn() {                     // vulkaner som trekanter, jordskælv som cirkler
+    uroPunkter = []; if (!uro) return;
+    if (uro.v) {
+      const br = new Set();
+      for (const w of uro.vulk) {          // listen er sorteret med de aktive først
+        if (!w.akt && v.k < 2.2 && !(w.aar >= 1900)) continue;
+        const p = paaKort(w.x, w.y); if (!p) continue;
+        const c1 = Math.round(p[0] / 8) + ',' + Math.round(p[1] / 8); if (br.has(c1)) continue; br.add(c1);
+        const r = w.akt ? 8 : 4.6; x.beginPath(); x.moveTo(p[0], p[1] - r); x.lineTo(p[0] + r, p[1] + r * .8); x.lineTo(p[0] - r, p[1] + r * .8); x.closePath();
+        x.fillStyle = w.akt ? '#d0021b' : w.aar >= 1900 ? '#a8541c' : '#8b8178'; x.lineWidth = w.akt ? 3 : 1.6; x.strokeStyle = '#fff'; x.stroke(); x.fill(); uroPunkter.push([p[0], p[1], r + 3, 'v', w]);
+        if (v.k > 14 || w.akt && v.k > 3) { x.font = `${w.akt ? 600 : 400} 11px "Segoe UI",system-ui,sans-serif`; x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.85)'; x.strokeText(w.n, p[0] + r + 3, p[1] + 4); x.fillStyle = w.akt ? '#a00015' : '#5c3a1c'; x.fillText(w.n, p[0] + r + 3, p[1] + 4); }
+      }
+    }
+    if (uro.s) { const nu = Date.now() / 1000; for (const q of uro.skaelv) {   // de største først, så de små ligger øverst
+      const p = paaKort(q.x, q.y); if (!p) continue; const r = Math.max(3.5, Math.pow(1.62, q.m - 2));
+      x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.globalAlpha = .62; x.fillStyle = SF(nu - q.t); x.fill(); x.globalAlpha = 1; x.strokeStyle = '#5a2a00'; x.lineWidth = 1; x.stroke(); uroPunkter.push([p[0], p[1], Math.max(8, r), 's', q]);
+    } }
+  }
+  const uroVed = (px, py) => { let b = null, bd = 1e9; for (const u of uroPunkter) { const d = Math.hypot(u[0] - px, u[1] - py); if (d < u[2] && d < bd) { bd = d; b = u; } } return b; };
+  const km = (a, b) => G.geoDistance(a, b) * 6371;
+  function maalTegn() {
+    if (!maal) return;
+    const R = '#d6401c', linje = p => ({ type: 'LineString', coordinates: p });
+    x.save(); x.lineCap = 'round';
+    proj.precision(.4);
+    if (maal.length > 1) { x.beginPath(); sti(linje(maal.map(p => p.g))); x.strokeStyle = 'rgba(255,255,255,.88)'; x.lineWidth = 5.5; x.stroke(); x.strokeStyle = R; x.lineWidth = 2.6; x.stroke(); }
+    if (maal.length && mus) { const a = maal[maal.length - 1].g; x.beginPath(); sti(linje([a, mus])); x.setLineDash([6, 6]); x.strokeStyle = R; x.lineWidth = 2; x.stroke(); x.setLineDash([]); skilt(proj(mus), km(a, mus), 16); }
+    maal.forEach((q, i) => {
+      const p = paaKort(...q.g); if (p) { x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = R; x.lineWidth = 2.4; x.stroke(); }
+      if (i) { const f = G.geoInterpolate(maal[i - 1].g, q.g)(.5), m = paaKort(...f); if (m) skilt(m, km(maal[i - 1].g, q.g), 0); }
+    });
+    x.restore();
+  }
+  function skilt(p, d, dy) {
+    if (!p) return; const t = Math.round(d).toLocaleString(AtlasSprog.locale) + ' km'; x.font = '600 12px "Segoe UI",system-ui,sans-serif';
+    const w = x.measureText(t).width + 12; x.fillStyle = '#fff'; x.strokeStyle = '#d6401c'; x.lineWidth = 1; x.beginPath(); x.rect(p[0] - w / 2, p[1] - 10 + dy, w, 19); x.fill(); x.stroke(); x.fillStyle = '#a0280f'; x.fillText(t, p[0] - w / 2 + 6, p[1] + 4 + dy);
+  }
+  function maalSaet(px, py) {
+    const i = stedVed(px, py), g = proj.invert([px, py]); let q = null;
+    if (i !== null && steder[i][0] === 'b') q = { n: AtlasSprog.sted(steder[i]), g: [steder[i][2], steder[i][3]] };
+    else if (g && isFinite(g[0])) { if (v.globus && Math.hypot(px - W / 2, py - H / 2) > s) return; q = { n: '', g }; }
+    if (!q || maal.length && km(maal[maal.length - 1].g, q.g) < .5) return;
+    maal.push(q); h.maalt(maal); bestil();
+  }
+  const moenstre = {};
+  function skravering(f) {                 // zoner med halve timer får striber
+    if (!moenstre[f]) { const a = document.createElement('canvas'); a.width = a.height = 8; const g = a.getContext('2d'); g.fillStyle = f; g.fillRect(0, 0, 8, 8); g.strokeStyle = 'rgba(70,50,90,.5)'; g.lineWidth = 1.6; g.beginPath(); for (const d of [-8, 0, 8]) { g.moveTo(d, 8); g.lineTo(d + 8, 0); } g.stroke(); moenstre[f] = x.createPattern(a, 'repeat'); }
+    return moenstre[f];
+  }
+  function tzTegn() {
+    x.save(); const al = v.stil === 'fysisk' ? .6 : .85; x.strokeStyle = '#4b3a78'; x.lineWidth = 1.1;
+    for (const f of tz.f) if (ses(f)) { const [fa, halv] = tz.farve(f.properties.tzid); x.beginPath(); sti(f); x.fillStyle = halv ? skravering(fa) : fa; x.globalAlpha = al; x.fill(); x.globalAlpha = 1; x.stroke(); }
+    x.beginPath(); for (let l = -172.5; l < 180; l += 15) sti({ type: 'LineString', coordinates: [[l, -88], [l, 88]] }); x.setLineDash([3, 5]); x.strokeStyle = 'rgba(75,58,120,.4)'; x.lineWidth = .9; x.stroke(); x.setLineDash([]);
+    if (datolinje) { x.beginPath(); sti(datolinje); x.strokeStyle = '#fff'; x.lineWidth = 4.5; x.stroke(); x.strokeStyle = '#cd1e28'; x.lineWidth = 2; x.stroke(); }
+    if (v.k < 5) { x.font = '600 11px "Segoe UI",system-ui,sans-serif'; x.textAlign = 'center'; for (let i = -11; i <= 12; i++) { const p = paaKort(i * 15, -56); if (!p) continue; const t = tz.hav(i), hop = [1, 2, 3, 4, 6].find(n => n * 15 * RAD * s * .62 > 42) || 6; if (i % hop) continue; x.fillStyle = 'rgba(255,255,255,.88)'; x.fillRect(p[0] - 19, p[1] - 13, 38, 28); x.fillStyle = '#33265c'; x.fillText(t[0], p[0], p[1] - 1); x.fillText(t[1], p[0], p[1] + 11); } x.textAlign = 'start'; }
+    x.restore();
+  }
+  function navne(fys) {
+    const kasser = [], z = Math.log2(v.k); tegnede = [];
+    const fri = (a, b, c2, d) => { for (const q of kasser) if (a < q[2] && c2 > q[0] && b < q[3] && d > q[1]) return false; kasser.push([a, b, c2, d]); return true; };
+    const skriv = (t, px, py, font, farve, st, mid, ls) => {
+      x.font = font; if ('letterSpacing' in x) x.letterSpacing = (ls || 0) + 'px';
+      const w = x.measureText(t).width, a = mid ? px - w / 2 : px, ok = a > 2 && a + w < W - 2 && py > st && py < H - 4 && fri(a - 3, py - st, a + w + 3, py + 4);
+      if (ok) { x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.78)'; x.strokeText(t, a, py); x.fillStyle = farve; x.fillText(t, a, py); }
+      if (ls) x.letterSpacing = '0px';
+      return ok ? [a, py - st, a + w, py + 4] : null;
+    };
+    const F = 'Georgia,"Times New Roman",serif', S = '"Segoe UI",system-ui,sans-serif';
+    const hi = v.stil === 'historisk' && hist; if (hi) histNavne(skriv, F);
+    if (rejser && rejser.valgt !== null) { const set = new Set(); for (const q of [...rejseStop].sort((a, b) => (b.n === rejser.stop) - (a.n === rejser.stop) || a.n - b.n)) { if (set.has(q.navn)) continue; set.add(q.navn); const nu = q.n === rejser.stop, ft = `700 ${nu ? 14 : 12.5}px ${S}`; x.font = ft; const w = x.measureText(q.navn).width; for (const [dx, dy] of [[15 + w / 2, 4], [-15 - w / 2, 4], [0, -15], [0, 24]]) if (skriv(q.navn, q.p[0] + dx, q.p[1] + dy, ft, '#1a1a1a', 12, true)) break; } }
+    if (stroem) { const set = new Set(); for (const [p, nr] of stroemPunkter) { const q = stroem.l[nr], n = q[0].replace(/ \(.*/, ''); if (set.has(q[0]) || stroem.valgt && stroem.valgt !== q[0]) continue; let len = 0; for (let i = 1; i < p.length; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (len < 46) continue;
+      for (const t of [.5, .35, .7]) { const m = p[Math.floor(p.length * t)]; if (skriv(n, m[0], m[1] - 8, `italic 700 12px ${F}`, q[1] === 'v' ? '#a51d15' : '#154a8d', 12, true)) { set.add(q[0]); break; } } } }
+    // hovedstæder og lande først
+    if (!hi) for (const l of landeListe) {
+      if (l.lr > 2 + z * 2.2 && v.k < 14 || fokus && !fokus.has(l.k)) continue;
+      const p = paaKort(l.x, l.y); if (!p) continue;
+      const rp = (l.f ? hoveddel(l.f).r : .005) * s, st = Math.max(10, Math.min(17, 8 + rp / 28)); if (rp < 13 && v.k < 9) continue;
+      const stort = rp > 60, t = stort ? l.n.toUpperCase() : l.n;
+      if (l.n.length > 22 && rp < 90) continue;
+      skriv(t, p[0], p[1] + 4, `600 ${st}px ${F}`, '#4a2b2b', st, true, stort ? 1.2 : 0);
+    }
+    if (lag.natur) for (const q of natur) if (q[0] === 'h' && q[6] <= z * 1.6 + .6) {
+      const p = paaKort(q[2], q[3]); if (p) { const b = skriv(AtlasSprog.sted(q), p[0], p[1], `italic ${q[6] < 1 ? 15 : 12}px ${F}`, '#23608a', 12, true, q[6] < 1 ? 1 : 0); if (b) tegnede.push([b, q.i]); }
+    }
+    // tæt på springes byer uden for udsnittet over, før de regnes om – der kan være over 100.000
+    const db = v.k > 5 ? Math.hypot(W, H) / s / RAD * .8 : 999, dl = db / Math.max(.12, Math.cos(v.lat * RAD)) * 1.3, flere = niveau === 1000 ? 1.4 : niveau === 5000 ? .7 : 0;
+    if (lag.byer && (!hi || hist.byer)) for (const q of byer) {
+      if (Math.abs(q[3] - v.lat) > db) continue; if (dl < 180) { const a = Math.abs(q[2] - v.lon); if (Math.min(a, 360 - a) > dl) continue; }
+      const gr = q[7] ? Math.max(.5, z * 2.1 - 1) : z * 1.95 - .6 + flere; if ((q[7] ? Math.min(q[6], 7) - 1.5 : q[6]) > gr) { if (q[6] > gr + 3) break; continue; }
+      if (fokus && !fokus.has(q[4])) continue;
+      const p = paaKort(q[2], q[3]); if (!p) continue;
+      const st = q[5] > 3e6 ? 13 : q[5] > 5e5 ? 12 : 11, rr = q[7] ? 3.4 : q[5] > 1e6 ? 3 : 2.2;
+      const nv = tz && (q[7] || q[5] > 1e6 || v.k > 8) ? AtlasSprog.sted(q) + '  ' + tz.by(q) : AtlasSprog.sted(q);
+      const b = skriv(nv, p[0] + 7, p[1] + 4, `${q[7] ? 600 : 400} ${st}px ${S}`, '#1c1c1c', st, false) || skriv(nv, p[0] - 7 - x.measureText(nv).width, p[1] + 4, `${q[7] ? 600 : 400} ${st}px ${S}`, '#1c1c1c', st, false);
+      if (!b) continue;
+      x.beginPath(); if (q[7]) x.rect(p[0] - rr, p[1] - rr, rr * 2, rr * 2); else x.arc(p[0], p[1], rr, 0, 7);
+      x.fillStyle = q[7] ? '#b3261e' : '#fff'; x.fill(); x.lineWidth = 1.1; x.strokeStyle = '#2b2b2b'; x.stroke();
+      tegnede.push([[Math.min(b[0], p[0] - 6), Math.min(b[1], p[1] - 7), Math.max(b[2], p[0] + 6), b[3]], q.i]);
+    }
+    if (lag.natur && (fys || z > 3)) for (const q of natur) {
+      if ( q[0] === 'h' || (q[0] === 't' ? q[6] > z * 1.7 - 1.2 : q[0] === 'i' ? q[6] > z * 1.5 - 1.5 : q[6] > z * 1.7 - (q[0] === 'f' ? 1.6 : .3))) continue;
+      const p = paaKort(q[2], q[3]); if (!p) continue;
+      const vand = q[0] === 'f' || q[0] === 's', top = q[0] === 't';
+      const b = skriv(top ? `${AtlasSprog.sted(q)} ${q[5]}` : AtlasSprog.sted(q), p[0] + (top ? 6 : 0), p[1] + 4, `italic 11.5px ${F}`, vand ? '#23608a' : '#6b4a20', 11, !top);
+      if (!b) continue;
+      if (top) { x.beginPath(); x.moveTo(p[0], p[1] - 4); x.lineTo(p[0] + 4, p[1] + 3); x.lineTo(p[0] - 4, p[1] + 3); x.closePath(); x.fillStyle = '#6b4a20'; x.fill(); }
+      tegnede.push([b, q.i]);
+    }
+  }
+  let landeListe = [], byer = [], natur = [], niveau = 15000; const hentet = {};
+  function sorterByer() { byer = steder.filter(q => q[0] === 'b' && (niveau || !q[9])).filter(q => !q.n || q.n >= niveau).sort((p, q) => (p[7] ? p[6] - 2 : p[6]) - (q[7] ? q[6] - 2 : q[6]) || q[5] - p[5]); }
+  function bestil() { if (!bestilt) { bestilt = true; requestAnimationFrame(tegn); } }
+  function roert() { clearTimeout(bev); bev = setTimeout(() => { bev = 0; bestil(); }, 160); bestil(); }
+  function stoerrelse() { const r = c.parentElement.getBoundingClientRect(); W = r.width; H = r.height; D = Math.min(2, devicePixelRatio || 1); c.width = W * D; c.height = H * D; bestil(); }
+
+  // ---- bevægelse
+  function pan(dx, dy) {
+    if (v.globus) { v.lon -= dx / s / RAD / Math.max(.25, Math.cos(v.lat * RAD)); v.lat += dy / s / RAD; }
+    else {
+      const a = proj([v.lon, v.lat]), b = proj([v.lon + 1 / v.k, v.lat]);
+      v.lon -= dx / Math.max(1e-6, (b[0] - a[0]) * v.k);
+      const p = proj.invert([W / 2, H / 2 - dy]); if (p && isFinite(p[1])) v.lat = p[1]; 
+    }
+    saet();
+  }
+  function zoom(f, px = W / 2, py = H / 2) {
+    if (!proj) return;
+    const g = proj.invert([px, py]); v.k = Math.max(1, Math.min(MAXK, v.k * f)); saet();
+    if (g && isFinite(g[0]) && isFinite(g[1])) { const p = proj(g); if (p && Math.hypot(p[0] - px, p[1] - py) < W) pan(px - p[0], py - p[1]); }
+    roert();
+  }
+  function til(lon, lat, k, straks) {
+    cancelAnimationFrame(flyv); k = Math.max(1, Math.min(MAXK, k));
+    if (straks || matchMedia('(prefers-reduced-motion: reduce)').matches) { Object.assign(v, { lon, lat, k }); roert(); return; }
+    const a = { ...v }, t0 = performance.now(); let dl = ((lon - a.lon + 540) % 360 + 360) % 360 - 180;
+    const afst = G.geoDistance([a.lon, a.lat], [lon, lat]), l0 = Math.log(a.k), l1 = Math.log(k), dyk = Math.min(l0, l1, Math.max(0, Math.log(2.2 / Math.max(.05, afst)))), T = 900 + afst * 350;
+    (function trin(n) {
+      const t = Math.min(1, (n - t0) / T), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const bue = Math.sin(Math.PI * t) * Math.max(0, (l0 + l1) / 2 - dyk);
+      v.lon = a.lon + dl * e; v.lat = a.lat + (lat - a.lat) * e; v.k = Math.max(1, Math.exp(l0 + (l1 - l0) * e - bue));
+      roert(); if (t < 1) flyv = requestAnimationFrame(trin);
+    })(t0);
+  }
+  function tilLand(k, straks) {
+    const l = lande[k]; if (!l) return; saet();
+    if (!l.f) return til(l.x, l.y, 30, straks);
+    const d = hoveddel(l.f), r = Math.max(d.r, .004), g = grund();
+    til(d.m[0], d.m[1], Math.min(W, H * 1.2) * .36 / (r * g), straks);
+  }
+  function landVed(px, py) {
+    const g = proj && proj.invert([px, py]); if (!g || !isFinite(g[0])) return null;
+    const q = proj(g); if (!q || Math.hypot(q[0] - px, q[1] - py) > 2) return null;
+    if (v.globus && Math.hypot(px - W / 2, py - H / 2) > s) return null;
+    for (const f of (v.k > 5 && fin.length ? fin : v.k > 3 ? hoej : lav)) if (lande[f.properties.k] && G.geoDistance(g, f.m) <= f.r + .01 && G.geoContains(f, g)) return { k: f.properties.k, g };
+    return { k: null, g };
+  }
+  const stedVed = (px, py) => { for (const [b, i] of tegnede) if (px >= b[0] - 2 && px <= b[2] + 2 && py >= b[1] - 2 && py <= b[3] + 2) return i; return null; };
+
+  const arvVed = (px, py) => { for (const [a, b, i] of arvPunkter) if (Math.hypot(a - px, b - py) < 9) return i; return null; };
+  c.addEventListener('contextmenu', e => { e.preventDefault(); flyttet = 99; if (maal) { maal.pop(); h.maalt(maal); bestil(); } else herVed(pos(e)); });
+  // Rammer klikket et bynavn, menes byen og ikke det sted, hvor navnet tilfældigvis står.
+  const herVed = p => { const i = stedVed(...p), q = i !== null && steder[i][0] === 'b' ? steder[i] : null, l = landVed(...p); if (q) h.klikHer([q[2], q[3]]); else if (l) h.klikHer(l.g); };
+  const fingre = new Map(); let flyttet = 0, knib = 0, hv = 0;
+  const pos = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { cancelAnimationFrame(flyv); c.setPointerCapture(e.pointerId); fingre.set(e.pointerId, pos(e)); if (fingre.size === 1) flyttet = 0; knib = 0; });
+  c.addEventListener('pointermove', e => {
+    const p = pos(e), g = fingre.get(e.pointerId);
+    if (!g) { if (e.pointerType !== 'touch') { cancelAnimationFrame(hv); hv = requestAnimationFrame(() => { const i = stedVed(...p), l = landVed(...p), ar = arvVed(...p), ur = uroVed(...p); c.style.cursor = maal || herTil || engang ? 'crosshair' : ur || i !== null || ar !== null || (l && l.k) || (stroem && stroemVed(...p) !== null) || (rejser && rejseVed(...p)) ? 'pointer' : 'grab'; if (maal) { mus = l ? l.g : null; bestil(); } const mi = minVed(...p); if (mi && !maal && !engang) c.style.cursor = 'pointer'; h.hover(l, i, p, ar, ur, mi, stroem ? stroemVed(...p) : null, rejser ? rejseVed(...p) : null); }); } return; }
+    fingre.set(e.pointerId, p);
+    if (fingre.size === 1) { flyttet += Math.abs(p[0] - g[0]) + Math.abs(p[1] - g[1]); if (flyttet > 5) { c.style.cursor = 'grabbing'; pan(p[0] - g[0], p[1] - g[1]); roert(); h.hover(null); } }
+    else if (fingre.size === 2) { flyttet = 99; const [a, b] = [...fingre.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (knib) zoom(d / knib, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); knib = d; }
+  });
+  const slip = e => { const nede = fingre.delete(e.pointerId); knib = 0; if (nede && e.type === 'pointerup' && flyttet <= 5 && !fingre.size) { const p = pos(e); if (engang) { const l = landVed(...p); if (l) { const f = engang; engang = null; c.style.cursor = 'grab'; f(l.g); } return; } if (maal) return maalSaet(...p); const mi = minVed(...p); if (mi) { if (mi.length > 1 && v.k < MAXK * .5) { const m = mi.reduce((a, q) => [a[0] + q.x / mi.length, a[1] + q.y / mi.length], [0, 0]); return til(m[0], m[1], v.k * 3); } return h.klikMin(mi); } if (herTil) { herVed(p); return; } const ur = uroVed(...p); if (ur) return h.klikUro(ur[3], ur[4]); const ar = arvVed(...p); if (ar !== null) return h.klikArv(ar); const i = stedVed(...p); const st = stroem ? stroemVed(...p) : null, rv = rejser ? rejseVed(...p) : null; if (rv) h.klikRejse(rv); else if (i !== null) h.klikSted(i); else if (st !== null) h.klikStroem(st); else { const l = landVed(...p); h.klikLand(l && l.k, l && l.g); } } };
+  c.addEventListener('pointerup', slip); c.addEventListener('pointercancel', slip); c.addEventListener('pointerleave', () => { h.hover(null); if (mus) { mus = null; bestil(); } });
+  c.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(flyv); zoom(Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0016)), ...pos(e)); }, { passive: false });
+  c.addEventListener('dblclick', e => zoom(2, ...pos(e)));
+  c.addEventListener('keydown', e => {
+    const t = { ArrowLeft: [70, 0], ArrowRight: [-70, 0], ArrowUp: [0, 70], ArrowDown: [0, -70] }[e.key];
+    if (t) { pan(...t); roert(); } else if (e.key === '+' || e.key === '=') zoom(1.5); else if (e.key === '-') zoom(1 / 1.5); else return; e.preventDefault();
+  });
+  new ResizeObserver(stoerrelse).observe(c.parentElement);
+
+  return {
+    v, lag, h, bestil, zoom, til, tilLand, lerred: c,
+    async hent() {
+      const j = u => fetch(u + '?v=' + window.VERSION).then(r => { if (!r.ok) throw Error(AtlasSprog.saetning`${u} mangler`); return r.json(); });
+      const [a, b, l, st] = await Promise.all([j('kort/lande_lav.json'), j('kort/lande_hoej.json'), j('kort/lande.json'), j('kort/steder.json')]);
+      const fe = (t, n) => G.feature(t, t.objects[n]).features.filter(f => f.geometry);
+      lav = fe(a, 'lande').map(opmaal); hoej = fe(b, 'lande').map(opmaal); lande = l; steder = st; for (const q of Object.values(lande)) { q.da = q.n; q.n = AtlasSprog.land(q); }
+      for (const f of hoej) if (lande[f.properties.k]) lande[f.properties.k].f = f;
+      steder.forEach((q, i) => q.i = i); natur = steder.filter(q => q[0] !== 'b'); sorterByer();
+      landeListe = Object.values(lande).sort((p, q) => p.lr - q.lr || q.areal - p.areal);
+      stoerrelse();
+      const im = u => { const i = new Image(); i.onload = () => { if (relief.ok) relief.billede(i); bestil(); }; i.src = u; };
+      im('kort/relief_lille.jpg'); setTimeout(() => im('kort/relief.jpg'), 300);
+      const ly = new Image(); ly.onload = () => { if (relief.ok) relief.billede(ly, 1); bestil(); }; ly.src = 'kort/lys.jpg';
+      j('kort/lande_fin.json').then(t => { fin = fe(t, 'lande').map(opmaal); bestil(); if (vedFin) vedFin(); });
+      Promise.all([j('kort/floder.json'), j('kort/soeer.json')]).then(([f, o]) => { floder = fe(f, 'x').map(opmaal); soeer = fe(o, 'x').map(opmaal); bestil(); });
+      return { lande, steder };
+    },
+    async byniveau(n) {                    // 0, 15000, 5000 eller 1000 – listerne lægges altid til i samme rækkefølge, så numrene passer med serveren
+      for (const g of [5000, 1000]) if (n && n <= g && !hentet[g]) {
+        const r = await fetch(`kort/byer_${g}.json?v=${window.VERSION}`); if (!r.ok) throw Error(AtlasSprog.tekst('Bylisten mangler')); const a = await r.json();
+        if (!hentet[g]) { hentet[g] = 1; for (const q of a) { q.i = steder.length; q.n = g; steder.push(q); } }
+      }
+      niveau = n; sorterByer(); bestil();
+    },
+    zone(o) { zone = o; if (o && relief.ok) relief.zone(o); bestil(); }, skygge(im) { if (relief.ok) { relief.skygge(im); bestil(); } }, zoneNr, rejser(o) { rejser = o; bestil(); }, rute, stroem(o) { stroem = o; bestil(); },
+    her(t) { herTil = t; }, engang(f) { engang = f; }, mine(o) { mine = o; bestil(); }, finKlar(f) { if (fin.length) f(); else vedFin = f; }, landHer(g) { for (const f of fin.length ? fin : hoej) if (lande[f.properties.k] && G.geoDistance(g, f.m) <= f.r + .01 && G.geoContains(f, g)) return f.properties.k; return null; },
+    async omraader() { const t = await fetch('kort/omraader.json?v=' + window.VERSION).then(r => { if (!r.ok) throw Error(AtlasSprog.tekst('Områderne mangler')); return r.json(); }); return G.feature(t, t.objects.x).features.filter(f => f.geometry).map(opmaal); },
+    vejr(o) { vejr = o; if (o && relief.ok) relief.vejr(o.im); bestil(); vind(); }, vejrVed: (a, g) => gitter(a, g[0], g[1]), vindLaerred: vc,
+    hist(o) { hist = o; bestil(); },
+    async histHent(u) { const r = await fetch(`kort/historie/${u}.json?v=${window.VERSION}`); if (!r.ok) throw Error(AtlasSprog.tekst('Kortet mangler')); const t = await r.json();
+      // Små øer er ens i alle år og ligger i én fil; hvert år fortæller kun, hvem de hørte til.
+      hist0 ??= fetch(`kort/historie/oeer.json?v=${window.VERSION}`).then(q => { if (!q.ok) throw Error(AtlasSprog.tekst('Øerne mangler')); return q.json(); }).catch(e => { hist0 = null; throw e; }); const oe = await hist0;
+      return [...G.feature(t, t.objects.h).features.filter(f => f.geometry && f.geometry.coordinates.length), ...(t.oe || []).map(([i, n, q]) => ({ type: 'Feature', properties: { n, s: q, p: 3 }, geometry: { type: 'MultiPolygon', coordinates: oe[i] } }))].map(opmaal); },
+    indeni: (f, g) => G.geoDistance(g, f.m) <= f.r + .01 && G.geoContains(f, g), kasse: f => { const d = f.length ? f.map(hoveddel).sort((a, b) => b.r - a.r)[0] : null; return d && [d.m[0], d.m[1], Math.min(W, H * 1.2) * .36 / (Math.max(d.r, .01) * grund())]; },
+    tz(t) { tz = t; bestil(); },
+    async tzHent() { const [t, d] = await Promise.all(['tidszoner', 'datolinje'].map(n => fetch(`kort/${n}.json?v=${window.VERSION}`).then(r => { if (!r.ok) throw Error(AtlasSprog.tekst('Tidszonerne mangler')); return r.json(); }))); datolinje = d; return G.feature(t, t.objects.z).features.filter(f => f.geometry).map(opmaal); },
+    tzVed(f, g) { for (const z of f) if (G.geoDistance(g, z.m) <= z.r + .01 && G.geoContains(z, g)) return z.properties.tzid; return null; },
+    async uro(u) { uro = u; bestil(); if (u && u.p && !plader) { plader = await fetch('kort/plader.json?v=' + window.VERSION).then(r => r.json()); bestil(); } },
+    solen, tid(d) { tid = d; bestil(); },
+    vaelg(k) { valgt = k; bestil(); }, maerk(p) { maerke = p; bestil(); }, tema(f) { tema = f; bestil(); }, tegnNu: tegn,
+    skala: () => s, fokus(a) { fokus = a ? new Set(a) : null; bestil(); }, arv(a) { arv = a; bestil(); },
+    maal(t) { maal = t ? [] : null; mus = null; bestil(); }, maalFjern() { if (maal) { maal.pop(); h.maalt(maal); bestil(); } }, km,
+    fremhaev(n, t) { streg = n ? (t === 's' ? soeer : floder).filter(f => f.properties.n === n) : null; if (streg && !streg.length) streg = null; bestil(); }
+  };
+})();

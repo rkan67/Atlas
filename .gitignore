@@ -1,0 +1,12 @@
+# Egne indstillinger og hentede data må ikke på GitHub
+/app/config.php
+/app/config.lokal.php
+/data/*
+!/data/.htaccess
+
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

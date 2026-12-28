@@ -1,2 +1,54 @@
 # Atlas
-The good old school atlas as a web page: maps, countries, history, climate and live data. Plain PHP + JavaScript, no API keys. Danish and English.
+
+**English** | [Dansk](README.da.md)
+
+The good old school atlas as a web page, with information that keeps itself up to date. Plain PHP and JavaScript: no build step, no framework, no API keys. In Danish and English.
+
+![Physical map](docs/en-fysisk.jpg)
+
+## Features
+
+- Physical, political, thematic, climate and historical maps, flat or as a globe
+- Country and city profiles with statistics, weather, climate charts and Wikipedia text
+- 52 historical maps from 10,000 BC to 2010
+- Day and night, weather map, time zones, ocean currents, earthquakes and volcanoes
+- Flags, mountains and rivers side by side, great voyages of discovery, defence alliances
+- *What is here?* for any point on Earth, and distance measuring
+- *My places*: your own pins with notes and photos, stored only in your browser
+
+| | |
+|---|---|
+| ![Historical map](docs/en-historisk.jpg) | ![Climate zones](docs/en-klima.jpg) |
+| ![Voyages](docs/en-rejser.jpg) | ![Mountains and rivers](docs/en-bjerge.jpg) |
+
+## Requirements
+
+PHP 7.4 or newer with `pdo_sqlite`, `mbstring` and `curl`. The web server must be able to write to `data/`.
+
+## Getting started
+
+```sh
+git clone https://github.com/DIT-BRUGERNAVN/atlas-web.git
+cd atlas-web
+php -S localhost:8080
+```
+
+Open <http://localhost:8080/>. If something is missing, <http://localhost:8080/tjek.php> tells you what. On an ordinary web server, just place the folder in the web root.
+
+### Settings
+
+Copy `app/config.eksempel.php` to `app/config.php` and enter your e-mail or website under `kontakt`. Wikipedia and Wikidata want to know who is asking and may otherwise reject requests.
+
+### On the internet
+
+`app/` and `data/` must not be publicly accessible. The included `.htaccess` files take care of that on Apache; on other servers you must block them yourself. Weather from Open-Meteo is free for non-commercial use only.
+
+## Adding a language
+
+Translate `sprog/skabelon.json` and add the language to `sprog/sprog.json`. The guide is in `sprog/LAES-MIG.txt` (in Danish). Check with `node test/sprog-test.cjs`.
+
+## Licence
+
+Copyright © 2026 Rasmus Andersen. Atlas is free software under the [GNU AGPL 3.0](LICENSE). If you change it and let others use it over a network, you must offer them your modified source code; the `kildekode` setting shows a link to it.
+
+Maps, data and libraries have their own licences, see [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
