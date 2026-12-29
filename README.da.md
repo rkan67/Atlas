@@ -12,15 +12,22 @@ Det gode gamle skoleatlas som hjemmeside, med oplysninger, der holder sig selv o
 - Opslag om lande og byer med tal, vejr, klimadiagram og tekst fra Wikipedia
 - 52 historiske kort fra 10.000 f.Kr. til 2010
 - Dag og nat, vejrkort, tidszoner, havstrømme, jordskælv og vulkaner
+- Erhvervskort: landbrug, fiskeri, energi, råstoffer og industri med skoleatlassets symboler
+- Felttog og fronter: fem historiske kort i skoleatlassets stil, fra Napoleon i Rusland til Elben 1945
+- Geografisk quiz: find lande og byer på et kort uden navne, og gæt hovedstæder og flag
+- Jordens opbygning: lagene fra skorpe til kerne, og hvad der sker, når pladerne mødes
 - Flagtavle, bjerge og floder side om side, opdagelsesrejser og forsvarsalliancer
 - *Hvad er her?* for ethvert punkt på jorden, og måling af afstande
-- Del et link til præcis det kort, du ser, eller gem det som billede med overskrift, signaturforklaring, målestok og kilder
+- Del et link til kortet eller et valgt udsnit, eller gem det som PNG, JPG eller PDF med overskrift, signaturforklaring, målestok og kilder
+- Virker uden forbindelse, når kortet er gemt i browseren (kræver https eller localhost)
 - *Mine steder*: dine egne nåle med noter og fotos, som kun gemmes i din browser
 
 | | |
 |---|---|
 | ![Historisk kort](docs/da-historisk.jpg) | ![Klimazoner](docs/da-klima.jpg) |
 | ![Opdagelsesrejser](docs/da-rejser.jpg) | ![Bjerge og floder](docs/da-bjerge.jpg) |
+| ![Jordens opbygning](docs/da-jorden.jpg) | ![Geografisk quiz](docs/da-quiz.jpg) |
+| ![Felttog og fronter](docs/da-fronter.jpg) | ![Erhvervskort](docs/da-erhverv.jpg) |
 
 ## Krav
 

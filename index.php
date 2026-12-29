@@ -28,7 +28,12 @@ header('Vary: Cookie');
     <?php endforeach; ?>
   </select>
   <nav id="menu">
-    <button data-vis="dagens"><?= atlas_t('Dagens land', $sprog) ?></button><button data-vis="mine"><?= atlas_t('Mine steder', $sprog) ?></button><button data-vis="register"><?= atlas_t('Register', $sprog) ?></button><button data-vis="rang"><?= atlas_t('Rangliste', $sprog) ?></button><button data-vis="sammen"><?= atlas_t('Sammenlign', $sprog) ?></button><button data-vis="klassikere"><?= atlas_t('Klassikere', $sprog) ?></button><button data-vis="her"><?= atlas_t('Hvad er her?', $sprog) ?></button><button data-vis="maal"><?= atlas_t('Mål afstand', $sprog) ?></button><button data-vis="data"><?= atlas_t('Data', $sprog) ?></button><button data-vis="hjaelp"><?= atlas_t('Hjælp', $sprog) ?></button>
+    <div class="mg"><button class="mk" aria-expanded="false" aria-haspopup="true"><?= atlas_t('Lande', $sprog) ?></button><div class="mu" hidden><button data-vis="dagens"><?= atlas_t('Dagens land', $sprog) ?><kbd>T</kbd></button><button data-vis="rang"><?= atlas_t('Rangliste', $sprog) ?><kbd>R</kbd></button><button data-vis="sammen"><?= atlas_t('Sammenlign', $sprog) ?><kbd>K</kbd></button></div></div>
+    <div class="mg"><button class="mk" aria-expanded="false" aria-haspopup="true"><?= atlas_t('Find', $sprog) ?></button><div class="mu" hidden><button data-vis="register"><?= atlas_t('Register', $sprog) ?><kbd>N</kbd></button><button data-vis="senest"><?= atlas_t('Senest besøgte', $sprog) ?><kbd>Y</kbd></button><button data-vis="her"><?= atlas_t('Hvad er her?', $sprog) ?><kbd>X</kbd></button></div></div>
+    <div class="mg"><button class="mk" aria-expanded="false" aria-haspopup="true"><?= atlas_t('Oplev', $sprog) ?></button><div class="mu" hidden><button data-vis="quiz"><?= atlas_t('Quiz', $sprog) ?><kbd>Q</kbd></button><button data-vis="klassikere"><?= atlas_t('Klassikere', $sprog) ?></button><button data-vis="flagtavle"><?= atlas_t('Flagtavlen', $sprog) ?><kbd>F</kbd></button><button data-vis="erhverv"><?= atlas_t('Erhvervskort', $sprog) ?><kbd>9</kbd></button><button data-vis="rejser"><?= atlas_t('Opdagelsesrejser', $sprog) ?><kbd>U</kbd></button><button data-vis="krig"><?= atlas_t('Felttog og fronter', $sprog) ?><kbd>A</kbd></button><button data-vis="tavle"><?= atlas_t('Bjerge og floder', $sprog) ?><kbd>B</kbd></button><button data-vis="jorden"><?= atlas_t('Jordens opbygning', $sprog) ?><kbd>I</kbd></button></div></div>
+    <button data-vis="mine"><?= atlas_t('Mine steder', $sprog) ?></button>
+    <div class="mg"><button class="mk" aria-expanded="false" aria-haspopup="true"><?= atlas_t('Værktøj', $sprog) ?></button><div class="mu" hidden><button data-vis="maal"><?= atlas_t('Mål afstand', $sprog) ?><kbd>D</kbd></button><button data-vis="del"><?= atlas_t('Del eller gem kortet', $sprog) ?><kbd>P</kbd></button><button data-vis="data"><?= atlas_t('Data', $sprog) ?></button></div></div>
+    <button data-vis="hjaelp"><?= atlas_t('Hjælp', $sprog) ?></button>
   </nav>
 </header>
 <main>
@@ -42,18 +47,13 @@ header('Vary: Cookie');
       <button id="rejs" class="kn" aria-pressed="false" hidden><?= atlas_t('Tidsrejse', $sprog) ?></button>
       <select id="del" aria-label="<?= atlas_t('Verdensdel', $sprog) ?>"></select>
       <button id="globus" class="kn" aria-pressed="false"><?= atlas_t('Globus', $sprog) ?></button>
-      <button id="dag" class="kn" aria-pressed="false"><?= atlas_t('Dag og nat', $sprog) ?></button>
-      <button id="vejr" class="kn" aria-pressed="false"><?= atlas_t('Vejrkort', $sprog) ?></button>
-      <button id="tid" class="kn" aria-pressed="false"><?= atlas_t('Tidszoner', $sprog) ?></button>
-      <button id="stroem" class="kn" aria-pressed="false"><?= atlas_t('Havstrømme', $sprog) ?></button>
-      <button id="uro" class="kn" aria-pressed="false"><?= atlas_t('Jordskælv og vulkaner', $sprog) ?></button>
-      <details id="lagboks"><summary><?= atlas_t('Lag', $sprog) ?></summary><div>
-        <label><input type="checkbox" data-lag="byer"><?= atlas_t('Byer', $sprog) ?></label><label class="niv"><?= atlas_t('Hvor mange byer', $sprog) ?><select id="niveau"><option value="0"><?= atlas_t('Få, kun de største', $sprog) ?></option><option value="15000"><?= atlas_t('Over 15.000 indbyggere', $sprog) ?></option><option value="5000"><?= atlas_t('Over 5.000 indbyggere', $sprog) ?></option><option value="1000"><?= atlas_t('Over 1.000 indbyggere', $sprog) ?></option></select></label><label><input type="checkbox" data-lag="vand"><?= atlas_t('Floder og søer', $sprog) ?></label><label><input type="checkbox" data-lag="natur"><?= atlas_t('Have og bjerge', $sprog) ?></label><label><input type="checkbox" data-lag="net"><?= atlas_t('Gradnet', $sprog) ?></label><label><input type="checkbox" data-lag="arv"><?= atlas_t('Verdensarv', $sprog) ?></label>
-        <button id="gem"><?= atlas_t('Gem kort som billede', $sprog) ?></button></div></details>
+      <details id="lagboks"><summary><?= atlas_t('Lag', $sprog) ?><b id="lagtal" hidden></b></summary><div>
+        <p class="lh"><?= atlas_t('Vis på kortet', $sprog) ?></p><div id="lagvis"><button id="dag" class="kn" aria-pressed="false"><?= atlas_t('Dag og nat', $sprog) ?></button><button id="vejr" class="kn" aria-pressed="false"><?= atlas_t('Vejrkort', $sprog) ?></button><button id="tid" class="kn" aria-pressed="false"><?= atlas_t('Tidszoner', $sprog) ?></button><button id="stroem" class="kn" aria-pressed="false"><?= atlas_t('Havstrømme', $sprog) ?></button><button id="uro" class="kn" aria-pressed="false"><?= atlas_t('Jordskælv og vulkaner', $sprog) ?></button></div><p class="lh"><?= atlas_t('Detaljer', $sprog) ?></p>
+        <label><input type="checkbox" data-lag="byer"><?= atlas_t('Byer', $sprog) ?></label><label class="niv"><?= atlas_t('Hvor mange byer', $sprog) ?><select id="niveau"><option value="0"><?= atlas_t('Få, kun de største', $sprog) ?></option><option value="15000"><?= atlas_t('Over 15.000 indbyggere', $sprog) ?></option><option value="5000"><?= atlas_t('Over 5.000 indbyggere', $sprog) ?></option><option value="1000"><?= atlas_t('Over 1.000 indbyggere', $sprog) ?></option></select></label><label><input type="checkbox" data-lag="vand"><?= atlas_t('Floder og søer', $sprog) ?></label><label><input type="checkbox" data-lag="natur"><?= atlas_t('Have og bjerge', $sprog) ?></label><label><input type="checkbox" data-lag="net"><?= atlas_t('Gradnet', $sprog) ?></label><label><input type="checkbox" data-lag="arv"><?= atlas_t('Verdensarv', $sprog) ?></label></div></details>
     </div>
     <div id="overskrift" hidden></div>
     <div id="zoom"><button id="ind" aria-label="<?= atlas_t('Zoom ind', $sprog) ?>">+</button><button id="ud" aria-label="<?= atlas_t('Zoom ud', $sprog) ?>">−</button><button id="hele" aria-label="<?= atlas_t('Vis hele verden', $sprog) ?>" title="<?= atlas_t('Hele verden (Home)', $sprog) ?>">⌂</button><button id="del1" aria-label="<?= atlas_t('Del eller gem kortet', $sprog) ?>" title="<?= atlas_t('Del eller gem kortet (P)', $sprog) ?>"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v8h14v-8"/></svg></button></div>
-    <div id="forklaring" hidden></div>
+    <div id="forklaring" hidden></div><div id="linkbanner" hidden></div>
     <div id="hoejre"><div id="maalboks" hidden></div><div id="dagboks" hidden></div></div>
     <div id="vejrboks" class="bund" hidden><button id="wspil" class="knap h"><?= atlas_t('Afspil', $sprog) ?></button><div><output id="wtid"></output></div><input id="wskyd" type="range" min="0" max="40" step="1" value="0" aria-label="<?= atlas_t('Tidspunkt i prognosen', $sprog) ?>"><button id="wluk" class="knap"><?= atlas_t('Afslut', $sprog) ?></button></div>
     <div id="histboks" class="bund" hidden><button id="hspil" class="knap h"><?= atlas_t('Afspil', $sprog) ?></button><div><output id="haar"></output></div><button id="hfoer" class="knap" aria-label="<?= atlas_t('Forrige kort', $sprog) ?>">‹</button><input id="hskyd" type="range" min="0" step="1" aria-label="<?= atlas_t('Årstal', $sprog) ?>"><button id="hnaeste" class="knap" aria-label="<?= atlas_t('Næste kort', $sprog) ?>">›</button></div>
@@ -78,8 +78,10 @@ header('Vary: Cookie');
 <script src="assets/klassisk.js?v=<?= $v ?>"></script>
 <script src="assets/alliancer.js?v=<?= $v ?>"></script>
 <script src="assets/rejser.js?v=<?= $v ?>"></script>
+<script src="assets/krige.js?v=<?= $v ?>"></script>
+<script src="assets/erhverv.js?v=<?= $v ?>"></script>
 <?php // Programmet. Rækkefølgen betyder noget: app.js starter atlasset og skal stå sidst.
-foreach (['faelles', 'grafer', 'opslag', 'soegning', 'tabeller', 'tema', 'klassikere', 'tid', 'uro', 'historisk', 'vejrkort', 'her', 'steder', 'data', 'offline', 'del'] as $del): ?>
+foreach (['faelles', 'grafer', 'opslag', 'soegning', 'tabeller', 'tema', 'klassikere', 'jorden', 'tid', 'uro', 'historisk', 'vejrkort', 'her', 'steder', 'data', 'offline', 'quiz', 'krige', 'erhverv', 'senest', 'del'] as $del): ?>
 <script src="assets/app/<?= $del ?>.js?v=<?= $v ?>"></script>
 <?php endforeach ?>
 <script src="assets/app.js?v=<?= $v ?>"></script>

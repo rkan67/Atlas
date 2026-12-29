@@ -92,3 +92,41 @@ header nav{min-width:0;overflow-x:auto}
 .tg{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 #indhold h2:focus{outline:none}
 .somtabel{margin:4px 0 10px;font-size:13.5px}.somtabel summary{cursor:pointer;color:var(--bla)}.somtabel table{margin-top:6px}
+
+/* Jordens opbygning */
+.jg{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,1fr);gap:10px 28px;align-items:start}.jg svg{display:block;width:100%;max-height:66vh}.jg svg text{font:14px "Segoe UI",system-ui,sans-serif;fill:#4a5a68}.jg svg .n{font-size:16.5px;font-weight:600;fill:#23292f}
+.jl{cursor:pointer;stroke:#fff;stroke-opacity:.5;stroke-width:1;outline:none}.jl:hover{filter:brightness(1.08)}.jl.valgt,.jl:focus-visible{stroke:#fff;stroke-opacity:1;stroke-width:3.5}.jt{cursor:pointer}.jt.valgt .n{fill:#b3261e}
+.jd{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;margin-top:8px}.jd label{font-weight:600;color:var(--bla)}.jd output{grid-column:1/-1;font-variant-numeric:tabular-nums}
+#jinfo h3{display:flex;gap:10px;align-items:center;font-size:21px;margin-top:4px}#jinfo i{width:20px;height:20px;border-radius:4px;border:1px solid rgba(0,0,0,.3);flex:none}#jinfo dl{margin-top:12px}
+.jord>p{max-width:78ch}.jp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 20px;margin-top:10px}.jp section{display:flex;flex-direction:column}.jp svg{width:100%;border-radius:6px;display:block}.jp h4{margin:9px 0 3px;font-size:16px}.jp p{margin:0 0 6px}.jp .knap{margin-top:auto;align-self:flex-start}
+@media(max-width:760px){.jg{grid-template-columns:1fr}.jg svg{max-height:none}.jg svg text{font-size:19px}.jg svg .n{font-size:22px}.jd{grid-template-columns:1fr}}
+
+/* Quiz */
+#ramme.quiz #styring,#ramme.quiz #overskrift,#ramme.quiz #forklaring,#ramme.quiz #hoejre,#ramme.quiz .bund,#ramme.quiz #del1{display:none}
+.qvalg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.qvalg label{font-size:13.5px;color:var(--svag)}.qvalg select{display:block;width:100%;margin-top:3px;padding:8px;border:1px solid #9fb0c0;border-radius:5px;background:#fff;color:var(--blaek);font:inherit;font-size:15px}
+#qtyper em{font-style:normal;font-size:13px;color:#2c7347}.qbar{height:5px;border-radius:3px;background:var(--linje);margin:-4px 0 18px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--bla)}
+.qs{margin:0 0 2px;color:var(--svag)}.qflag{display:block;width:100%;max-width:240px;border:1px solid #b9c4ce;margin:12px 0 16px}
+.qsvar{display:grid;gap:8px;margin-top:14px}.qsvar button{display:flex;gap:12px;align-items:center;width:100%;padding:11px 13px;border:1px solid #9fb0c0;border-radius:6px;background:#fff;color:var(--blaek);text-align:left;font-size:16px}.qsvar button:hover:enabled{background:var(--lys)}.qsvar .ret{background:#dff1e5;border-color:#2c7347;font-weight:600}.qsvar .galt{background:#fbe4e1;border-color:var(--rod)}
+#qud p{margin:14px 0 0;padding:10px 12px;border-left:4px solid var(--linje);background:var(--bund)}#qud .qret{border-color:#2c7347}#qud .qgalt{border-color:var(--rod)}.qpoint{font:700 30px Georgia,serif;color:var(--bla);margin:4px 0}
+.qliste{list-style:none;padding:0;margin:6px 0 12px}.qliste li{display:flex;justify-content:space-between;gap:12px;padding:7px 0 7px 10px;border-left:4px solid #2c7347;margin-bottom:4px}.qliste .qgalt{border-color:var(--rod)}
+@media(max-width:760px){.qsvar{grid-template-columns:1fr 1fr}.qsvar kbd{display:none}.qflag{max-width:150px;margin:6px 0 10px}}
+
+/* Menuens grupper */
+.mk::after{content:"";display:inline-block;width:6px;height:6px;margin:0 1px 3px 8px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}.mk[aria-expanded=true]{background:rgba(255,255,255,.2)}.mg:has([data-vis][aria-pressed=true])>.mk{background:#fff;color:var(--bla)}
+.mu{position:fixed;z-index:40;min-width:224px;padding:6px;background:#fff;color:var(--blaek);border-radius:7px;box-shadow:0 10px 30px rgba(10,30,60,.32)}.mu button{display:flex;justify-content:space-between;align-items:center;gap:22px;width:100%;padding:9px 11px;color:var(--blaek);text-align:left}.mu button:hover{background:var(--lys)}.mu button[aria-pressed=true]{background:var(--lys);color:var(--bla);font-weight:600}.mu kbd{font:600 12px system-ui,sans-serif;color:var(--svag);border:1px solid #cdd6df;border-radius:4px;padding:1px 6px;background:#f7f8f9}
+#lagboks .lh{margin:4px 6px 6px;font:600 13px "Segoe UI",system-ui,sans-serif;color:var(--svag)}#lagvis{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--linje)}#lagvis .kn{display:block;width:100%;max-width:none;margin-bottom:5px;box-shadow:none;text-align:left}#lagtal{display:inline-block;min-width:19px;margin-left:8px;padding:0 5px;border-radius:10px;background:var(--bla);color:#fff;font-size:12px;line-height:19px;text-align:center}#lagboks>div{max-height:calc(100dvh - 190px);overflow:auto}
+/* Tal i grupper */
+.tal .gr th,.sml .gr th{padding-top:16px;text-align:left;font:700 14.5px Georgia,serif;color:var(--bla)}
+/* Del, udsnit og formater */
+.delvalg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.delvalg label{font-size:13.5px;color:var(--svag)}.delvalg select{display:block;width:100%;margin-top:3px;padding:7px;border:1px solid #9fb0c0;border-radius:5px;background:#fff;color:var(--blaek);font-size:15px}.dbund.del .felter{margin-top:0}
+#ramme1{position:absolute;inset:0;z-index:8;cursor:crosshair;touch-action:none;background:rgba(16,34,56,.28)}#ramme1 i{position:absolute;border:2px solid #fff;outline:2px solid var(--bla);background:rgba(255,255,255,.18)}#ramme1 p{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:14px;align-items:center;margin:0;padding:9px 14px;border-radius:6px;background:#fff;box-shadow:0 4px 16px rgba(10,30,60,.3);width:max-content;max-width:calc(100% - 20px)}
+#linkbanner{position:absolute;z-index:4;left:50%;bottom:44px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);padding:8px 8px 8px 16px;border-radius:6px;background:var(--bla);color:#fff;font:700 18px Georgia,serif;box-shadow:0 4px 16px rgba(10,30,60,.3)}#linkbanner button{border:0;background:none;color:#fff;font-size:20px;line-height:1;padding:4px 8px}
+@media(max-width:760px){.delvalg{grid-template-columns:1fr 1fr}nav button{padding:7px 8px}}
+
+/* Felttog og fronter */
+#ramme.felt #styring,#ramme.felt #overskrift,#ramme.felt #forklaring,#ramme.felt #hoejre,#ramme.felt .bund{display:none}.fase{margin-bottom:4px}.fase button{padding:9px 8px}
+
+/* Erhvervskort */
+.eik{width:28px;height:28px;flex:none}.eh{display:flex;gap:11px;align-items:center}.eh .eik{width:36px;height:36px}.eg{display:flex;gap:9px;align-items:center;margin:16px 0 7px;color:var(--bla);font-family:Georgia,serif;font-size:16.5px}
+.evare{display:grid;grid-template-columns:1fr 1fr;gap:5px}.evare button{display:flex;gap:9px;align-items:center;padding:5px 7px;border:1px solid transparent;border-radius:6px;background:none;color:var(--blaek);text-align:left;font-size:14.5px;line-height:1.2}.evare button:hover{background:var(--lys);border-color:#cdd6df}
+.ebar{display:flex;height:14px;border-radius:3px;overflow:hidden}.ebar i{display:block;border-right:1.5px solid #fff}.eforkl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:7px 0 12px}.liste .rk[aria-current=true]{background:var(--lys)}

@@ -1,5 +1,28 @@
 # Ændringer / Changelog
 
+## 1.18.0 (2026-12-28)
+- Erhvervskort med 43 varer og industrier og knap 400 steder, vist med symboler som i skoleatlasset. Klik på en vare for at se, hvor den kommer fra, og hvilke lande der er store producenter. Tast 9.
+- Landeopslaget viser fordelingen af beskæftigede på landbrug, industri og service og landets symboler på erhvervskortet.
+- Tre nye tal fra Verdensbanken om beskæftigelse.
+
+## 1.17.0 (2026-12-28)
+- Felttog og fronter: fem historiske kort i skoleatlassets stil. Napoleon i Rusland 1812, krigen i 1864, Vestfronten 1914–1918, Østfronten 1941–1945 og Vestfronten 1944–1945. Tast A.
+
+## 1.16.0 (2026-12-28)
+- Menuen er samlet i grupperne Lande, Find, Oplev og Værktøj. Dag og nat, vejrkort, tidszoner, havstrømme og jordskælv ligger under Lag, som viser, hvor mange der er slået til.
+- Del et udsnit: Træk en ramme på kortet. Links viser nu samme udsnit på alle skærmstørrelser og kan have en titel. Gamle links virker stadig.
+- Eksport som PNG, JPG eller PDF, som på skærmen, A4 eller kvadrat, i høj opløsning og med eller uden navne.
+- Senest besøgte opslag i menuen, i det tomme søgefelt og på tasten Y.
+- 13 nye tal fra Verdensbanken, tal for hele verden og landets del af verden.
+- Rettet: Flagene i landeopslag og quiz manglede uden forbindelse, hvis man ikke havde gemt hele atlasset.
+
+## 1.15.0 (2026-12-28)
+- Geografisk quiz: find landet, find byen, hvilket land er det, hovedstæder, flag og blandet. Hele verden, en verdensdel eller Norden, let eller svær. Tast Q.
+
+## 1.14.0 (2026-12-28)
+- Ny tavle under Klassikere: Jordens opbygning. Jorden skåret op, en rejse ned til midten og fire tegninger af pladernes grænser med eksempler på kortet. Tast I.
+- Rettet: Et tastetryk, mens atlasset startede, kunne give en fejl.
+
 ## 1.13.0 (2026-12-28)
 - Offlinebrug: kort, søgning, historie og klassikere virker, når serveren er stoppet. Hele atlasset kan gemmes under Data.
 - Grafer og klimadiagrammer kan vises som tabel.

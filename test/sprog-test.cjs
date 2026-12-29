@@ -27,8 +27,8 @@ assert.equal(a.saetning`Tal ${12}`,'Tal 12');
 assert.equal(a.html('<b>Hjælp</b>'),'<b>&lt;script&gt;test&lt;/script&gt;</b>');
 for(const id of ['da','en']){
  const c=load(id,id==='en'?en:{});
- for(const n of ['hjaelp','historie','rejser','alliancer','klassisk'])vm.runInContext(read('assets/'+n+'.js'),c);
- assert(vm.runInContext('HJAELP.length>20 && REJSER.length>5 && Object.keys(HISTORIE).length>20',c));
+ for(const n of ['hjaelp','historie','rejser','krige','erhverv','alliancer','klassisk'])vm.runInContext(read('assets/'+n+'.js'),c);
+ assert(vm.runInContext('HJAELP.length>20 && REJSER.length>5 && KRIGE.length>4 && ERHVERV.S.every(q=>ERHVERV.T.some(t=>t.id===q[0])) && KRIGE.every(k=>k.f.length>4&&k.f.every(f=>f.l||f.s)) && Object.keys(HISTORIE).length>20',c));
 }
 for(const [k,v] of Object.entries(en))if(v){
  const slots=s=>[...s.matchAll(/\{\d+\}/g)].map(x=>x[0]).sort().join();

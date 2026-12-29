@@ -8,7 +8,7 @@ const Kort = (() => {
   const v = { lon: 12, lat: 20, k: 1, globus: false, stil: 'fysisk' };   // udsnit
   const lag = { byer: true, natur: true, vand: true, net: true, arv: false, dag: false };
   let W = 0, H = 0, D = 1, s = 1, proj, sti, bestilt = false, valgt = null, tema = null, flyv = 0, bev = 0;
-  let lav = [], hoej = [], fin = [], floder = [], soeer = [], steder = [], lande = {}, tegnede = [], maerke = null, fokus = null, arv = [], arvPunkter = [], maal = null, herTil = false, engang = null, vedFin = null, mine = null, minePunkter = [], mus = null, streg = null, tid = null, uro = null, uroPunkter = [], plader = null, tz = null, datolinje = null, vejr = null, zone = null, stroem = null, stroemPunkter = [], rejser = null, rejsePunkter = [], rejseStop = [], hist = null, hist0 = null; const kyst = {};
+  let lav = [], hoej = [], fin = [], floder = [], soeer = [], steder = [], lande = {}, tegnede = [], maerke = null, fokus = null, arv = [], arvPunkter = [], maal = null, herTil = false, engang = null, vedFin = null, quiz = null, quizRinge = [], stor = false, stum = false, felt = null, feltPunkter = [], erhv = null, erhvPunkter = [], mine = null, minePunkter = [], mus = null, streg = null, tid = null, uro = null, uroPunkter = [], plader = null, tz = null, datolinje = null, vejr = null, zone = null, stroem = null, stroemPunkter = [], rejser = null, rejsePunkter = [], rejseStop = [], hist = null, hist0 = null; const kyst = {};
   const h = { klikLand() {}, klikSted() {}, klikArv() {}, klikUro() {}, klikHer() {}, klikMin() {}, klikStroem() {}, maalt() {}, hover() {}, flyt() {} };
 
   // ---- hjælpere
@@ -150,10 +150,10 @@ const Kort = (() => {
   function tegn() {
     bestilt = false; if (!W || !lav.length) return;
     saet();
-    const fys = v.stil === 'fysisk', tm = v.stil === 'tema' && tema;
+    const fys = !erhv && (!!felt || v.stil === 'fysisk'), tm = !felt && !erhv && v.stil === 'tema' && tema;
     x.setTransform(D, 0, 0, D, 0, 0); x.lineJoin = 'round'; x.fillStyle = v.globus ? '#22364a' : '#f4f1e8'; x.fillRect(0, 0, W, H);
     x.beginPath(); sti({ type: 'Sphere' }); x.fillStyle = tm ? '#e3ebef' : '#bcdcee'; x.fill();
-    const hi = v.stil === 'historisk' && hist, zo = v.stil === 'klima' && zone, r = zo || (fys || hi) && relief.ok && relief.klar; if (zo) zoneTegn(); else if (r) relief.tegn(); const ude = k => fokus && !fokus.has(k);
+    const hi = !quiz && !felt && !erhv && v.stil === 'historisk' && hist, zo = !quiz && !felt && !erhv && v.stil === 'klima' && zone, r = !quiz && (zo || (fys || hi) && relief.ok && relief.klar); if (zo) zoneTegn(); else if (r) relief.tegn(); const ude = k => fokus && !fokus.has(k);
     if (lag.net) {
       const tr = v.k > 24 ? 1 : v.k > 9 ? 2 : v.k > 4 ? 5 : v.k > 1.8 ? 10 : 20;
       const g = G.geoGraticule().step([tr, tr]);
@@ -161,8 +161,10 @@ const Kort = (() => {
       x.beginPath(); sti(g()); x.strokeStyle = 'rgba(40,80,110,.2)'; x.lineWidth = .6; x.stroke();
     }
     let kilde = lav;
-    if (v.k > 1.9) { const n = l => l.reduce((a, f) => a + (ses(f) ? f.n : 0), 0); if (v.k > 5 && fin.length && (!bev || n(fin) < 30000)) kilde = fin; else if (!bev || n(hoej) < 26000) kilde = hoej; }
+    if (stor) kilde = v.k > 2.5 && fin.length ? fin : hoej; else if (v.k > 1.9) { const n = l => l.reduce((a, f) => a + (ses(f) ? f.n : 0), 0); if (v.k > 5 && fin.length && (!bev || n(fin) < 30000)) kilde = fin; else if (!bev || n(hoej) < 26000) kilde = hoej; }
     const syn = kilde.filter(ses);
+    if (erhv) { erhvTegn(syn); x.beginPath(); sti({ type: 'Sphere' }); x.strokeStyle = '#33506a'; x.lineWidth = 1.2; x.stroke(); return h.flyt(v, s); }
+    if (quiz) { quizTegn(syn); x.beginPath(); sti({ type: 'Sphere' }); x.strokeStyle = '#33506a'; x.lineWidth = 1.2; x.stroke(); return h.flyt(v, s); }
     if (!r) for (const f of syn) {
       const k = f.properties.k;
       x.beginPath(); sti(f);
@@ -172,6 +174,7 @@ const Kort = (() => {
       x.beginPath(); sti({ type: 'Sphere' }); for (const f of syn) sti(f);
       x.globalAlpha = Math.min(1, (v.k - 4) / 5); x.fillStyle = '#c3e0f0'; x.fill('evenodd'); x.globalAlpha = 1;
     }
+    if (felt) { x.beginPath(); for (const f of syn) sti(f); x.fillStyle = 'rgba(250,244,226,.62)'; x.fill(); feltTegn(syn); return h.flyt(v, s); }
     if (vejr) { if (relief.ok) relief.tegn('vejr'); else vejrGrov(); }
     if (tz) tzTegn();
     if (mine && mine.lande && !hi) for (const f of syn) { const q = mine.lande[f.properties.k]; if (q) { x.beginPath(); sti(f); x.globalAlpha = .62; x.fillStyle = q === 'b' ? '#3f9d63' : '#e8b53a'; x.fill(); x.globalAlpha = 1; } }
@@ -190,7 +193,7 @@ const Kort = (() => {
     }
     stroemTegn(); rejseTegn();
     const so = lag.dag ? solen(tid || new Date()) : null; if (so) natTegn(so);
-    navne(fys || !!zo); if (so) solTegn(so);
+    if (stum) tegnede = []; else navne(fys || !!zo); if (so) solTegn(so);
     if (uro && uro.p && plader) { proj.precision(.5); x.beginPath(); sti(plader); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 4.5; x.stroke(); x.strokeStyle = '#c2183c'; x.lineWidth = 1.8; x.stroke(); }
     uroTegn();
     if (streg) { x.beginPath(); for (const f of streg) sti(f); x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 6; x.stroke(); x.strokeStyle = '#cd1e28'; x.lineWidth = 2.6; x.stroke(); }
@@ -511,6 +514,100 @@ const Kort = (() => {
     const d = hoveddel(l.f), r = Math.max(d.r, .004), g = grund();
     til(d.m[0], d.m[1], Math.min(W, H * 1.2) * .36 / (r * g), straks);
   }
+  // ---- erhvervskortet
+  const erhvStier = new Map();
+  function erhvTegn(syn) {
+    const o = erhv, z = Math.log2(v.k) * 1.7 + 1.6, F = 'Georgia,"Times New Roman",serif', S = '"Segoe UI",system-ui,sans-serif', st = Math.max(.72, Math.min(1.15, W / 950)) * (v.k > 3 ? 1.1 : 1); tegnede = []; erhvPunkter = [];
+    for (const f of syn) { const k = f.properties.k; x.beginPath(); sti(f); x.fillStyle = o.lande.has(k) ? '#efc27a' : k === 'ATA' ? '#fbfbf8' : '#f4edd8'; x.fill(); }
+    if (v.k > 1.4) { x.strokeStyle = '#8bb8d3'; x.lineWidth = .9; x.beginPath(); for (const f of floder) if (f.properties.r <= z - 1 && ses(f)) sti(f); x.stroke(); }
+    x.beginPath(); for (const f of soeer) if (f.properties.r <= z + .5 && ses(f)) sti(f); x.fillStyle = '#bcdcee'; x.fill();
+    x.beginPath(); for (const f of syn) sti(f); x.strokeStyle = 'rgba(120,96,78,.62)'; x.lineWidth = Math.min(1.3, .6 + v.k / 40); x.stroke();
+    x.save(); const kasser = [], fri = (a, b, c1, d, l = 0) => { for (const q of kasser) if (a < q[2] - l && c1 > q[0] + l && b < q[3] - l && d > q[1] + l) return false; return true; }, r = 11 * st;
+    const a = []; o.S.forEach((q, i) => { const t = o.type.get(q[0]), nu = i === o.sted; if (o.valgt ? q[0] !== o.valgt : !o.grupper.has(t.g)) return; if (!nu && !o.valgt && q[4] > (v.k > 4.5 ? 3 : v.k > 1.9 ? 2 : 1)) return; const p = paaKort(q[1], q[2]); if (p) a.push([p, i, t, nu ? 0 : q[4]]); });
+    a.sort((p, q) => p[3] - q[3]);                    // de vigtigste først; resten kun, hvor der er plads
+    const tegnes = a.filter(([p, , , rang]) => { const b = [p[0] - r, p[1] - r, p[0] + r, p[1] + r]; if (rang && !fri(...b, 1.5 * st)) return false; kasser.push(b); return true; });
+    for (const [p, i, t] of [...tegnes].reverse()) {
+      const nu = i === o.sted, q = nu ? r * 1.3 : r, rund = 'lh'.includes(t.g); x.beginPath(); if (rund) x.arc(p[0], p[1], q, 0, 7); else if (t.g === 'i' && x.roundRect) x.roundRect(p[0] - q * .94, p[1] - q * .94, q * 1.88, q * 1.88, q * .45); else x.rect(p[0] - q * .92, p[1] - q * .92, q * 1.84, q * 1.84);
+      x.fillStyle = o.farve[t.g]; x.fill(); x.strokeStyle = nu ? '#e08a00' : '#fff'; x.lineWidth = nu ? 3 : 1.4; x.stroke(); x.fillStyle = '#fff';
+      if (t.i[0] === '#') { x.font = `700 ${q * 1.02}px ${S}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t.i.slice(1), p[0], p[1] + q * .06); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
+      else { if (!erhvStier.has(t.id)) erhvStier.set(t.id, new Path2D(o.sti[t.i] || t.i)); const m = q * 1.3 / 24; x.save(); x.translate(p[0] - 12 * m, p[1] - 12 * m); x.scale(m, m); x.fill(erhvStier.get(t.id), 'evenodd'); x.restore(); }
+      erhvPunkter.push([p, i, q]);
+    }
+    if (!stum) {
+      const skriv = (t, px, py, font, f, ls) => { x.font = font; if ('letterSpacing' in x) x.letterSpacing = (ls || 0) + 'px'; const w = x.measureText(t).width, l = px, ok = l > 3 && l + w < W - 3 && py > 12 && py < H - 32 && fri(l - 1, py - 10, l + w + 1, py + 3); if (ok) { kasser.push([l - 1, py - 10, l + w + 1, py + 3]); x.lineWidth = 3; x.strokeStyle = 'rgba(255,253,245,.9)'; x.strokeText(t, l, py); x.fillStyle = f; x.fillText(t, l, py); } if ('letterSpacing' in x) x.letterSpacing = '0px'; return ok; };
+      if (v.k > 3.2 || o.valgt) for (const [p, i, t, rang] of tegnes) { if (rang > 1 && v.k < 2.5 && !(i === o.sted)) continue; const n = o.S[i][3], fo = `600 ${12 * Math.min(1.1, st)}px ${S}`; x.font = fo; const w = x.measureText(n).width; skriv(n, p[0] + r + 4, p[1] + 4, fo, '#2b2b2b') || skriv(n, p[0] - r - 4 - w, p[1] + 4, fo, '#2b2b2b') || skriv(n, p[0] - w / 2, p[1] + r + 13, fo, '#2b2b2b') || skriv(n, p[0] - w / 2, p[1] - r - 5, fo, '#2b2b2b'); }
+      for (const l of landeListe) { if (!l.f || l.lr > 2 + Math.log2(v.k) * 2 && v.k < 14) continue; const rp = hoveddel(l.f).r * s; if (rp < 26) continue; const p = paaKort(l.x, l.y); if (!p) continue; const fo = `600 ${Math.max(10.5, Math.min(15, 8 + rp / 32))}px ${F}`, n = rp > 70 ? l.n.toUpperCase() : l.n; x.font = fo; const w = x.measureText(n).width; for (const dy of [4, -16, 24, -34, 42]) if (skriv(n, p[0] - w / 2, p[1] + dy, fo, '#8a6a58', rp > 70 ? 1 : 0)) break; }
+    }
+    x.restore();
+  }
+  const erhvVed = (px, py) => { let b = null, bd = 1e9; for (const [p, i, r] of erhvPunkter) { const d = Math.hypot(p[0] - px, p[1] - py); if (d < r + 3 && d < bd) { bd = d; b = i; } } return b; };
+  // ---- felttog og fronter i skoleatlassets stil
+  function feltTegn(syn) {
+    const F = 'Georgia,"Times New Roman",serif', S = '"Segoe UI",system-ui,sans-serif', { k, nr, farve } = felt, z = Math.log2(v.k) * 1.7 + 1.6, st = Math.max(.8, Math.min(1.25, W / 900)); tegnede = []; feltPunkter = [];
+    x.strokeStyle = '#6fa6c8'; x.lineWidth = 1.1; x.beginPath(); for (const f of floder) if (f.properties.r <= z && ses(f)) sti(f); x.stroke();
+    x.beginPath(); for (const f of soeer) if (f.properties.r <= z + .5 && ses(f)) sti(f); x.fillStyle = '#bcdcee'; x.fill();
+    x.beginPath(); for (const f of syn) sti(f); x.strokeStyle = 'rgba(90,90,90,.5)'; x.lineWidth = .8; x.stroke();
+    x.save(); x.lineJoin = x.lineCap = 'round';
+    const pr = q => v.globus && G.geoDistance([v.lon, v.lat], q) > 1.52 ? null : proj([q[0], q[1]]), pkt = a => a.map(pr).filter(q => q && isFinite(q[0]));   // også punkter uden for skærmen, så linjerne ikke knækker, når man zoomer
+    const blod = (p, n = 6) => { const u = []; for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c1 = p[i + 1], d = p[i + 2] || c1; for (let j = 0; j < n; j++) { const t = j / n, t2 = t * t, t3 = t2 * t; u.push([0, 1].map(m => .5 * (2 * b[m] + (c1[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c1[m] - d[m]) * t2 + (3 * b[m] - a[m] - 3 * c1[m] + d[m]) * t3))); } } if (p.length) u.push(p[p.length - 1]); return u; };
+    const vej = p => { x.beginPath(); p.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); };
+    const kasser = [], fri = (a, b, c1, d) => { if (kasser.some(q => a < q[2] && c1 > q[0] && b < q[3] && d > q[1])) return false; kasser.push([a, b, c1, d]); return true; };
+    const skriv = (t, px, py, font, f, mid, tvang, ls) => { x.font = font; if ('letterSpacing' in x) x.letterSpacing = (ls || 0) + 'px'; const w = x.measureText(t).width, a = mid ? px - w / 2 : px, ok = (tvang || a > 3 && a + w < W - 3 && py > 14 && py < H - 32) && fri(a - 2, py - 12, a + w + 2, py + 4); if (ok) { x.lineWidth = 3.4; x.strokeStyle = 'rgba(255,253,245,.9)'; x.strokeText(t, a, py); x.fillStyle = f; x.fillText(t, a, py); } if ('letterSpacing' in x) x.letterSpacing = '0px'; return ok; };
+    // bånd med bredde efter hærens størrelse
+    for (const b of k.baand || []) {
+      const p = b.p.map(q => [pr(q), q[2]]); if (p.some(q => !q[0])) continue; const m = Math.max(.35, Math.min(2.2, s / 2600)), u = blod(p.map(q => q[0]), 8), br = u.map((_, i) => { const j = Math.min(p.length - 2, Math.floor(i / 8)), t = i / 8 - j; return Math.max(1.6, (p[j][1] + (p[j + 1][1] - p[j][1]) * t) / 422 * 46 * m); });
+      const ve = [], ho = []; u.forEach((q, i) => { const a = u[Math.max(0, i - 1)], c1 = u[Math.min(u.length - 1, i + 1)], l = Math.hypot(c1[0] - a[0], c1[1] - a[1]) || 1, nx = -(c1[1] - a[1]) / l * br[i] / 2, ny = (c1[0] - a[0]) / l * br[i] / 2; ve.push([q[0] + nx, q[1] + ny]); ho.push([q[0] - nx, q[1] - ny]); });
+      vej([...ve, ...ho.reverse()]); x.closePath(); x.globalAlpha = .82; x.fillStyle = b.f; x.fill(); x.globalAlpha = 1; x.strokeStyle = 'rgba(255,253,245,.9)'; x.lineWidth = .8; x.stroke();
+    }
+    const L = k.f.map((f, i) => ({ f, i })).filter(q => q.f.l), valgt1 = nr === null ? null : k.f[nr].som !== undefined ? k.f[nr].som : k.f[nr].l ? nr : -1, orden = [...L].sort((a, b) => (a.i === valgt1) - (b.i === valgt1));
+    for (const { f, i } of orden) {
+      const p = blod(pkt(f.l)), nu = valgt1 === null || valgt1 === i; if (p.length < 2) continue; if (valgt1 === i && !f.g) {   // lys skygge på den besatte side
+        const b = 15 * st, d = k.side; x.save(); x.globalAlpha = .3; x.strokeStyle = farve(i); x.lineWidth = b; x.lineCap = 'butt'; vej(p.map((q, j) => { const a = p[Math.max(0, j - 2)], c1 = p[Math.min(p.length - 1, j + 2)], l = Math.hypot(c1[0] - a[0], c1[1] - a[1]) || 1; return [q[0] - (c1[1] - a[1]) / l * d * b / 2, q[1] + (c1[0] - a[0]) / l * d * b / 2]; })); x.stroke(); x.restore();
+      }
+      x.globalAlpha = nu ? 1 : .38; for (const [w, c1] of [[nu ? 5.4 : 3.4, 'rgba(255,253,245,.9)'], [nu ? 2.9 : 1.7, farve(i)]]) { x.strokeStyle = c1; x.lineWidth = w * st; vej(p); x.stroke(); }
+      if (f.l2 && (nu || valgt1 === null)) { const q = blod(pkt(f.l2)); vej(q); x.strokeStyle = 'rgba(255,253,245,.9)'; x.lineWidth = 5 * st; x.stroke(); x.setLineDash([7, 6]); x.strokeStyle = farve(i); x.lineWidth = 2.4 * st; x.stroke(); x.setLineDash([]); }
+      x.globalAlpha = 1; feltPunkter.push([p, i]);
+    }
+    // brede pile som i skoleatlasset
+    if (nr !== null) for (const a of k.f[nr].a || []) {
+      const p = blod(pkt(a), 8), n = p.length; if (n < 4) continue; const e = p[n - 1], c1 = p[n - 5] || p[0], w = Math.atan2(e[1] - c1[1], e[0] - c1[0]), sp = 17 * st, krop = p.filter(q => Math.hypot(q[0] - e[0], q[1] - e[1]) > sp * .8), ve = [], ho = []; if (krop.length < 2) continue;
+      krop.forEach((q, i) => { const a1 = krop[Math.max(0, i - 1)], b1 = krop[Math.min(krop.length - 1, i + 1)], l = Math.hypot(b1[0] - a1[0], b1[1] - a1[1]) || 1, b = (2 + 4 * i / krop.length) * st, nx = -(b1[1] - a1[1]) / l * b, ny = (b1[0] - a1[0]) / l * b; ve.push([q[0] + nx, q[1] + ny]); ho.push([q[0] - nx, q[1] - ny]); });
+      const m = krop[krop.length - 1], v1 = [m[0] + Math.cos(w + 1.57) * 11 * st, m[1] + Math.sin(w + 1.57) * 11 * st], v2 = [m[0] - Math.cos(w + 1.57) * 11 * st, m[1] - Math.sin(w + 1.57) * 11 * st]; vej([...ve, v1, e, v2, ...ho.reverse()]); x.closePath(); x.globalAlpha = .85; x.fillStyle = farve(nr); x.fill(); x.globalAlpha = 1; x.strokeStyle = 'rgba(255,253,245,.95)'; x.lineWidth = 1.4; x.stroke();
+    }
+    // nummererede steder, så datoer på linjerne, så byer og til sidst landskabets navne
+    const nummer = []; k.f.forEach((f, i) => { if (f.s) for (const g of Array.isArray(f.s[0]) ? f.s : [f.s]) { const p = paaKort(g[0], g[1]); if (p) { const ens = nummer.find(q => Math.hypot(q[0][0] - p[0], q[0][1] - p[1]) < 15); nummer.push([ens ? [p[0], p[1] + 21] : p, i]); } } });
+    nummer.sort((a, b) => (a[1] === nr) - (b[1] === nr)); for (const [p, i] of nummer) { const nu = i === nr, r = (nu ? 11 : 8.5) * st; kasser.push([p[0] - r - 1, p[1] - r - 1, p[0] + r + 1, p[1] + r + 1]); x.globalAlpha = nr === null || nu ? 1 : .6; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fillStyle = nu ? '#fff' : farve(i); x.fill(); x.lineWidth = nu ? 3 : 1.6; x.strokeStyle = nu ? farve(i) : '#fff'; x.stroke(); x.fillStyle = nu ? farve(i) : '#fff'; x.font = `700 ${(nu ? 12.5 : 10.5) * st}px ${S}`; x.textAlign = 'center'; x.textBaseline = 'middle'; if (!stum) x.fillText(i + 1, p[0], p[1] + .5); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.globalAlpha = 1; feltPunkter.push([[p, p], i, 13]); }
+    if (!stum) {
+      const navnVed = (t, p, font, f) => skriv(t, p[0] + 17 * st, p[1] + 4, font, f) || skriv(t, p[0] - 17 * st - (x.font = font, x.measureText(t).width), p[1] + 4, font, f) || skriv(t, p[0], p[1] - 18 * st, font, f, true) || skriv(t, p[0], p[1] + 27 * st, font, f, true);
+      if (nr !== null) for (const [p, i] of nummer) if (i === nr && (k.f[i].l === undefined || k.f[i].s)) navnVed(k.f[i].som !== undefined ? '' : k.f[i].sn || k.f[i].n, p, `700 ${14 * st}px ${S}`, '#23292f');
+      if (!k.f.some(f => f.l) || nr === null) for (const [p, i] of nummer) if (!k.f[i].l && k.f[i].som === undefined) navnVed(k.f[i].sn || k.f[i].n, p, `600 ${12.5 * st}px ${S}`, '#3a2f26');
+      for (const { f, i } of [...orden].reverse()) if (valgt1 === null || valgt1 === i) { const p = blod(pkt(f.l)); for (const t of [.42, .3, .55, .68, .2, .8, .1, .92]) { const q = p[Math.floor((p.length - 1) * ((t + i * .13) % 1))]; if (q && skriv(f.d, q[0] + 9, q[1] - 5, `italic 700 ${13 * st}px ${F}`, farve(i))) break; } }
+      for (const q of k.s) { const p = paaKort(q[0], q[1]); if (!p) continue; if (nummer.some(n => Math.hypot(n[0][0] - p[0], n[0][1] - p[1]) < 9)) continue; const o = [p[0] - 6, p[1]]; if (!(skriv(q[2], p[0] + 7, p[1] + 4, `600 ${12.5 * st}px ${S}`, '#23292f') || skriv(q[2], o[0] - x.measureText(q[2]).width - 2, p[1] + 4, `600 ${12.5 * st}px ${S}`, '#23292f') || skriv(q[2], p[0], p[1] - 9, `600 ${12.5 * st}px ${S}`, '#23292f', true))) continue; x.beginPath(); x.arc(p[0], p[1], 3, 0, 7); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#23292f'; x.lineWidth = 1.4; x.stroke(); }
+      for (const q of k.v) { const p = paaKort(q[0], q[1]); if (p) skriv(q[2], p[0], p[1], q[3] === 'l' ? `600 ${14 * st}px ${F}` : `italic ${12.5 * st}px ${F}`, q[3] === 'l' ? '#7a5a4a' : q[3] === 'b' ? '#6b4a20' : '#23608a', true, false, q[3] === 'l' ? 2 : 1); }
+    }
+    x.restore();
+  }
+  const feltVed = (px, py) => { let b = null, bd = 13; for (const [p, i, r] of feltPunkter) if (r) { const d = Math.hypot(p[0][0] - px, p[0][1] - py); if (d < bd) { bd = d; b = i; } } if (b !== null) return b; bd = 9; for (const [p, i, r] of feltPunkter) { if (r) continue; for (let j = 1; j < p.length; j++) { const a = p[j - 1], c1 = p[j], dx = c1[0] - a[0], dy = c1[1] - a[1], t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(a[0] + dx * t - px, a[1] + dy * t - py); if (d < bd) { bd = d; b = i; } } } return b; };
+  // ---- quizzens kort: ingen navne, ens farver og en ring om de helt små lande
+  function quizTegn(syn) {
+    tegnede = []; quizRinge = []; const q = quiz;
+    for (const f of syn) { const k = f.properties.k; x.beginPath(); sti(f); x.fillStyle = q.farver[k] || (k === 'ATA' ? '#fbfbf8' : q.dele.has(k) ? '#f0e4b4' : '#dedcd4'); x.fill(); }
+    x.beginPath(); for (const f of soeer) if (f.properties.r <= Math.log2(v.k) * 1.7 + .5 && ses(f)) sti(f); x.fillStyle = '#bcdcee'; x.fill();
+    x.beginPath(); for (const f of syn) sti(f); x.strokeStyle = 'rgba(112,72,66,.8)'; x.lineWidth = Math.min(1.5, .7 + v.k / 30); x.stroke();
+    for (const l of landeListe) if (q.ringe.has(l.k) || q.farver[l.k]) {
+      if ((l.f ? hoveddel(l.f).r : 0) * s >= (W < 600 ? 3 : 5)) continue; const p = paaKort(l.x, l.y); if (!p) continue; quizRinge.push([p, l.k]);
+      x.beginPath(); x.arc(p[0], p[1], q.farver[l.k] ? 10 : W < 600 ? 5 : 7, 0, 7); x.fillStyle = q.farver[l.k] || 'rgba(240,228,180,.45)'; x.globalAlpha = q.farver[l.k] ? .75 : 1; x.fill(); x.globalAlpha = 1; x.strokeStyle = '#70483f'; x.lineWidth = 1.2; x.stroke();
+    }
+    if (q.streg) { x.beginPath(); sti({ type: 'LineString', coordinates: q.streg }); x.setLineDash([6, 5]); x.strokeStyle = '#23292f'; x.lineWidth = 1.8; x.stroke(); x.setLineDash([]); }
+    const navn = (t, a, b) => { x.font = '700 14px "Segoe UI",system-ui,sans-serif'; const w = x.measureText(t).width; a = Math.max(6, Math.min(W - w - 6, a - w / 2)); x.lineWidth = 4; x.strokeStyle = '#fff'; x.strokeText(t, a, b); x.fillStyle = '#23292f'; x.fillText(t, a, b); };
+    for (const [lo, la, f] of q.punkter) { const p = paaKort(lo, la); if (!p) continue; x.beginPath(); x.arc(p[0], p[1], 7, 0, 7); x.fillStyle = f; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2.5; x.stroke(); }
+    for (const [lo, la, , t] of q.punkter) { const p = t && paaKort(lo, la); if (p) navn(t, p[0], p[1] - 14); }
+    for (const k of q.navne) { const l = lande[k], p = paaKort(l.x, l.y); if (p) navn(l.n, p[0], p[1] + ((l.f ? hoveddel(l.f).r : 0) * s < 24 ? -16 : 5)); }
+  }
+  function quizKlikket(px, py) {
+    if (!quiz.klik) return; const l = landVed(px, py); if (!l) return;
+    const r = quizRinge.map(([p, k]) => [Math.hypot(p[0] - px, p[1] - py), k]).filter(q => q[0] <= 12).sort((a, b) => a[0] - b[0]).map(q => q[1]); quiz.klik(l.g, [...new Set(l.k ? [l.k, ...r] : r)]);
+  }
   function landVed(px, py) {
     const g = proj && proj.invert([px, py]); if (!g || !isFinite(g[0])) return null;
     const q = proj(g); if (!q || Math.hypot(q[0] - px, q[1] - py) > 2) return null;
@@ -521,7 +618,7 @@ const Kort = (() => {
   const stedVed = (px, py) => { for (const [b, i] of tegnede) if (px >= b[0] - 2 && px <= b[2] + 2 && py >= b[1] - 2 && py <= b[3] + 2) return i; return null; };
 
   const arvVed = (px, py) => { for (const [a, b, i] of arvPunkter) if (Math.hypot(a - px, b - py) < 9) return i; return null; };
-  c.addEventListener('contextmenu', e => { e.preventDefault(); flyttet = 99; if (maal) { maal.pop(); h.maalt(maal); bestil(); } else herVed(pos(e)); });
+  c.addEventListener('contextmenu', e => { e.preventDefault(); flyttet = 99; if (quiz || felt || erhv) return; if (maal) { maal.pop(); h.maalt(maal); bestil(); } else herVed(pos(e)); });
   // Rammer klikket et bynavn, menes byen og ikke det sted, hvor navnet tilfældigvis står.
   const herVed = p => { const i = stedVed(...p), q = i !== null && steder[i][0] === 'b' ? steder[i] : null, l = landVed(...p); if (q) h.klikHer([q[2], q[3]]); else if (l) h.klikHer(l.g); };
   const fingre = new Map(); let flyttet = 0, knib = 0, hv = 0;
@@ -529,12 +626,12 @@ const Kort = (() => {
   c.addEventListener('pointerdown', e => { cancelAnimationFrame(flyv); c.setPointerCapture(e.pointerId); fingre.set(e.pointerId, pos(e)); if (fingre.size === 1) flyttet = 0; knib = 0; });
   c.addEventListener('pointermove', e => {
     const p = pos(e), g = fingre.get(e.pointerId);
-    if (!g) { if (e.pointerType !== 'touch') { cancelAnimationFrame(hv); hv = requestAnimationFrame(() => { const i = stedVed(...p), l = landVed(...p), ar = arvVed(...p), ur = uroVed(...p); c.style.cursor = maal || herTil || engang ? 'crosshair' : ur || i !== null || ar !== null || (l && l.k) || (stroem && stroemVed(...p) !== null) || (rejser && rejseVed(...p)) ? 'pointer' : 'grab'; if (maal) { mus = l ? l.g : null; bestil(); } const mi = minVed(...p); if (mi && !maal && !engang) c.style.cursor = 'pointer'; h.hover(l, i, p, ar, ur, mi, stroem ? stroemVed(...p) : null, rejser ? rejseVed(...p) : null); }); } return; }
+    if (!g) { if (e.pointerType !== 'touch') { cancelAnimationFrame(hv); hv = requestAnimationFrame(() => { if (quiz) { c.style.cursor = quiz.klik ? 'crosshair' : 'grab'; return h.hover(landVed(...p), null, null); } if (erhv) { const i = erhvVed(...p); c.style.cursor = i !== null ? 'pointer' : 'grab'; return h.hover(landVed(...p), null, p, null, null, null, null, null, i); } if (felt) { c.style.cursor = feltVed(...p) !== null ? 'pointer' : 'grab'; return h.hover(landVed(...p), null, null); } const i = stedVed(...p), l = landVed(...p), ar = arvVed(...p), ur = uroVed(...p); c.style.cursor = maal || herTil || engang ? 'crosshair' : ur || i !== null || ar !== null || (l && l.k) || (stroem && stroemVed(...p) !== null) || (rejser && rejseVed(...p)) ? 'pointer' : 'grab'; if (maal) { mus = l ? l.g : null; bestil(); } const mi = minVed(...p); if (mi && !maal && !engang) c.style.cursor = 'pointer'; h.hover(l, i, p, ar, ur, mi, stroem ? stroemVed(...p) : null, rejser ? rejseVed(...p) : null); }); } return; }
     fingre.set(e.pointerId, p);
     if (fingre.size === 1) { flyttet += Math.abs(p[0] - g[0]) + Math.abs(p[1] - g[1]); if (flyttet > 5) { c.style.cursor = 'grabbing'; pan(p[0] - g[0], p[1] - g[1]); roert(); h.hover(null); } }
     else if (fingre.size === 2) { flyttet = 99; const [a, b] = [...fingre.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (knib) zoom(d / knib, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); knib = d; }
   });
-  const slip = e => { const nede = fingre.delete(e.pointerId); knib = 0; if (nede && e.type === 'pointerup' && flyttet <= 5 && !fingre.size) { const p = pos(e); if (engang) { const l = landVed(...p); if (l) { const f = engang; engang = null; c.style.cursor = 'grab'; f(l.g); } return; } if (maal) return maalSaet(...p); const mi = minVed(...p); if (mi) { if (mi.length > 1 && v.k < MAXK * .5) { const m = mi.reduce((a, q) => [a[0] + q.x / mi.length, a[1] + q.y / mi.length], [0, 0]); return til(m[0], m[1], v.k * 3); } return h.klikMin(mi); } if (herTil) { herVed(p); return; } const ur = uroVed(...p); if (ur) return h.klikUro(ur[3], ur[4]); const ar = arvVed(...p); if (ar !== null) return h.klikArv(ar); const i = stedVed(...p); const st = stroem ? stroemVed(...p) : null, rv = rejser ? rejseVed(...p) : null; if (rv) h.klikRejse(rv); else if (i !== null) h.klikSted(i); else if (st !== null) h.klikStroem(st); else { const l = landVed(...p); h.klikLand(l && l.k, l && l.g); } } };
+  const slip = e => { const nede = fingre.delete(e.pointerId); knib = 0; if (nede && e.type === 'pointerup' && flyttet <= 5 && !fingre.size) { const p = pos(e); if (quiz) return quizKlikket(...p); if (erhv) { const i = erhvVed(...p); return i === null ? undefined : h.klikErhverv(i); } if (felt) { const i = feltVed(...p); return i === null ? undefined : h.klikFelt(i); } if (engang) { const l = landVed(...p); if (l) { const f = engang; engang = null; c.style.cursor = 'grab'; f(l.g); } return; } if (maal) return maalSaet(...p); const mi = minVed(...p); if (mi) { if (mi.length > 1 && v.k < MAXK * .5) { const m = mi.reduce((a, q) => [a[0] + q.x / mi.length, a[1] + q.y / mi.length], [0, 0]); return til(m[0], m[1], v.k * 3); } return h.klikMin(mi); } if (herTil) { herVed(p); return; } const ur = uroVed(...p); if (ur) return h.klikUro(ur[3], ur[4]); const ar = arvVed(...p); if (ar !== null) return h.klikArv(ar); const i = stedVed(...p); const st = stroem ? stroemVed(...p) : null, rv = rejser ? rejseVed(...p) : null; if (rv) h.klikRejse(rv); else if (i !== null) h.klikSted(i); else if (st !== null) h.klikStroem(st); else { const l = landVed(...p); h.klikLand(l && l.k, l && l.g); } } };
   c.addEventListener('pointerup', slip); c.addEventListener('pointercancel', slip); c.addEventListener('pointerleave', () => { h.hover(null); if (mus) { mus = null; bestil(); } });
   c.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(flyv); zoom(Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0016)), ...pos(e)); }, { passive: false });
   c.addEventListener('dblclick', e => zoom(2, ...pos(e)));
@@ -558,8 +655,8 @@ const Kort = (() => {
       const im = u => { const i = new Image(); i.onload = () => { if (relief.ok) relief.billede(i); bestil(); }; i.src = u; };
       im('kort/relief_lille.jpg'); setTimeout(() => im('kort/relief.jpg'), 300);
       const ly = new Image(); ly.onload = () => { if (relief.ok) relief.billede(ly, 1); bestil(); }; ly.src = 'kort/lys.jpg';
-      j('kort/lande_fin.json').then(t => { fin = fe(t, 'lande').map(opmaal); bestil(); if (vedFin) vedFin(); });
-      Promise.all([j('kort/floder.json'), j('kort/soeer.json')]).then(([f, o]) => { floder = fe(f, 'x').map(opmaal); soeer = fe(o, 'x').map(opmaal); bestil(); });
+      j('kort/lande_fin.json').then(t => { fin = fe(t, 'lande').map(opmaal); bestil(); if (vedFin) vedFin(); }).catch(() => {});
+      Promise.all([j('kort/floder.json'), j('kort/soeer.json')]).then(([f, o]) => { floder = fe(f, 'x').map(opmaal); soeer = fe(o, 'x').map(opmaal); bestil(); }).catch(() => {});
       return { lande, steder };
     },
     async byniveau(n) {                    // 0, 15000, 5000 eller 1000 – listerne lægges altid til i samme rækkefølge, så numrene passer med serveren
@@ -584,6 +681,23 @@ const Kort = (() => {
     tzVed(f, g) { for (const z of f) if (G.geoDistance(g, z.m) <= z.r + .01 && G.geoContains(z, g)) return z.properties.tzid; return null; },
     async uro(u) { uro = u; bestil(); if (u && u.p && !plader) { plader = await fetch('kort/plader.json?v=' + window.VERSION).then(r => r.json()); bestil(); } },
     solen, tid(d) { tid = d; bestil(); },
+    // Udsnittet måles i jordens radius på skærmen og ikke i zoom, så et link viser det samme på en telefon og på en stor skærm
+    udsnit: () => ({ lon: v.lon, lat: v.lat, w: W / s, h: H / s }), tilUdsnit(lon, lat, w, h) { til(lon, lat, Math.min(W / w, H / h) / grund(), true); },
+    geo(px, py) { const g = proj.invert([px, py]); if (!g || !isFinite(g[0]) || v.globus && Math.hypot(px - W / 2, py - H / 2) > s) return null; const q = proj(g); return q && Math.hypot(q[0] - px, q[1] - py) < 2 ? g : null; },
+    billede(o, f) {                        // tegner kortet i en anden størrelse, kalder f(lærred, mål) og lægger det gamle tilbage
+      const foer = [W, H, D, bev, { ...v }], st = [c.width, c.height]; cancelAnimationFrame(flyv);
+      try { [W, H, D] = [o.W, o.H, o.D]; bev = 0; stor = true; stum = !o.navne; v.lon = o.lon; v.lat = o.lat; v.k = 1; v.k = Math.max(1, Math.min(MAXK, Math.min(W / o.w, H / o.h) / grund())); c.width = Math.round(W * D); c.height = Math.round(H * D); tegn(); return f(c, { W, H, s }); }
+      finally { [W, H, D, bev] = foer; Object.assign(v, foer[4]); stor = stum = false; [c.width, c.height] = st; tegn(); }
+    },
+    tilKasse([a, b, c1, d]) {               // hele kassen [vest, syd, øst, nord] i billedet
+      const lon = (a + c1) / 2, p = v.globus ? G.geoOrthographic().rotate([-lon, -(b + d) / 2]).scale(1).translate([0, 0]) : G.geoEqualEarth().rotate([-lon, 0]).scale(1).translate([0, 0]), u = []; for (let i = 0; i <= 8; i++) for (const la of [b, d]) u.push(p([a + (c1 - a) * i / 8, la])); for (const lo of [a, c1]) u.push(p([lo, (b + d) / 2]));
+      const xs = u.map(q => q[0]), ys = u.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), m = p.invert([(x0 + x1) / 2, (y0 + y1) / 2]); this.tilUdsnit(m[0], m[1], (x1 - x0) * W / Math.max(200, W - 24), (y1 - y0) * H / Math.max(160, H - 44));
+    },
+    erhverv(o) { erhv = o; if (!o) erhvPunkter = []; bestil(); },
+    felt(o) { felt = o; if (!o) feltPunkter = []; bestil(); },
+    quiz(o) { quiz = o; if (!o) quizRinge = []; bestil(); }, quizMidt() { if (quiz) quizKlikket(W / 2, H / 2); }, synlig(g) { const p = paaKort(g[0], g[1]); return !!p && p[0] > 10 && p[1] > 10 && p[0] < W - 10 && p[1] < H - 10; },
+    quizSes(k) { const l = lande[k]; return this.synlig([l.x, l.y]) && (l.f ? hoveddel(l.f).r : 0) * s > 5; },
+    quizTil(k) { const l = lande[k], r = l.f ? hoveddel(l.f).r : 0; til(l.x, l.y, Math.max(1, Math.min(5, Math.min(W, H * 1.2) * .15 / (Math.max(r, .01) * grund())))); },
     vaelg(k) { valgt = k; bestil(); }, maerk(p) { maerke = p; bestil(); }, tema(f) { tema = f; bestil(); }, tegnNu: tegn,
     skala: () => s, fokus(a) { fokus = a ? new Set(a) : null; bestil(); }, arv(a) { arv = a; bestil(); },
     maal(t) { maal = t ? [] : null; mus = null; bestil(); }, maalFjern() { if (maal) { maal.pop(); h.maalt(maal); bestil(); } }, km,

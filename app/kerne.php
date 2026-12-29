@@ -11,15 +11,31 @@ final class Atlas
         'EN.POP.DNST'          => ['Befolkningstæthed', 'pr. km²', 1, 'Befolkning', 'Indbyggere pr. km² landareal'],
         'SP.POP.GROW'          => ['Befolkningsvækst', '% om året', 2, 'Befolkning', 'Årlig ændring i folketallet'],
         'SP.URB.TOTL.IN.ZS'    => ['Bybefolkning', '%', 1, 'Befolkning', 'Andel af befolkningen, der bor i byer'],
+        'SP.POP.0014.TO.ZS'    => ['Børn under 15 år', '%', 1, 'Befolkning', 'Andel af befolkningen under 15 år'],
+        'SP.POP.65UP.TO.ZS'    => ['65 år og ældre', '%', 1, 'Befolkning', 'Andel af befolkningen, der er 65 år eller ældre'],
+        'SM.POP.NETM'          => ['Nettoindvandring', 'personer', 0, 'Befolkning', 'Indvandrede minus udvandrede på et år'],
         'SP.DYN.LE00.IN'       => ['Levealder', 'år', 1, 'Sundhed', 'Forventet levealder ved fødslen'],
         'SP.DYN.TFRT.IN'       => ['Børn pr. kvinde', '', 2, 'Sundhed', 'Samlet fertilitet'],
+        'SH.DYN.MORT'          => ['Børnedødelighed', 'pr. 1.000', 1, 'Sundhed', 'Børn, der dør, før de fylder fem år, pr. 1.000 fødte'],
+        'SH.MED.PHYS.ZS'       => ['Læger', 'pr. 1.000', 1, 'Sundhed', 'Praktiserende læger og speciallæger pr. 1.000 indbyggere'],
+        'SH.H2O.BASW.ZS'       => ['Adgang til drikkevand', '%', 1, 'Sundhed', 'Andel, der kan hente vand fra en beskyttet kilde på højst 30 minutter'],
         'NY.GDP.PCAP.CD'       => ['BNP pr. indbygger', 'US$', 0, 'Økonomi', 'Bruttonationalprodukt pr. indbygger i løbende dollar'],
         'NY.GDP.MKTP.CD'       => ['BNP i alt', 'US$', 0, 'Økonomi', 'Bruttonationalprodukt i løbende dollar'],
+        'NY.GDP.MKTP.KD.ZG'    => ['Økonomisk vækst', '% om året', 1, 'Økonomi', 'Årlig ændring i BNP, når prisstigninger er trukket fra'],
+        'FP.CPI.TOTL.ZG'       => ['Inflation', '% om året', 1, 'Økonomi', 'Årlig stigning i forbrugerpriserne'],
+        'NE.EXP.GNFS.ZS'       => ['Eksport', '% af BNP', 1, 'Økonomi', 'Eksport af varer og tjenester'],
+        'SI.POV.GINI'          => ['Ulighed (Gini)', '', 1, 'Økonomi', '0 betyder, at alle har lige meget, 100 at én har det hele'],
+        'SE.XPD.TOTL.GD.ZS'    => ['Udgifter til uddannelse', '% af BNP', 1, 'Økonomi', 'Det offentliges udgifter til uddannelse'],
+        'SL.AGR.EMPL.ZS'       => ['Beskæftigede i landbrug', '%', 1, 'Økonomi', 'Andel af de beskæftigede i landbrug, skovbrug og fiskeri (ILO-skøn)'],
+        'SL.IND.EMPL.ZS'       => ['Beskæftigede i industri', '%', 1, 'Økonomi', 'Andel af de beskæftigede i industri, minedrift og byggeri (ILO-skøn)'],
+        'SL.SRV.EMPL.ZS'       => ['Beskæftigede i service', '%', 1, 'Økonomi', 'Andel af de beskæftigede i handel, transport, skoler, hospitaler og andre tjenester (ILO-skøn)'],
         'SL.UEM.TOTL.ZS'       => ['Arbejdsløshed', '%', 1, 'Økonomi', 'Andel af arbejdsstyrken (ILO-skøn)'],
         'IT.NET.USER.ZS'       => ['Internetbrugere', '%', 1, 'Økonomi', 'Andel af befolkningen, der bruger internettet'],
         'AG.SRF.TOTL.K2'       => ['Areal', 'km²', 0, 'Natur og klima', 'Samlet areal med søer og floder. Oversøiske områder er ikke talt med'],
         'AG.LND.FRST.ZS'       => ['Skov', '%', 1, 'Natur og klima', 'Andel af landarealet, der er skov'],
+        'AG.LND.AGRI.ZS'       => ['Landbrugsland', '%', 1, 'Natur og klima', 'Andel af landarealet med marker, græsning og plantager'],
         'EG.FEC.RNEW.ZS'       => ['Vedvarende energi', '%', 1, 'Natur og klima', 'Andel af det endelige energiforbrug'],
+        'EN.GHG.CO2.MT.CE.AR5' => ['CO₂ i alt', 'mio. ton', 1, 'Natur og klima', 'Udledning uden arealanvendelse'],
         'EN.GHG.CO2.PC.CE.AR5' => ['CO₂ pr. indbygger', 'ton', 2, 'Natur og klima', 'Udledning uden arealanvendelse'],
     ];
 
@@ -192,7 +208,7 @@ final class Atlas
         $r = [];
         foreach ($d[1] as $x) {
             $k = $x['countryiso3code'] ?? '';
-            if (isset($lande[$k]) && is_numeric($x['value'] ?? null)) $r[$k] = [$kode, $k, (float)$x['value'], (int)$x['date']];
+            if ((isset($lande[$k]) || $k === 'WLD') && is_numeric($x['value'] ?? null)) $r[$k] = [$kode, $k, (float)$x['value'], (int)$x['date']];
         }
         if (count($r) < 50) throw new RuntimeException('Svaret så forkert ud (kun ' . count($r) . ' lande)');
         $db = self::db();
@@ -201,7 +217,7 @@ final class Atlas
         $q = $db->prepare('INSERT INTO tal VALUES(?, ?, ?, ?)');
         foreach ($r as $x) $q->execute($x);
         $db->commit();
-        return count($r);
+        return count($r) - (isset($r['WLD']) ? 1 : 0);
     }
 
     private static function hentFakta(string $slags): int
@@ -567,7 +583,7 @@ final class Atlas
     public static function start(): array
     {
         $db = self::db();
-        $tal = [];
+        $tal = $verden = [];
         // Grundtal fra Natural Earth, så atlasset også virker, før nettet er spurgt første gang.
         foreach (self::lande() as $k => $l) {
             if ($l['bef']) {
@@ -581,7 +597,10 @@ final class Atlas
             if ($l['areal'] > 0) $tal['AG.SRF.TOTL.K2'][$k] = [$l['areal'], 0, 1];
         }
         foreach ($db->query('SELECT * FROM tal') as $x) {
-            if (isset(self::TAL[$x['kode']]) && $x['kode'] !== self::FAST) $tal[$x['kode']][$x['land']] = [(float)$x['vaerdi'], (int)$x['aar']];
+            if (isset(self::TAL[$x['kode']]) && $x['kode'] !== self::FAST) {
+                if ($x['land'] === 'WLD') $verden[$x['kode']] = [(float)$x['vaerdi'], (int)$x['aar']];
+                else $tal[$x['kode']][$x['land']] = [(float)$x['vaerdi'], (int)$x['aar']];
+            }
         }
         $fakta = [];
         foreach ($db->query('SELECT * FROM fakta') as $x) $fakta[$x['land']][$x['slags']] = json_decode($x['data'], true);
@@ -593,7 +612,7 @@ final class Atlas
         }
         $def = [];
         foreach (self::TAL as $k => $t) $def[$k] = ['n' => $t[0], 'e' => $t[1], 'd' => $t[2], 'g' => $t[3], 'f' => $t[4]];
-        return ['version' => self::version(), 'kildekode' => (string)self::cfg('kildekode'), 'def' => $def, 'tal' => $tal, 'fakta' => $fakta ?: new stdClass,
+        return ['version' => self::version(), 'kildekode' => (string)self::cfg('kildekode'), 'def' => $def, 'tal' => $tal, 'verden' => $verden ?: new stdClass, 'fakta' => $fakta ?: new stdClass,
             'kurser' => $q ? json_decode($q, true) : null, 'zoner' => $zoner, 'kilder' => self::kilder()];
     }
 
