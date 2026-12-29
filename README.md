@@ -12,15 +12,22 @@ The good old school atlas as a web page, with information that keeps itself up t
 - Country and city profiles with statistics, weather, climate charts and Wikipedia text
 - 52 historical maps from 10,000 BC to 2010
 - Day and night, weather map, time zones, ocean currents, earthquakes and volcanoes
+- Economic map: farming, fishing, energy, raw materials and industry shown with school-atlas symbols
+- Campaigns and fronts: five historical school-atlas maps, from Napoleon in Russia to the Elbe in 1945
+- Geography quiz: find countries and cities on a map without names, and guess capitals and flags
+- Structure of the Earth: layers from crust to core, and what happens where plates meet
 - Flags, mountains and rivers side by side, great voyages of discovery, defence alliances
 - *What is here?* for any point on Earth, and distance measuring
-- Share a link to exactly the map you see, or save it as an image with title, legend, scale and sources
+- Share a link to the map or a selected area, or save it as PNG, JPG or PDF with title, legend, scale and sources
+- Works offline once the map is saved in the browser (requires https or localhost)
 - *My places*: your own pins with notes and photos, stored only in your browser
 
 | | |
 |---|---|
 | ![Historical map](docs/en-historisk.jpg) | ![Climate zones](docs/en-klima.jpg) |
 | ![Voyages](docs/en-rejser.jpg) | ![Mountains and rivers](docs/en-bjerge.jpg) |
+| ![Structure of the Earth](docs/en-jorden.jpg) | ![Geography quiz](docs/en-quiz.jpg) |
+| ![Campaigns and fronts](docs/en-fronter.jpg) | ![Economic map](docs/en-erhverv.jpg) |
 
 ## Requirements
 

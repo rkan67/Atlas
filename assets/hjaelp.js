@@ -38,11 +38,14 @@ Kortet kan vises fladt eller som globus. Det flade kort er tegnet i Equal Earth-
 - Flere navne kommer frem, jo mere du zoomer ind.
 - Nederst til venstre står musens position i grader og minutter og en målestok.
 ## Lag
-Under Lag slår du byer, floder og søer, have og bjerge, gradnet og verdensarv til og fra. Her kan du også dele eller gemme kortet.
+Under Lag slår du dag og nat, vejrkort, tidszoner, havstrømme samt jordskælv og vulkaner til og fra. Tallet på knappen viser, hvor mange af dem der er slået til. Nedenunder vælger du byer, floder og søer, have og bjerge, gradnet og verdensarv.
 ## Del eller gem kortet
-Tryk på pilen under zoomknapperne, eller brug tasten P.
-- Linket åbner det samme kort hos en anden: korttype, udsnit, årstal, lag og det åbne opslag. Dine egne steder kommer ikke med.
-- Billedet får overskrift, signaturforklaring, målestok og kilder. Ret overskriften, eller lad feltet stå tomt.
+Tryk på pilen under zoomknapperne, eller brug tasten P. Den findes også i menuen Værktøj.
+- Vælg et mindre udsnit: Træk en ramme på kortet, så er det kun den del, du deler eller gemmer.
+- Linket åbner det samme udsnit hos en anden, også på en skærm i en anden størrelse. Korttype, årstal, lag og det åbne opslag kommer med. Skriver du din egen titel, vises den på kortet. Dine egne steder kommer ikke med.
+- Gem kortet som PNG, JPG eller PDF: som på skærmen, på A4 eller som kvadrat. Vælg høj kvalitet, hvis det skal printes.
+- Billedet får overskrift, signaturforklaring, målestok og kilder. Uden navne på kortet kan det bruges som blindkort.
+- Vindens bevægelser på vejrkortet kommer kun med, når formatet er som på skærmen.
 ## Flere eller færre byer
 Under Lag vælger du, hvor mange byer der er med:
 - Få: kun verdens større byer. Hurtigst.
@@ -95,6 +98,26 @@ Fjorten store rejser fra Leif den Lykkelige til Knud Rasmussen.
 - Rejserne i Arktis og til Sydpolen vises på globussen, for der er det flade kort meget strakt.
 ## Hvor præcist er det?
 Ruterne viser hovedtrækkene. Fra de ældste rejser findes der kun fortællinger, så dem ved man mindst om. Længden er målt på kortets rute, ikke i skibets logbog.`],
+['Erhvervskort', `
+Som i skoleatlasset viser symbolerne, hvor verdens varer kommer fra: landbrug, fiskeri, energi, råstoffer og industri.
+- Vælg Erhvervskort i menuen Oplev, eller brug tasten 9.
+- Zoom ind for at se flere steder.
+- Klik på et symbol eller en vare for kun at se den. Store producentlande bliver farvet.
+- Fjern et flueben for at skjule en hel gruppe.
+- Bogstaver som Fe og Cu er de kemiske tegn for jern og kobber.
+I landeopslaget viser Erhverv, hvor mange der arbejder i landbrug, industri og service, og hvilke symboler landet har på kortet.
+## Om kortet
+Kortet er tegnet til atlasset og viser vigtige områder, ikke alle. Beskæftigelsen kommer fra Verdensbanken og opdateres sammen med de andre tal.`],
+['Felttog og fronter', `
+Historiske kort i skoleatlassets stil. De viser, hvordan landskab, afstande og floder var med til at forme historien.
+- Vælg Felttog og fronter i menuen Oplev, eller brug tasten A.
+- Klik på et punkt i forløbet, eller på en linje eller et nummer på kortet, for at læse om det.
+- Den lyse skygge ligger på den side, der var besat. Pilene viser hovedretningen.
+- På kortet over 1812 viser båndets bredde, hvor mange soldater der var tilbage.
+- Hvorfor netop her? forklarer, hvad geografien betød.
+- Kortene kan deles og gemmes som andre kort. Brug pilen under zoomknapperne.
+## Om linjerne
+Linjerne er tegnet til atlasset efter flere kilder og er forenklede. I virkeligheden flyttede fronterne sig hver dag, og nogle steder var der slet ingen sammenhængende front.`],
 ['Flagtavlen', `
 Alle verdens flag på ét opslag.
 - Vælg Klassikere og derefter Flagtavlen, eller brug tasten F.
@@ -115,7 +138,7 @@ Kortet viser den natur, der ville være uden mennesker. Derfor er Danmark løvsk
 Et felt på kortet er cirka 5 km. Grænserne er glidende i virkeligheden, og små områder kan mangle. Klimakortet viser årene omkring 1986 til 2010, og zonerne flytter sig langsomt, når klimaet ændrer sig.`],
 ['Havstrømme', `
 De store strømme i verdenshavene. Røde pile er varme strømme, blå er kolde.
-- Tryk Havstrømme over kortet, eller brug tasten O.
+- Tryk Havstrømme under Lag, eller brug tasten O.
 - Klik på en strøm, eller vælg den i listen, for at læse, hvad den betyder for klimaet.
 - Strømmene kan vises sammen med alle korttyper. Prøv dem oven på klimazonerne: kolde strømme ligger ofte ud for ørkener.
 ## Hvor præcist er det?
@@ -128,6 +151,23 @@ Tavlen fra de gamle atlas: verdens kendte bjerge ved siden af hinanden og floder
 - Klik på et bjerg eller en flod for at rejse derhen på kortet.
 ## Om tallene
 Flodlængder svinger fra bog til bog, fordi man ikke er enige om, hvor en flod begynder. Tavlen viser et udvalg og er ikke en fuld rangliste.`],
+['Quiz', `
+Vælg Quiz i menuen, eller brug tasten Q. Vælg derefter område, sværhed og en af de seks quizzer.
+- Find landet: Klik på det rigtige land. Kortet viser ingen navne. Helt små lande har en ring, så du kan ramme dem.
+- Find byen: Klik så tæt på byen, som du kan. Jo tættere på, jo flere point.
+- Hvilket land er det, Hovedstæder og Flag: Vælg mellem fire svar. Du kan bruge tasterne 1 til 4.
+- Blandet: Lidt af det hele.
+Enter går videre til næste spørgsmål, og Esc stopper quizzen.
+## Bagefter
+Du kan se dine svar, læse om landene og øve dem, du missede. Den bedste score for hver quiz gemmes i din egen browser.`],
+['Jordens opbygning', `
+Tavlen viser Jorden skåret op, så du kan se skorpen, kappen og kernen.
+- Vælg Klassikere og derefter Jordens opbygning, eller brug tasten I.
+- Klik på et lag for at læse om det.
+- Træk i Rejs ned i Jorden for at følge dybde, temperatur og tryk helt ind til midten.
+- Under tegningen kan du se, hvad der sker, når pladerne mødes. Vis på kortet viser et rigtigt eksempel sammen med de seneste jordskælv.
+## Om tallene
+Dybde, tæthed og tryk kendes godt fra jordskælvsbølger. Temperaturerne er skøn.`],
 ['Historisk atlas', `
 Bladr gennem 12.000 års historie, og se riger opstå, vokse og forsvinde.
 - Vælg Historisk over kortet, eller brug tasten H.
@@ -162,7 +202,7 @@ Kortet viser nutidens grænser i alle år. Vil du se de gamle grænser, så væl
 Første gang du vælger et emne, kan det tage lidt tid at hente. Derefter er det gemt.`],
 ['Dag og nat', `
 Se, hvor på jorden det er dag og nat lige nu.
-- Tryk på Dag og nat over kortet, eller brug tasten M.
+- Tryk på Dag og nat under Lag, eller brug tasten M.
 - Den gule linje viser, hvor solen står op. Den orange linje viser, hvor den går ned.
 - Solsymbolet viser det sted, hvor solen står lodret på himlen.
 - På natsiden ser du lysene fra verdens byer.
@@ -208,7 +248,7 @@ Højdetjenesten er gratis og har en grænse på 1.000 opslag i døgnet. Steder, 
 Adressen i browseren følger stedet, så du kan gemme eller sende det.`],
 ['Vejrkort', `
 Se vejret over hele verden og fem dage frem, med vinden som striber, der bevæger sig.
-- Tryk på Vejrkort over kortet, eller brug tasten W. Afslut slår det fra igen.
+- Tryk på Vejrkort under Lag, eller brug tasten W. Afslut slår det fra igen.
 - Vælg temperatur, regn og sne, vindstyrke eller lufttryk i panelet. Farveskalaen står under valget.
 - Striberne viser, hvor vinden blæser hen. De bevæger sig hurtigst, hvor det blæser mest. Flueben ved Vis vinden som striber slår dem til og fra.
 - Hold musen over kortet for at se temperatur, vind og nedbør på stedet.
@@ -224,7 +264,7 @@ Se vejret over hele verden og fem dage frem, med vinden som striber, der bevæge
 Nettet er groft, omkring 150 km mellem punkterne. Bjerge, kyster og enkelte byger er ikke med. Klik på en by for at få en lokal udsigt. Brug ikke kortet til sejlads, flyvning eller varsler om farligt vejr.`],
 ['Tidszoner', `
 Det klassiske opslag med verdens tidszoner, men med det rigtige klokkeslæt.
-- Tryk på Tidszoner over kortet, eller brug tasten Z. Tryk igen for at slå det fra.
+- Tryk på Tidszoner under Lag, eller brug tasten Z. Tryk igen for at slå det fra.
 - Byerne på kortet viser, hvad klokken er. Hold musen over et land for at se forskellen til dig.
 - Klik et sted på kortet for at se tidszonen, sommertid og byer med samme tid.
 - Zoner med samme time har samme farve. Stribede zoner afviger med halve eller kvarte timer, fx Indien og Nepal.
@@ -241,7 +281,7 @@ Det klassiske opslag med verdens tidszoner, men med det rigtige klokkeslæt.
 Klokken regnes ud af browserens egen tidszonedatabase, så sommertid passer af sig selv. Ændrer et land regler, skal browseren være opdateret for at kende dem.`],
 ['Jordskælv og vulkaner', `
 Se, hvor jorden ryster og ryger lige nu.
-- Tryk på Jordskælv og vulkaner over kortet, eller brug tasten V. Tryk igen for at slå det fra.
+- Tryk på Jordskælv og vulkaner under Lag, eller brug tasten V. Tryk igen for at slå det fra.
 - Slå jordskælv, vulkaner og pladegrænser til og fra øverst i panelet.
 - Vælg perioden: seneste døgn, uge eller måned.
 - Klik på en cirkel, en trekant eller en linje i listen for at læse mere.
@@ -264,7 +304,8 @@ Når du vælger et land, vises et opslag til højre.
 - Øverst flag, navn, landets navn på dets eget sprog og status.
 - Land og folk: hovedstad, verdensdel, sprog, nabolande og hvad klokken er.
 - Styre: styreform, statsoverhoved og regeringschef.
-- Tal og udvikling: værdien, årstallet og placeringen blandt verdens selvstændige stater.
+- Tal og udvikling: 30 tal i grupper med værdi, årstal og placering blandt verdens selvstændige stater. Under navnet står tallet for hele verden, når Verdensbanken har det.
+- Landets del af verden: hvor stor en del af alle mennesker, alt land og verdens BNP landet står for.
 - Praktisk: valuta med dagens kurs, højeste punkt, kørselsside, telefonkode og internetdomæne.
 - Vejret i hovedstaden, en tekst fra Wikipedia, de største byer og landets verdensarv.
 ## Grafen
@@ -303,7 +344,9 @@ Som registret bagerst i det gamle atlas: lande, byer, floder, søer, have, bjerg
 - Skriv i søgefeltet, vælg en kategori, eller klik på et forbogstav.
 - Der søges både på dansk og engelsk, så "Danube" finder Donau.
 - Søgefeltet øverst finder også navne med stavefejl og læser positioner, fx 55.68, 12.57 eller 55°41′ N, 12°34′ Ø.
-- Klik på et navn for at se det på kortet. Floder og søer fremhæves med rødt i hele deres længde.`],
+- Klik på et navn for at se det på kortet. Floder og søer fremhæves med rødt i hele deres længde.
+## Senest besøgte
+Menuen Find og tasten Y viser de seneste 40 lande, byer og steder, du har slået op. De seneste syv kommer også frem, når du klikker i det tomme søgefelt. Listen gemmes kun i din egen browser, og du kan rydde den.`],
 ['Mål afstand', `
 Mål afstanden mellem to eller flere steder, fx København til New York eller en hel rundrejse.
 - Tryk på Mål afstand i menuen eller tasten D.
@@ -352,8 +395,13 @@ Grænserne følger Natural Earth. Omstridte områder kan se anderledes ud i andr
 * K|Sammenlign lande
 * N|Navneregister
 * T|Dagens land
+* Y|Senest besøgte
 * D|Mål afstand
 * B|Bjerge og floder
+* I|Jordens opbygning
+* Q|Quiz
+* A|Felttog og fronter
+* 9|Erhvervskort
 * F|Flagtavlen
 * U|Opdagelsesrejser
 * E|Mine steder

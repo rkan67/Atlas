@@ -19,9 +19,14 @@ async function offStart() {
     const r = await navigator.serviceWorker.register('sw.php', { updateViaCache: 'none' }), ny = r.installing;
     await Promise.race([navigator.serviceWorker.ready, new Promise((_, nej) => { if (ny) ny.addEventListener('statechange', () => { if (ny.state === 'redundant') nej(Error()); }); setTimeout(nej, 90000, Error()); })]);
     (await navigator.serviceWorker.ready).active.postMessage({ sprog: AtlasSprog.id }); offTil = 'til';
-    if (husk.off === 'alt') offAlt(true);
+    if (husk.off === 'alt') offAlt(true); else setTimeout(() => offFlag().catch(() => {}), 4000);
   } catch (e) { offTil = 'fejl'; console.warn(e); }
   offVis();
+}
+async function offFlag() {                   // flagene hentes stille bagefter, så landesider og quiz også har dem uden forbindelse
+  const a = (await offMangler()).filter(q => q[0].startsWith('flag/')); if (!a.length) return; const c = await caches.open(offCache), g = await offGemte();
+  await Promise.all(Array.from({ length: 4 }, async () => { let q; while ((q = a.shift())) { const r = await fetch(q[0]); if (!r.ok) return; await c.put(offUrl(q[0]), r); g[q[0]] = q[2]; } }));
+  if (husk.off !== false && !offTal) await c.put(offUrl('_liste'), new Response(JSON.stringify(g), { headers: { 'Content-Type': 'application/json' } }));
 }
 async function offAlt(stille) {              // henter kun det, der mangler eller er ændret siden sidst
   if (offTal) return; offFejl = '';
