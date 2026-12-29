@@ -174,6 +174,7 @@ final class Atlas
         foreach (self::TAL as $kode => $t) if ($kode !== self::FAST) $til('wb:' . $kode, $t[0], 'Verdensbanken', $a['wb']);
         foreach (self::FAKTA as $kode => $t) $til('wd:' . $kode, $t[0], 'Wikidata', $a['wd']);
         $til('arv', 'UNESCO’s verdensarv', 'Wikidata', $a['arv']);
+        $til('park', 'Verdens nationalparker', 'Wikidata', $a['park']);
         $til('kurs', 'Valutakurser', 'ExchangeRate-API', $a['kurs']);
         return $ud;
     }
@@ -190,7 +191,7 @@ final class Atlas
         $db->prepare('INSERT INTO kilder(id, forsoeg) VALUES(?, ?) ON CONFLICT(id) DO UPDATE SET forsoeg = excluded.forsoeg')->execute([$id, time()]);
         try {
             [$type, $kode] = explode(':', $id . ':');
-            $antal = $type === 'wb' ? self::hentTal($kode) : ($type === 'wd' ? self::hentFakta($kode) : ($type === 'arv' ? self::hentArv() : self::hentKurser()));
+            $antal = $type === 'wb' ? self::hentTal($kode) : ($type === 'wd' ? self::hentFakta($kode) : ($type === 'arv' ? self::hentArv() : ($type === 'park' ? self::hentParker() : self::hentKurser())));
             $db->prepare("UPDATE kilder SET hentet = ?, antal = ?, fejl = '' WHERE id = ?")->execute([time(), $antal, $id]);
         } catch (Throwable $e) {
             if ($db->inTransaction()) $db->rollBack();
@@ -345,6 +346,53 @@ final class Atlas
     public static function arv(): array
     {
         $j = self::db()->query("SELECT data FROM lager WHERE noegle = 'arv'")->fetchColumn();
+        return $j ? json_decode($j, true) : [];
+    }
+
+    /** Verdens nationalparker. Hver park gemmes som [Wikidata-nummer, længde, bredde, dansk navn, engelsk navn, lande, oprettet, km², billede, dansk artikel]. */
+    private static function hentParker(): int
+    {
+        $rk = self::sparql('SELECT DISTINCT ?park ?pos ?da ?en ?mul ?iso ?aar ?m2 ?billede ?artikel WHERE {
+  ?park wdt:P31/wdt:P279* wd:Q46169 ; wdt:P625 ?pos .
+  FILTER NOT EXISTS { ?park wdt:P576 ?slut }
+  OPTIONAL { ?park rdfs:label ?da FILTER(LANG(?da) = "da") }
+  OPTIONAL { ?park rdfs:label ?en FILTER(LANG(?en) = "en") }
+  OPTIONAL { ?park rdfs:label ?mul FILTER(LANG(?mul) = "mul") }
+  OPTIONAL { ?park wdt:P17 ?land . ?land wdt:P298 ?iso }
+  OPTIONAL { ?park wdt:P571 ?start BIND(YEAR(?start) AS ?aar) }
+  OPTIONAL { ?park p:P2046 ?areal . ?areal a wikibase:BestRank ; psn:P2046/wikibase:quantityAmount ?m2 }
+  OPTIONAL { ?park wdt:P18 ?billede }
+  OPTIONAL { ?artikel schema:about ?park ; schema:isPartOf <https://da.wikipedia.org/> }
+}');
+        $ud = [];
+        foreach ($rk as $r) {
+            $q = basename($r['park']);
+            if (!preg_match('~^Q\d+$~', $q)) continue;
+            if (!isset($ud[$q])) {
+                if (!preg_match('~^Point\(([-\d.eE]+) ([-\d.eE]+)\)~i', $r['pos'], $m) || abs((float)$m[2]) > 90 || abs((float)$m[1]) > 180) continue;
+                $en = trim($r['en'] ?? $r['mul'] ?? '');
+                $da = trim($r['da'] ?? '');
+                if ($en === '' && $da === '') continue;
+                $ud[$q] = [$q, round((float)$m[1], 3), round((float)$m[2], 3), $da ?: $en, $en ?: $da, [], 0, 0, '', 0];
+            }
+            $s = &$ud[$q];
+            if (!empty($r['iso']) && !in_array($r['iso'], $s[5], true)) $s[5][] = $r['iso'];
+            $aar = (int)($r['aar'] ?? 0);
+            if ($aar >= 1700 && $aar <= (int)date('Y') && (!$s[6] || $aar < $s[6])) $s[6] = $aar;
+            $km = (float)($r['m2'] ?? 0) / 1e6;
+            if (!$s[7] && $km > 0 && $km < 3e6) $s[7] = $km < 10 ? round($km, 1) : (int)round($km);
+            if ($s[8] === '' && !empty($r['billede'])) $s[8] = basename($r['billede']);
+            if (!empty($r['artikel'])) $s[9] = 1;
+            unset($s);
+        }
+        if (count($ud) < 800) throw new RuntimeException('Svaret så forkert ud (kun ' . count($ud) . ' steder)');
+        self::db()->prepare('REPLACE INTO lager VALUES(?, ?, ?)')->execute(['parker', time(), json_encode(array_values($ud), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+        return count($ud);
+    }
+
+    public static function parker(): array
+    {
+        $j = self::db()->query("SELECT data FROM lager WHERE noegle = 'parker'")->fetchColumn();
         return $j ? json_decode($j, true) : [];
     }
 
