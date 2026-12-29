@@ -108,6 +108,15 @@ Som i skoleatlasset viser symbolerne, hvor verdens varer kommer fra: landbrug, f
 I landeopslaget viser Erhverv, hvor mange der arbejder i landbrug, industri og service, og hvilke symboler landet har på kortet.
 ## Om kortet
 Kortet er tegnet til atlasset og viser vigtige områder, ikke alle. Beskæftigelsen kommer fra Verdensbanken og opdateres sammen med de andre tal.`],
+['Nationalparker', `
+Verdens fredede natur på kortet: ørkener, regnskove, koralrev, vulkaner og Danmarks egne fem nationalparker.
+- Vælg Nationalparker i menuen Oplev. Du kan også slå dem til under Lag, så de bliver stående på kortet.
+- Et symbol viser landskabet på de udvalgte steder. Zoom ind for at se flere.
+- De grønne prikker er resten af verdens nationalparker.
+- Klik på en landskabstype for kun at se den, og ordn listen efter verdensdel, størrelse eller alder.
+Nationalparkerne kan også findes med søgefeltet, og de står i landeopslaget og under Hvad er her?
+## Om kortet
+Teksterne om de udvalgte steder er skrevet til atlasset. Resten hentes fra Wikidata en gang om måneden, og der kan være fejl og huller. Et sted vises som et punkt midt i området. Grænserne er ikke med, fordi den store verdensdatabase over dem ikke må deles frit.`],
 ['Felttog og fronter', `
 Historiske kort i skoleatlassets stil. De viser, hvordan landskab, afstande og floder var med til at forme historien.
 - Vælg Felttog og fronter i menuen Oplev, eller brug tasten A.

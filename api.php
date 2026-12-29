@@ -29,6 +29,7 @@ try {
         case 'by':       svar(Atlas::by(Atlas::sted(), $lang));
         case 'klima':    svar(Atlas::klima(Atlas::sted()));
         case 'arv':      svar(Atlas::arv());
+        case 'parker':   svar(Atlas::parker());
         case 'skaelv':   svar(Atlas::skaelv((string)($_GET['p'] ?? '')));
         case 'vulkaner': svar(Atlas::vulkaner());
         case 'hoejde':   svar(Atlas::hoejde(Atlas::sted()));

@@ -13,6 +13,7 @@ return [
         'wb'       => 7 * 86400,         // Verdensbanken
         'wd'       => 3 * 86400,         // Wikidata (statsoverhoved, regering m.m.)
         'arv'      => 7 * 86400,         // UNESCO's verdensarv
+        'park'     => 30 * 86400,        // verdens nationalparker
         'by'       => 30 * 86400,        // byfakta
         'kurs'     => 86400,             // valutakurser
         'wiki'     => 14 * 86400,        // Wikipedia-tekster
