@@ -12,7 +12,7 @@ function linkLav(ud, titel) {
   if (v.stil === 'klima') { u.push(['q', $('#kvalg').value]); if (zFrem) u.push(['z', zFrem[1]]); } if (hi) u.push(['y', hi.aar[hi.i]]);
   if (Kort.lag.dag) u.push(['dn', dTid ? Math.round(dTid / 6e4) : 1]); if (tzLag) u.push(['tz', 1]); if (strPaa) u.push(['s', 1]); if (uro) u.push(['u', uro.per]);
   if (wk) u.push(['w', wk.felt + (wk.d ? ',' + wk.d.tid : '')]); if (visning === 'rejser') u.push(['r', opdValgt ?? 'alle']); if (erhv) u.push(['i', (erhv.valgt || 'alle') + (erhv.valgt ? '' : ',' + [...eGrupper()].join(''))]); if (dyrV) u.push(['dy', dyrV.valgt || (dyrV.region ? 'r-' + dyrV.region : 'alle')]); if (krig) u.push(['f', krig.k.id + (krig.nr === null ? '' : ',' + (krig.nr + 1))]); if (titel) u.push(['o', titel]);
-  const opslag = { land: 'land', sted: 'sted', punkt: 'her', park: 'park', ordbog: 'ord' }[visning]; return location.origin + location.pathname + '#' + [opslag && h.startsWith(opslag + '=') ? h : 'kort', ...u.map(([a, b]) => a + '=' + encodeURIComponent(b).replace(/%2C/g, ','))].join('&');
+  const opslag = { land: 'land', sted: 'sted', punkt: 'her', park: 'park', ordbog: 'ord', pyramide: 'pyramide', storbyer: h.startsWith('storby=') ? 'storby' : 'storbyer', kultur: 'kultur' }[visning]; return location.origin + location.pathname + '#' + [opslag && (h.startsWith(opslag + '=') || h === opslag) ? h : 'kort', ...u.map(([a, b]) => a + '=' + encodeURIComponent(b).replace(/%2C/g, ','))].join('&');
 }
 function linkLaes() {                      // [opslag, indstillinger eller null]
   const af = t => { try { return decodeURIComponent(t); } catch { return ''; } }, [h, ...r] = location.hash.slice(1).split('&'), o = {}; for (const q of r) { const i = q.indexOf('='); if (i > 0) o[q.slice(0, i)] = af(q.slice(i + 1)); }
@@ -56,12 +56,13 @@ function udsnitVaelg() {                   // træk en ramme på kortet
 
 function kortNavn() {                      // forslag til overskrift
   const d = $('#del').value ? AtlasSprog.tekst($('#del').value) : '', s = Kort.v.stil, t = $('#tema').value;
-  if (dyrV) return dyrTitel(); if (erhv) return erhvTitel(); if (krig) return krigTitel(); if (visning === 'rejser' && opdValgt !== null) return REJSER[opdValgt].n + ', ' + REJSER[opdValgt].aar; if (wk && wk.d) return WF[wk.felt].n + ', ' + wT(wk.d.tid); if (hi) return AtlasSprog.tekst('Verden') + ' ' + aarT(hi.aar[hi.i]);
+  if (stb) return stb.valgt === null ? stbTitel() : stb.d.b[stb.valgt].n + ', ' + stb.d.aar[stb.i]; if (dyrV) return dyrTitel(); if (erhv) return erhvTitel(); if (krig) return krigTitel(); if (visning === 'rejser' && opdValgt !== null) return REJSER[opdValgt].n + ', ' + REJSER[opdValgt].aar; if (wk && wk.d) return WF[wk.felt].n + ', ' + wT(wk.d.tid); if (hi) return AtlasSprog.tekst('Verden') + ' ' + aarT(hi.aar[hi.i]);
   if (visning === 'park') return (d ? d + ': ' : '') + AtlasSprog.tekst('Nationalparker') + (parkType ? ', ' + PARKER.G[parkType].toLowerCase() : '');
   const n = s === 'tema' ? t === ALLI ? aValgt ? AL[aValgt].n : AtlasSprog.tekst('Forsvarsalliancer') : D.def[t].n + (rejse ? ' ' + rejse.aar : '') : s === 'klima' ? KLASSISK[$('#kvalg').value].navn : uro ? AtlasSprog.tekst('Jordskælv og vulkaner') : strPaa ? AtlasSprog.tekst('Havstrømme') : '';
   return d && n ? d + ': ' + n : d || n || (valgt && L[valgt] ? L[valgt].n : AtlasSprog.tekst('Verden'));
 }
 function forklar() {                       // signaturforklaringen som [{t: overskrift, r: [[farve, tekst, form]], g: farveskala}]
+  if (stb) return [{ t: stbTitel(), r: [[stb.d.aar[stb.i] > 2025 ? '#7a5aa6' : '#b5402c', AtlasSprog.tekst('Jo større cirkel, jo flere mennesker'), 'o']] }];
   if (dyrV) return dyrForklar();
   if (erhv) return erhv.valgt ? [{ t: erhvTitel(), r: [[EFARVE[ETYPE.get(erhv.valgt).g], AtlasSprog.tekst('Vigtige områder')], ['#efc27a', AtlasSprog.tekst('Store producenter')]] }] : [{ t: erhvTitel(), r: Object.keys(ERHVERV.G).filter(g => eGrupper().has(g)).map(g => [EFARVE[g], ERHVERV.G[g]]) }];
   if (krig) { const k = krig.k; return [{ t: krigTitel(), r: k.baand ? k.baand.map(b => [b.f, b.n]) : k.f.map((f, i) => f.l && (krig.nr === null || i === krig.nr || k.f[krig.nr].som === i) && [krigFarve(k, i), f.d]).filter(Boolean) }].filter(q => q.r.length); }
@@ -78,7 +79,7 @@ function forklar() {                       // signaturforklaringen som [{t: over
   return u;
 }
 function kortKilder() {
-  if (dyrV) return 'Natural Earth' + (dyrV.set ? ' · GBIF' : '') + ' · ' + AtlasSprog.tekst('Udbredelsen er forenklet.'); if (erhv) return 'Natural Earth' + (erhv.valgt && ETYPE.get(erhv.valgt).k ? ' · ' + ETYPE.get(erhv.valgt).k : '') + ' · ' + AtlasSprog.tekst('Symbolerne viser vigtige områder, ikke alle.'); if (krig) return 'Natural Earth · NASA · ' + krig.k.k + ' ' + AtlasSprog.tekst('Linjerne er forenklede.'); const s = Kort.v.stil, t = $('#tema').value, k = ['Natural Earth']; if (niv && Kort.lag.byer) k.push('GeoNames (CC BY 4.0)');
+  if (stb) return AtlasSprog.tekst('FN, World Urbanization Prospects 2025 (CC BY 3.0 IGO)') + ' · Natural Earth'; if (dyrV) return 'Natural Earth' + (dyrV.set ? ' · GBIF' : '') + ' · ' + AtlasSprog.tekst('Udbredelsen er forenklet.'); if (erhv) return 'Natural Earth' + (erhv.valgt && ETYPE.get(erhv.valgt).k ? ' · ' + ETYPE.get(erhv.valgt).k : '') + ' · ' + AtlasSprog.tekst('Symbolerne viser vigtige områder, ikke alle.'); if (krig) return 'Natural Earth · NASA · ' + krig.k.k + ' ' + AtlasSprog.tekst('Linjerne er forenklede.'); const s = Kort.v.stil, t = $('#tema').value, k = ['Natural Earth']; if (niv && Kort.lag.byer) k.push('GeoNames (CC BY 4.0)');
   if (hi) k.unshift('Historical Basemaps, André Ourednik (GPL 3.0)'); else if (s === 'fysisk') k.push('NASA'); else if (s === 'klima') k.unshift($('#kvalg').value === 'plante' ? 'RESOLVE Ecoregions 2017 (CC BY 4.0)' : 'Köppen-Geiger, Rubel et al. 2017');
   else if (s === 'tema') k.unshift(t === ALLI ? AtlasSprog.tekst('Forsvarsalliancer') + ' ' + AtlasSprog.tekst(ALLIANCER.kontrolleret) : rejse ? AtlasSprog.tekst('Verdensbanken') + ' (CC BY 4.0), ' + rejse.aar : (kildeK(t) + ', ' + aarSpan(Object.values(D.tal[t] || {}))).replace(/, $/, ''));
   if (wk) k.push('NOAA GFS, PacIOOS'); if (uro) k.push('USGS', 'Smithsonian GVP', 'NASA EONET'); if (tzLag) k.push('Timezone Boundary Builder, OpenStreetMap (ODbL)'); if (Kort.lag.arv) k.push('UNESCO, Wikidata'); if (parkVises() && !parkType && parker.length > PARKER.P.length) k.push('Wikidata'); return [...new Set(k)].join(' · ');

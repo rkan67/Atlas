@@ -8,6 +8,7 @@ Atlas itself is licensed under the GNU AGPL 3.0 (see [LICENSE](LICENSE)). The pa
 | Natural Earth | borders, rivers, lakes, names in `kort/` | Public domain |
 | NASA Blue Marble, Black Marble and topography | `kort/*.jpg` | Public domain |
 | GeoNames | `kort/byer_*.json` | CC BY 4.0 |
+| United Nations, DESA, Population Division (2025), World Urbanization Prospects: The 2025 Revision (modified: cities selected, figures rounded, names translated) | `kort/storbyer.json` | CC BY 3.0 IGO |
 | Köppen-Geiger, Rubel et al. (2017), via kgcPy (modified) | `kort/klima.png` | BSD 3-Clause, see `kort/klima-LICENS.txt` |
 | RESOLVE Ecoregions 2017, Dinerstein et al., via Biome Atlas (modified) | `kort/planter.png` | CC BY 4.0 |
 | Timezone Boundary Builder, OpenStreetMap contributors | `kort/tidszoner.json` | ODbL 1.0 |

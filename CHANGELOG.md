@@ -1,5 +1,13 @@
 # Ændringer / Changelog
 
+## 1.24.0 (2026-12-30)
+
+- New: Human geography, a page that gathers maps and figures about age, cities, migration and education, with short explanations and caveats.
+- New: population pyramid for every country and the world since 1960, with playback, comparison with another country and an outline of an earlier year.
+- New: the world's largest urban areas on the map, 1975 to 2050, from the UN World Urbanization Prospects 2025 (539 cities).
+- New figures from the World Bank: literacy, upper secondary and higher education, people born in another country, refugees and urban growth.
+- The quality control checks age groups, education figures and the city file.
+
 ## 1.23.0 (2026-12-30)
 
 - New: a glossary of 190 geographical terms in Danish and English, grouped by topic, with cross-references and real examples on the map. The terms can also be found with the search box and shared with a link.

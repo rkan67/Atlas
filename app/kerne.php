@@ -13,19 +13,25 @@ final class Atlas
         'SP.URB.TOTL.IN.ZS'    => ['Bybefolkning', '%', 1, 'Befolkning', 'Andel af befolkningen, der bor i byer'],
         'SP.POP.0014.TO.ZS'    => ['Børn under 15 år', '%', 1, 'Befolkning', 'Andel af befolkningen under 15 år'],
         'SP.POP.65UP.TO.ZS'    => ['65 år og ældre', '%', 1, 'Befolkning', 'Andel af befolkningen, der er 65 år eller ældre'],
+        'SP.URB.GROW'          => ['Byvækst', '% om året', 1, 'Befolkning', 'Årlig ændring i antallet af mennesker, der bor i byer'],
+        'SM.POP.TOTL.ZS'       => ['Født i et andet land', '%', 1, 'Befolkning', 'Andel af befolkningen, der er født i et andet land. Flygtninge er talt med'],
+        'SM.POP.RHCR.EA'       => ['Flygtninge', 'personer', 0, 'Befolkning', 'Flygtninge i landet under FN’s flygtningeorganisation UNHCR'],
         'SM.POP.NETM'          => ['Nettoindvandring', 'personer', 0, 'Befolkning', 'Indvandrede minus udvandrede på et år'],
         'SP.DYN.LE00.IN'       => ['Levealder', 'år', 1, 'Sundhed', 'Forventet levealder ved fødslen'],
         'SP.DYN.TFRT.IN'       => ['Børn pr. kvinde', '', 2, 'Sundhed', 'Samlet fertilitet'],
         'SH.DYN.MORT'          => ['Børnedødelighed', 'pr. 1.000', 1, 'Sundhed', 'Børn, der dør, før de fylder fem år, pr. 1.000 fødte'],
         'SH.MED.PHYS.ZS'       => ['Læger', 'pr. 1.000', 1, 'Sundhed', 'Praktiserende læger og speciallæger pr. 1.000 indbyggere'],
         'SH.H2O.BASW.ZS'       => ['Adgang til drikkevand', '%', 1, 'Sundhed', 'Andel, der kan hente vand fra en beskyttet kilde på højst 30 minutter'],
+        'SE.ADT.LITR.ZS'       => ['Kan læse og skrive', '%', 1, 'Uddannelse', 'Andel over 15 år, der kan læse og skrive en kort tekst. Rige lande måler det sjældent, fordi næsten alle kan'],
+        'SE.SEC.CUAT.UP.ZS'    => ['Gymnasial uddannelse', '%', 1, 'Uddannelse', 'Andel over 25 år med mindst en ungdomsuddannelse, fx gymnasium eller erhvervsuddannelse'],
+        'SE.TER.CUAT.BA.ZS'    => ['Videregående uddannelse', '%', 1, 'Uddannelse', 'Andel over 25 år med mindst en bacheloruddannelse eller tilsvarende'],
+        'SE.XPD.TOTL.GD.ZS'    => ['Udgifter til uddannelse', '% af BNP', 1, 'Uddannelse', 'Det offentliges udgifter til uddannelse'],
         'NY.GDP.PCAP.CD'       => ['BNP pr. indbygger', 'US$', 0, 'Økonomi', 'Bruttonationalprodukt pr. indbygger i løbende dollar'],
         'NY.GDP.MKTP.CD'       => ['BNP i alt', 'US$', 0, 'Økonomi', 'Bruttonationalprodukt i løbende dollar'],
         'NY.GDP.MKTP.KD.ZG'    => ['Økonomisk vækst', '% om året', 1, 'Økonomi', 'Årlig ændring i BNP, når prisstigninger er trukket fra'],
         'FP.CPI.TOTL.ZG'       => ['Inflation', '% om året', 1, 'Økonomi', 'Årlig stigning i forbrugerpriserne'],
         'NE.EXP.GNFS.ZS'       => ['Eksport', '% af BNP', 1, 'Økonomi', 'Eksport af varer og tjenester'],
         'SI.POV.GINI'          => ['Ulighed (Gini)', '', 1, 'Økonomi', '0 betyder, at alle har lige meget, 100 at én har det hele'],
-        'SE.XPD.TOTL.GD.ZS'    => ['Udgifter til uddannelse', '% af BNP', 1, 'Økonomi', 'Det offentliges udgifter til uddannelse'],
         'SL.AGR.EMPL.ZS'       => ['Beskæftigede i landbrug', '%', 1, 'Økonomi', 'Andel af de beskæftigede i landbrug, skovbrug og fiskeri (ILO-skøn)'],
         'SL.IND.EMPL.ZS'       => ['Beskæftigede i industri', '%', 1, 'Økonomi', 'Andel af de beskæftigede i industri, minedrift og byggeri (ILO-skøn)'],
         'SL.SRV.EMPL.ZS'       => ['Beskæftigede i service', '%', 1, 'Økonomi', 'Andel af de beskæftigede i handel, transport, skoler, hospitaler og andre tjenester (ILO-skøn)'],
@@ -58,16 +64,16 @@ final class Atlas
     /** Hvad et tal må ligge imellem: kode => [mindst, højst]. Uden for er ikke altid forkert, men skal ses efter. */
     const GRAENSER = [
         'SP.POP.TOTL' => [300, 1.7e9], 'EN.POP.DNST' => [0, 26000], 'SP.POP.GROW' => [-20, 20], 'SP.URB.TOTL.IN.ZS' => [5, 100],
-        'SP.POP.0014.TO.ZS' => [8, 55], 'SP.POP.65UP.TO.ZS' => [.5, 42], 'SM.POP.NETM' => [-8e6, 8e6], 'SP.DYN.LE00.IN' => [40, 90],
+        'SP.POP.0014.TO.ZS' => [8, 55], 'SP.POP.65UP.TO.ZS' => [.5, 42], 'SM.POP.NETM' => [-8e6, 8e6], 'SP.URB.GROW' => [-15, 20], 'SM.POP.TOTL.ZS' => [0, 100], 'SM.POP.RHCR.EA' => [0, 8e6], 'SP.DYN.LE00.IN' => [40, 90],
         'SP.DYN.TFRT.IN' => [.4, 8], 'SH.DYN.MORT' => [.5, 180], 'SH.MED.PHYS.ZS' => [0, 13], 'SH.H2O.BASW.ZS' => [25, 100],
         'NY.GDP.PCAP.CD' => [100, 350000], 'NY.GDP.MKTP.CD' => [1e6, 5e13], 'NY.GDP.MKTP.KD.ZG' => [-60, 100], 'FP.CPI.TOTL.ZG' => [-15, 1000],
-        'NE.EXP.GNFS.ZS' => [0, 250], 'SI.POV.GINI' => [20, 70], 'SE.XPD.TOTL.GD.ZS' => [0, 20], 'SL.AGR.EMPL.ZS' => [0, 90],
+        'NE.EXP.GNFS.ZS' => [0, 250], 'SI.POV.GINI' => [20, 70], 'SE.XPD.TOTL.GD.ZS' => [0, 20], 'SE.ADT.LITR.ZS' => [15, 100], 'SE.SEC.CUAT.UP.ZS' => [0, 100], 'SE.TER.CUAT.BA.ZS' => [0, 75], 'SL.AGR.EMPL.ZS' => [0, 90],
         'SL.IND.EMPL.ZS' => [0, 65], 'SL.SRV.EMPL.ZS' => [4, 100], 'SL.UEM.TOTL.ZS' => [0, 45], 'IT.NET.USER.ZS' => [0, 100],
         'AG.LND.FRST.ZS' => [0, 100], 'AG.LND.AGRI.ZS' => [0, 100], 'EG.FEC.RNEW.ZS' => [0, 100], 'EN.GHG.CO2.MT.CE.AR5' => [0, 20000], 'EN.GHG.CO2.PC.CE.AR5' => [0, 80],
     ];
 
     /** Her kan store udsving være rigtige, så tallene markeres ikke som usikre i atlasset. */
-    const KAN_SVINGE = ['SP.POP.TOTL', 'SP.POP.GROW', 'SM.POP.NETM', 'NY.GDP.MKTP.KD.ZG', 'FP.CPI.TOTL.ZG'];
+    const KAN_SVINGE = ['SP.POP.TOTL', 'SP.POP.GROW', 'SP.URB.GROW', 'SM.POP.NETM', 'SM.POP.RHCR.EA', 'NY.GDP.MKTP.KD.ZG', 'FP.CPI.TOTL.ZG'];
 
     /** Kvalitetskontrollen sætter denne, så kilderne spørges igen, og fejl ikke skjules af gamle svar. */
     public static bool $proev = false;
@@ -861,6 +867,38 @@ final class Atlas
             foreach ($d[1] ?? [] as $x) if (is_numeric($x['value'] ?? null)) $r[] = [(int)$x['date'], (float)$x['value']];
             usort($r, fn($a, $b) => $a[0] <=> $b[0]);
             return ['p' => $r];
+        });
+    }
+
+    const ALDRE = ['0004', '0509', '1014', '1519', '2024', '2529', '3034', '3539', '4044', '4549', '5054', '5559', '6064', '6569', '7074', '7579', '80UP'];
+
+    /** Mænd og kvinder i femårsgrupper for hvert år siden 1960 – til befolkningspyramiden. Landet kan også være WLD.
+        Pakkes som {fra, a: [[mænd i alt, kvinder i alt, [mænd i % af mænd …], [kvinder i % af kvinder …]] eller null, …]}. */
+    public static function alder(string $land): array
+    {
+        if ($land !== 'WLD' && !isset(self::lande()[$land])) throw new InvalidArgumentException('Ukendt land eller tal');
+        return self::lager("alder:$land", self::cfg('alder')['historik'], function () use ($land) {
+            $v = [];
+            foreach (['MA', 'FE'] as $i => $koen) {
+                $koder = array_merge(["SP.POP.TOTL.$koen.IN"], array_map(fn($a) => "SP.POP.$a.$koen.5Y", self::ALDRE));
+                $plads = array_flip($koder);
+                $d = self::hent(self::cfg('adresser')['wb'] . "/country/$land/indicator/" . implode(';', $koder) . '?source=2&format=json&per_page=5000&date=1960:' . date('Y'));
+                if (isset($d[0]['message'])) throw new RuntimeException('Verdensbanken har ikke dette tal lige nu');
+                foreach ($d[1] ?? [] as $x) if (is_numeric($x['value'] ?? null) && isset($plads[$x['indicator']['id'] ?? ''])) $v[(int)$x['date']][$i][$plads[$x['indicator']['id']]] = (float)$x['value'];
+            }
+            // Et år er kun med, når alle grupper er der og tilsammen giver 100 %
+            $n = count(self::ALDRE);
+            foreach ($v as $aar => $q) foreach ([0, 1] as $i) if (count($q[$i] ?? []) !== $n + 1 || abs(array_sum($q[$i]) - $q[$i][0] - 100) > 1.5) { unset($v[$aar]); break; }
+            if (!$v) throw new RuntimeException('Verdensbanken har ingen aldersfordeling for dette område');
+            $fra = min(array_keys($v));
+            $a = [];
+            for ($y = $fra; $y <= max(array_keys($v)); $y++) {
+                if (!isset($v[$y])) { $a[] = null; continue; }
+                $r = [];
+                foreach ([0, 1] as $i) { ksort($v[$y][$i]); $r[] = array_map(fn($q) => round($q, 2), array_slice($v[$y][$i], 1)); }
+                $a[] = [(int)$v[$y][0][0], (int)$v[$y][1][0], $r[0], $r[1]];
+            }
+            return ['fra' => $fra, 'a' => $a];
         });
     }
 

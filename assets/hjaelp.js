@@ -73,8 +73,9 @@ Et temakort farver alle lande efter et tal, præcis som statistikkortene bagerst
 ## Farverne
 Landene deles i syv lige store grupper. De lyseste farver er de laveste værdier, de mørkeste er de højeste. Lande uden tal er grå.
 ## Emner
-- Befolkning: indbyggere, tæthed, vækst og andel i byer.
+- Befolkning: indbyggere, tæthed, vækst, andel i byer, indvandrere og flygtninge.
 - Sundhed: levealder og børn pr. kvinde.
+- Uddannelse: læsefærdighed og gennemført uddannelse.
 - Økonomi: BNP, arbejdsløshed og internetbrugere.
 - Natur og klima: areal, skov, vedvarende energi og CO₂.`],
 ['Forsvarsalliancer', `
@@ -98,6 +99,22 @@ Fjorten store rejser fra Leif den Lykkelige til Knud Rasmussen.
 - Rejserne i Arktis og til Sydpolen vises på globussen, for der er det flade kort meget strakt.
 ## Hvor præcist er det?
 Ruterne viser hovedtrækkene. Fra de ældste rejser findes der kun fortællinger, så dem ved man mindst om. Længden er målt på kortets rute, ikke i skibets logbog.`],
+['Kulturgeografi', `
+Hvor bor menneskene, hvor gamle er de, hvor flytter de hen, og hvem går i skole?
+- Vælg Kulturgeografi i menuen Oplev, og vælg et emne. Kortet skifter, og panelet fortæller, hvad du ser.
+- Se udviklingen på kortet afspiller årene, og Hele ranglisten viser alle lande.
+## Befolkningspyramiden
+- Den viser mænd til venstre og kvinder til højre i grupper på fem år. Bred forneden betyder mange børn, bred foroven mange ældre.
+- Træk i årstallet, eller tryk Afspil, og se et land blive ældre siden 1960.
+- Vælg et andet land under Sammenlign med. Det tegnes som et orange omrids.
+- Behold omridset gemmer årets figur, så du kan sammenligne med et andet år.
+- Knappen findes også på hvert landeopslag.
+## Verdens største byområder
+- Cirklens areal viser, hvor mange der bor i byen. Klik på en by for at se dens udvikling fra 1975 til 2050.
+- Røde cirkler er FN’s tal, og lilla er en fremskrivning.
+- FN tæller sammenhængende, tæt bebyggelse og ikke kommuner. Derfor kan tallene være anderledes, end du er vant til.
+## Hvor nye er tallene?
+Tallene fra Verdensbanken opdateres af sig selv, og årstallet står ved hvert land. Bytallene er fra FN’s udgave fra 2025 og følger med programmet.`],
 ['Erhvervskort', `
 Som i skoleatlasset viser symbolerne, hvor verdens varer kommer fra: landbrug, fiskeri, energi, råstoffer og industri.
 - Vælg Erhvervskort i menuen Oplev, eller brug tasten 9.
@@ -322,7 +339,7 @@ Når du vælger et land, vises et opslag til højre.
 - Øverst flag, navn, landets navn på dets eget sprog og status.
 - Land og folk: hovedstad, verdensdel, sprog, nabolande og hvad klokken er.
 - Styre: styreform, statsoverhoved og regeringschef.
-- Tal og udvikling: 30 tal i grupper med værdi, årstal og placering blandt verdens selvstændige stater. Under navnet står tallet for hele verden, når Verdensbanken har det.
+- Tal og udvikling: 36 tal i grupper med værdi, årstal og placering blandt verdens selvstændige stater. Under navnet står tallet for hele verden, når Verdensbanken har det.
 - Landets del af verden: hvor stor en del af alle mennesker, alt land og verdens BNP landet står for.
 - Praktisk: valuta med dagens kurs, højeste punkt, kørselsside, telefonkode og internetdomæne.
 - Vejret i hovedstaden, en tekst fra Wikipedia, de største byer og landets verdensarv.
@@ -402,6 +419,7 @@ Alle kilder er gratis og kræver ingen nøgle eller konto.
 - Natural Earth: grænser, floder, søer og navne. Følger med programmet.
 - Historical Basemaps: historiske grænser. Følger med programmet.
 - Timezone Boundary Builder: tidszonernes grænser. Følger med programmet.
+- FN, World Urbanization Prospects 2025: verdens største byområder. Følger med programmet.
 - GeoNames: mindre byer. Følger med programmet. Indbyggertallet på byopslaget hentes nyt fra Wikidata, når byen findes der.
 - Mapzen Terrain Tiles via OpenTopoData: højde og havdybde. Hentes, når du slår et sted op.
 - NOAA GFS via PacIOOS: vejrkortet. Hentes igen efter 3 timer.
