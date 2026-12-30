@@ -1,1 +1,1 @@
-<?php return '1.22.1';
+<?php return '1.23.0';

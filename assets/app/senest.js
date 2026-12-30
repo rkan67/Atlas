@@ -14,6 +14,7 @@ function senestListe() {                   // navnene slås op igen, så de føl
     if (slags === 'arv') { const a = arv.find(q => String(q.whs) === id); return { h, t, n: a ? arvNavn(a) : n, art: AtlasSprog.tekst('Verdensarv'), l: '' }; }
     if (slags === 'park') { const a = parker.find(q => q.id === id); return { h, t, n: a ? parkNavn(a) : n, art: a ? parkSlags(a) : AtlasSprog.tekst('Nationalpark'), l: '' }; }
     if (slags === 'dyr') { const d = DYR.D.find(q => q.id === id); return d ? { h, t, n: d.n, art: AtlasSprog.tekst('Dyr'), l: '' } : null; }
+    if (slags === 'ord') { const o = OID.get(id); return o ? { h, t, n: o.n, art: AtlasSprog.tekst('Fagordbog'), l: '' } : null; }
     return slags === 'her' ? { h, t, n, art: AtlasSprog.tekst('Position'), l: '' } : null;
   }).filter(Boolean);
 }
@@ -23,7 +24,7 @@ function aabnHash(h, flyv = true) {        // åbner et opslag ud fra adressen; 
   if ((m = /^her=([-\d.]+),([-\d.]+)$/.exec(h)) && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) { her([+m[2], +m[1]], flyv ? 7 : 0); return true; }
   if ((m = /^arv=(\w+)$/.exec(h))) { const i = arv.findIndex(q => String(q.whs) === m[1]); if (i >= 0) { visArv(i, flyv); return true; } }
   if ((m = /^park=([\w-]+)$/.exec(h))) return parkAabn(m[1], flyv);
-  if ((m = /^dyr=([a-z]+)$/.exec(h)) && DYR.D.some(d => d.id === m[1])) { dyreliv(m[1]); return true; } return false;
+  if ((m = /^dyr=([a-z]+)$/.exec(h)) && DYR.D.some(d => d.id === m[1])) { dyreliv(m[1]); return true; } if (h === 'ordbog') { ordbog(); return true; } if ((m = /^ord=([a-z]+)$/.exec(h)) && OID.has(m[1])) { begreb(m[1], flyv); return true; } return false;
 }
 function senest() {
   const a = senestListe(), dag1 = t => { const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t * 1000).setHours(0, 0, 0, 0)) / 864e5); return d <= 0 ? AtlasSprog.tekst('I dag') : d === 1 ? AtlasSprog.tekst('I går') : dato(t); }; let sidst = '';

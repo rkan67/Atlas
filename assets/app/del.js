@@ -12,7 +12,7 @@ function linkLav(ud, titel) {
   if (v.stil === 'klima') { u.push(['q', $('#kvalg').value]); if (zFrem) u.push(['z', zFrem[1]]); } if (hi) u.push(['y', hi.aar[hi.i]]);
   if (Kort.lag.dag) u.push(['dn', dTid ? Math.round(dTid / 6e4) : 1]); if (tzLag) u.push(['tz', 1]); if (strPaa) u.push(['s', 1]); if (uro) u.push(['u', uro.per]);
   if (wk) u.push(['w', wk.felt + (wk.d ? ',' + wk.d.tid : '')]); if (visning === 'rejser') u.push(['r', opdValgt ?? 'alle']); if (erhv) u.push(['i', (erhv.valgt || 'alle') + (erhv.valgt ? '' : ',' + [...eGrupper()].join(''))]); if (dyrV) u.push(['dy', dyrV.valgt || (dyrV.region ? 'r-' + dyrV.region : 'alle')]); if (krig) u.push(['f', krig.k.id + (krig.nr === null ? '' : ',' + (krig.nr + 1))]); if (titel) u.push(['o', titel]);
-  const opslag = { land: 'land', sted: 'sted', punkt: 'her', park: 'park' }[visning]; return location.origin + location.pathname + '#' + [opslag && h.startsWith(opslag + '=') ? h : 'kort', ...u.map(([a, b]) => a + '=' + encodeURIComponent(b).replace(/%2C/g, ','))].join('&');
+  const opslag = { land: 'land', sted: 'sted', punkt: 'her', park: 'park', ordbog: 'ord' }[visning]; return location.origin + location.pathname + '#' + [opslag && h.startsWith(opslag + '=') ? h : 'kort', ...u.map(([a, b]) => a + '=' + encodeURIComponent(b).replace(/%2C/g, ','))].join('&');
 }
 function linkLaes() {                      // [opslag, indstillinger eller null]
   const af = t => { try { return decodeURIComponent(t); } catch { return ''; } }, [h, ...r] = location.hash.slice(1).split('&'), o = {}; for (const q of r) { const i = q.indexOf('='); if (i > 0) o[q.slice(0, i)] = af(q.slice(i + 1)); }

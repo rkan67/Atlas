@@ -17,6 +17,7 @@ The good old school atlas as a web page, with information that keeps itself up t
 - Economic map: farming, fishing, energy, raw materials and industry shown with school-atlas symbols
 - Campaigns and fronts: five historical school-atlas maps, from Napoleon in Russia to the Elbe in 1945
 - Geography quiz: find countries and cities on a map without names, and guess capitals and flags
+- Glossary: 190 geographical terms with examples on the map, and a drawing of landforms
 - Structure of the Earth: layers from crust to core, and what happens where plates meet
 - Flags, mountains and rivers side by side, great voyages of discovery, defence alliances
 - *What is here?* for any point on Earth, and distance measuring
@@ -32,6 +33,7 @@ The good old school atlas as a web page, with information that keeps itself up t
 | ![Structure of the Earth](docs/en-jorden.jpg) | ![Geography quiz](docs/en-quiz.jpg) |
 | ![Campaigns and fronts](docs/en-fronter.jpg) | ![Economic map](docs/en-erhverv.jpg) |
 | ![National parks](docs/en-parker.jpg) | ![Animal distribution](docs/en-dyr.jpg) |
+| ![Landforms](docs/en-landskab.jpg) | |
 
 ## Requirements
 
