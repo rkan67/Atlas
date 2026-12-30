@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }      // må ikke kunne køres fra nettet
 // Fejlrapporter: hvad der tages imod, renses, bremses og slettes. Bruger en midlertidig database. Kør: php test/indberet-test.php
 require __DIR__ . '/../app/kerne.php';
 $m = sys_get_temp_dir() . '/atlas-indberet-' . bin2hex(random_bytes(4));

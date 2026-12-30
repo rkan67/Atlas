@@ -25,7 +25,8 @@ final class Kvalitet
     /** Alle kontroller: [id, gruppe, navn]. */
     public static function plan(): array
     {
-        $p = [['server', 'server', 'Serverens udvidelser'], ['skriv', 'server', 'Databasen kan læses og skrives'], ['indstil', 'server', 'Dine indstillinger'], ['kodeord', 'server', 'Kodeord til dine sider'], ['meldt', 'server', 'Fejl meldt af brugerne'],
+        $p = [['server', 'server', 'Serverens udvidelser'], ['skriv', 'server', 'Databasen kan læses og skrives'], ['indstil', 'server', 'Dine indstillinger'], ['meldt', 'server', 'Fejl meldt af brugerne'],
+            ['php', 'sikker', 'PHP er opdateret'], ['https', 'sikker', 'Krypteret forbindelse'], ['kodeord', 'sikker', 'Kodeord til dine sider'], ['opsaetning', 'sikker', 'Indstillinger i php.ini'], ['proxy', 'sikker', 'Proxy'], ['ansvarlig', 'sikker', 'Oplysninger om privatliv'],
             ['filer', 'filer', 'Alle filer er kommet med'], ['kort', 'filer', 'Kort og flag passer sammen'], ['sprog', 'filer', 'Oversættelsen er hel']];
         foreach (Atlas::kilder() as $k) $p[] = ['hent:' . $k['id'], 'data', $k['navn']];
         foreach (['historik' => 'Verdensbanken, kurver', 'alder' => 'Verdensbanken, aldersgrupper', 'wiki' => 'Wikipedia', 'by' => 'Wikidata, byer', 'vejr' => 'Open-Meteo, vejr', 'klima' => 'Open-Meteo, klima', 'hoejde' => 'OpenTopoData, højder', 'naerved' => 'Wikipedia, steder i nærheden',
@@ -38,10 +39,11 @@ final class Kvalitet
     {
         [$a, $b] = explode(':', $id, 2) + [1 => ''];
         try {
+            if ($a === 'php') return self::phpAlder(PHP_VERSION, time(), DIRECTORY_SEPARATOR === '\\');
             if ($a === 'hent') return self::hentet($b);
             if ($a === 'live') { Atlas::$proev = true; try { return self::live($b); } finally { Atlas::$proev = false; } }
             if ($a === 'tal') return self::tallene($b);
-            if (in_array($a, ['server', 'skriv', 'indstil', 'kodeord', 'meldt', 'filer', 'kort', 'sprog'], true)) return self::$a();
+            if (in_array($a, ['server', 'skriv', 'indstil', 'kodeord', 'https', 'proxy', 'opsaetning', 'ansvarlig', 'meldt', 'filer', 'kort', 'sprog'], true)) return self::$a();
         } catch (Throwable $e) {
             return self::r('fejl', 'Fejl: {0}', [$e->getMessage()]);
         }
@@ -68,8 +70,8 @@ final class Kvalitet
         $db->prepare('REPLACE INTO lager VALUES(?, ?, ?)')->execute([$n, time(), '1']);
         $db->prepare('DELETE FROM lager WHERE noegle = ?')->execute([$n]);
         $s = $db->query('PRAGMA quick_check')->fetchColumn();
-        if ($s !== 'ok') return self::r('fejl', 'Databasen er beskadiget: {0}. Slet filen data/atlas.sqlite, så hentes alt igen.', [$s]);
-        $f = Atlas::cfg('database');
+        if ($s !== 'ok') return self::r('fejl', 'Databasen er beskadiget: {0}. Slet filen i mappen data, der begynder med atlas, så hentes alt igen.', [$s]);
+        $f = Atlas::fil('atlas');
         $mb = is_file($f) ? filesize($f) / 1048576 : 0;
         return self::r($mb > 500 ? 'adv' : 'ok', 'Databasen er i orden og fylder {0} MB.', [self::tal($mb, 1)]);
     }
@@ -93,8 +95,8 @@ final class Kvalitet
                 if ($f[0] === '.' && $f !== '.htaccess') continue;
                 $n = $m === '' ? $f : "$m/$f";
                 if (is_dir("$rod/$n")) { if ($m !== '' || in_array($f, ['app', 'assets', 'data', 'flag', 'kort', 'sprog', 'test'], true)) $gaa($n); continue; }
-                if (in_array($n, ['app/config.php', 'app/config.lokal.php', 'app/filer.json'], true) || (strpos($n, 'data/') === 0 && $n !== 'data/.htaccess')) continue;
-                if ($m === '' && !in_array($f, ['index.php', 'api.php', 'sw.php', 'tjek.php', 'kvalitet.php', 'indberetninger.php', 'LICENSE', 'LAES-MIG.txt', 'THIRD-PARTY-LICENSES.md', 'KVALITET.md'], true)) continue;
+                if (in_array($n, ['app/config.php', 'app/config.lokal.php', 'app/filer.json'], true) || (strpos($n, 'data/') === 0 && !in_array($n, ['data/.htaccess', 'data/web.config', 'data/index.html'], true))) continue;
+                if ($m === '' && !in_array($f, ['index.php', 'api.php', 'sw.php', 'tjek.php', 'kvalitet.php', 'indberetninger.php', 'LICENSE', 'LAES-MIG.txt', 'THIRD-PARTY-LICENSES.md', 'KVALITET.md', 'SIKKERHED.md'], true)) continue;
                 $t = (string)file_get_contents("$rod/$n");
                 if (!preg_match('~\.(png|jpg)$~', $n)) $t = str_replace("\r\n", "\n", $t);
                 $ud[$n] = substr(sha1($t), 0, 16);
@@ -105,11 +107,70 @@ final class Kvalitet
         return $ud;
     }
 
+    /** Filer, som ingen må kunne hente. Kun ejeren får navnene, så browseren kan prøve at hente dem. */
+    public static function private(): array
+    {
+        $rod = str_replace('\\', '/', (string)realpath(dirname(__DIR__))) . '/';
+        $ud = [];
+        foreach (['atlas', 'ejer', 'indberetninger', 'brems'] as $n) {
+            $f = str_replace('\\', '/', (string)realpath(Atlas::fil($n)));
+            if ($f !== '' && strpos($f, $rod) === 0) $ud[] = substr($f, strlen($rod));
+        }
+        return array_merge($ud, ['app/standard.php', 'app/config.php', 'app/filer.json', 'app/cacert.pem', 'test/regn-test.cjs']);
+    }
+
     private static function kodeord(): array
     {
         $n = mb_strlen(Ejer::kodeord());
+        $net = Sikker::paaNettet();
         if ($n === 0) return self::r('info', 'Der er ikke valgt et kodeord, så dine sider er kun åbne på selve serveren. Skriv et ved kvalitet i app/config.php, før du lægger atlasset på internettet.');
-        return $n < 12 ? self::r('adv', 'Kodeordet er kort. Brug mindst 12 tegn.') : self::r('ok', 'Der er valgt et kodeord.');
+        return $n < 12 ? self::r($net ? 'fejl' : 'adv', 'Kodeordet er kort. Brug mindst 12 tegn.') : self::r('ok', 'Der er valgt et kodeord.');
+    }
+
+    /** Sidste dag med sikkerhedsrettelser og den ældste udgave uden de alvorlige huller, der var kendt i december 2026. Kilde: php.net */
+    const PHP = ['8.2' => ['2026-12-31', 37], '8.3' => ['2027-12-31', 38], '8.4' => ['2028-12-31', 29], '8.5' => ['2029-12-31', 14], '8.6' => ['2030-12-31', 1]];
+
+    public static function phpAlder(string $udgave, int $nu, bool $windows): array
+    {
+        [$a, $b, $c] = array_map('intval', explode('.', $udgave)) + [0, 0, 0];
+        $g = "$a.$b";
+        if (!isset(self::PHP[$g])) return version_compare($g, '8.2', '<') ? self::r('fejl', 'PHP {0} får ikke længere sikkerhedsrettelser. Skift til en nyere PHP.', [$udgave]) : self::r('ok', 'PHP {0} får stadig sikkerhedsrettelser.', [$udgave]);
+        [$slut, $mindst] = self::PHP[$g];
+        if ($nu > strtotime("$slut 23:59:59 UTC")) return self::r('fejl', 'PHP {0} får ikke længere sikkerhedsrettelser. Skift til en nyere PHP.', [$udgave]);
+        if ($c < $mindst) return $windows ? self::r('fejl', 'PHP {0} har kendte sikkerhedshuller. Hent mindst {1}, eller den nyeste.', [$udgave, "$g.$mindst"])
+            : self::r('adv', 'PHP {0} kan have kendte sikkerhedshuller. Rettet i {1}. Nogle systemer retter dem uden at skifte nummer, så spørg dit webhotel, eller opdatér systemet.', [$udgave, "$g.$mindst"]);
+        if ($nu > strtotime("$slut UTC") - 90 * 86400) return self::r('adv', 'PHP {0} får kun sikkerhedsrettelser til {1}. Skift snart til en nyere PHP.', [$udgave, $slut]);
+        return self::r('ok', 'PHP {0} får stadig sikkerhedsrettelser.', [$udgave]);
+    }
+
+    private static function https(): array
+    {
+        if (Sikker::https()) return Atlas::cfg('https') || !Sikker::paaNettet() ? self::r('ok', 'Forbindelsen er krypteret.') : self::r('info', 'Forbindelsen er krypteret. Skriv også https => true i app/config.php, så ingen kommer ind uden.');
+        return Sikker::paaNettet() ? self::r('fejl', 'Atlasset er åbnet uden https. Slå et certifikat til hos dit webhotel, og skriv https => true i app/config.php.') : self::r('info', 'Atlasset er åbnet uden https. Det er i orden derhjemme, men ikke på internettet.');
+    }
+
+    private static function proxy(): array
+    {
+        $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+        if (empty($_SERVER['HTTP_X_FORWARDED_FOR']) && empty($_SERVER['HTTP_FORWARDED'])) return self::r('ok', 'Der er ingen proxy foran serveren.');
+        return in_array($ip, (array)Atlas::cfg('proxy'), true) ? self::r('ok', 'Atlasset kender den proxy, der er foran serveren.')
+            : self::r('adv', 'Der er en proxy foran serveren, så alle besøgende ligner den samme. Er det din egen, så skriv {0} ved proxy i app/config.php.', [$ip]);
+    }
+
+    private static function opsaetning(): array
+    {
+        $m = [];
+        if (preg_match('~^(1|on|yes|true|stdout)$~i', trim((string)get_cfg_var('display_errors')))) $m[] = 'display_errors = Off';
+        if (ini_get('expose_php')) $m[] = 'expose_php = Off';
+        if (ini_get('allow_url_include')) $m[] = 'allow_url_include = Off';
+        if (!$m) return self::r('ok', 'php.ini er sat rigtigt op.');
+        return self::r(in_array('allow_url_include = Off', $m, true) ? 'fejl' : (Sikker::paaNettet() ? 'adv' : 'info'), 'php.ini kan sættes sikrere op. Atlasset slår selv fejlvisning fra, men skriv helst dette:', [], $m);
+    }
+
+    private static function ansvarlig(): array
+    {
+        if (trim((string)Atlas::cfg('ansvarlig')) !== '') return self::r('ok', 'Siden Privatliv viser, hvem der er ansvarlig.');
+        return self::r(Sikker::paaNettet() ? 'adv' : 'info', 'Skriv dit navn og din e-mail ved ansvarlig i app/config.php, før andre bruger atlasset. Det vises under Privatliv.');
     }
 
     private static function meldt(): array

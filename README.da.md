@@ -56,7 +56,7 @@ Kopiér `app/config.eksempel.php` til `app/config.php`, og skriv din e-mail elle
 
 ### På internettet
 
-Mapperne `app/` og `data/` må ikke kunne hentes udefra. På Apache sørger de medfølgende `.htaccess`-filer for det. På andre servere skal du selv spærre dem. Vejret fra Open-Meteo er kun gratis til ikke-kommerciel brug.
+Mapperne `app/`, `data/` og `test/` må ikke kunne hentes udefra. På Apache sørger de medfølgende `.htaccess`-filer og på IIS `web.config` for det. På andre servere skal du selv spærre dem. Vejret fra Open-Meteo er kun gratis til ikke-kommerciel brug.
 
 ## Tilføj et sprog
 
@@ -64,7 +64,9 @@ Oversæt `sprog/skabelon.json`, og skriv sproget ind i `sprog/sprog.json`. Vejle
 
 ## Kvalitetskontrol
 
-Skriv et langt kodeord ved `kvalitet` i `app/config.php`, åbn `kvalitet.php`, log ind, og tryk **Start kontrollen**. Kør `php test/alt.php`, før du sender ændringer ind. Se [KVALITET.md](KVALITET.md).
+Skriv et kodeord på mindst 12 tegn ved `kvalitet` i `app/config.php`, åbn `kvalitet.php`, log ind, og tryk **Start kontrollen**. Kør `php test/alt.php`, før du sender ændringer ind. Se [KVALITET.md](KVALITET.md).
+
+Skal andre bruge atlasset, så læs [SIKKERHED.md](SIKKERHED.md) først.
 
 ![Kvalitetskontrol](docs/da-kvalitet.jpg)
 

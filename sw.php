@@ -2,7 +2,9 @@
 // Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
 // Offlinebrug. Laver det script, browseren bruger, når der ikke er forbindelse til serveren.
 // Listen over filer og deres ændringstid står i scriptet, så browseren selv opdager, når noget er rettet.
+require __DIR__ . '/app/sikker.php';
 require __DIR__ . '/app/sprog.php';
+Sikker::hoveder('fil');
 $rest = ['kort/lande_fin.json', 'kort/land_fin.json', 'kort/land_hoej.json', 'kort/byer_1000.json', 'LICENSE', 'LAES-MIG.txt'];
 $kerne = $alt = [];
 foreach (['assets/*', 'assets/app/*', 'kort/*', 'kort/historie/*', 'flag/*', 'LICENSE', 'LAES-MIG.txt'] as $m) {

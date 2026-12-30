@@ -4,7 +4,7 @@ Der er tre lag. De finder hver sin slags fejl.
 
 | Lag | Hvornår | Hvad det finder |
 |---|---|---|
-| Kvalitetskontrollen, `kvalitet.php` | Efter hver opdatering, og når noget virker forkert | Manglende filer, åbne mapper, kilder der er nede eller lavet om, usandsynlige tal, sider der fejler |
+| Kvalitetskontrollen, `kvalitet.php` | Efter hver opdatering, og når noget virker forkert | Sikkerheden, manglende filer, kilder der er nede eller lavet om, usandsynlige tal, sider der fejler |
 | `php test/alt.php` | Før en ny version lægges ud | Skrivefejl i koden, manglende oversættelser, forkerte regnestykker og data |
 | GitHub, mappen `.github/workflows` | Ved hver ændring og hver mandag | Det samme, på to PHP-versioner og i en rigtig browser. Hver mandag spørges de rigtige kilder |
 
@@ -15,7 +15,9 @@ Der er tre lag. De finder hver sin slags fejl.
 3. Tryk **Start kontrollen**, og lad fanen være synlig.
 4. Rødt skal rettes. Gult skal ses efter. Tryk **Kopiér rapporten**, når du vil have hjælp til en fejl.
 
-Skriv et langt kodeord ved `kvalitet` i `app/config.php`. Uden kodeord er siden kun åben på den computer, serveren kører på (localhost). Når du er logget ind, er der også knapper under Værktøj, Data.
+Skriv et kodeord på mindst 12 tegn ved `kvalitet` i `app/config.php`. Uden kodeord er siden kun åben på den computer, serveren kører på (localhost). Når du er logget ind, er der også knapper under Værktøj, Data.
+
+Skal andre bruge atlasset, så læs også [SIKKERHED.md](SIKKERHED.md).
 
 ## Før en ny version lægges ud
 

@@ -8,10 +8,18 @@ return [
     // Skriv adressen her, så vises et link under Data, Om Atlas:
     'kildekode' => '',
     'database' => __DIR__ . '/../data/atlas.sqlite',
-    // Kodeord til ejerens sider, kvalitet.php og indberetninger.php. Vælg et langt et. Uden kodeord er de kun åbne på selve serveren (localhost):
+    // Kodeord til ejerens sider, kvalitet.php og indberetninger.php. Mindst 12 tegn. Uden kodeord er de kun åbne på selve serveren (localhost):
     'kvalitet' => '',
     // Må brugerne rapportere fejl? De læses i indberetninger.php:
     'indberet' => true,
+    // Atlasset kun over https? Skriv true, når dit certifikat virker. Så sendes alle videre til https, og browseren husker det i et år:
+    'https' => false,
+    // Navn og e-mail på den, der er ansvarlig for siden. Vises under Privatliv. Skal stå der, når andre bruger atlasset:
+    'ansvarlig' => '',
+    // Adressen på din egen proxy, fx ['192.168.1.2']. Kun hvis der er en foran webserveren:
+    'proxy' => [],
+    // Hvor mange gange serveren må hente nyt på nettet: for hver besøgende på 10 minutter og på et døgn, og for alle på et døgn:
+    'brems' => [600, 6000, 20000],
     'timeout'  => 45,                    // sekunder pr. hentning
     'alder' => [                         // hvor gamle må data blive, før de hentes igen (sekunder)
         'wb'       => 7 * 86400,         // Verdensbanken

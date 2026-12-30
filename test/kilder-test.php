@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }      // må ikke kunne køres fra nettet
 // Spørger de rigtige kilder på nettet og ser, om svarene ligner det, atlasset venter. Kør: php test/kilder-test.php [uden-tal]
 // GitHub kører den hver uge. En rød kørsel betyder, at en kilde er nede eller har lavet noget om.
 require __DIR__ . '/../app/kvalitet.php';

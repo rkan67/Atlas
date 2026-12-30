@@ -10,9 +10,18 @@ return [
     // Adresse, hvor andre kan hente kildekoden (AGPL 3.0). Vises under Data, Om Atlas:
     'kildekode' => '',
 
-    // Kodeord til ejerens sider, kvalitet.php og indberetninger.php. Vælg et langt et. Uden kodeord er de kun åbne på selve serveren (localhost):
+    // Kodeord til ejerens sider, kvalitet.php og indberetninger.php. Mindst 12 tegn. Uden kodeord er de kun åbne på selve serveren (localhost):
     'kvalitet' => '',
 
     // Skriv false, hvis brugerne ikke skal kunne rapportere fejl. De læses i indberetninger.php:
     'indberet' => true,
+
+    // Atlasset kun over https? Skriv true, når dit certifikat virker. Så sendes alle videre til https, og browseren husker det i et år:
+    'https' => false,
+
+    // Navn og e-mail på den, der er ansvarlig for siden. Vises under Privatliv. Skal stå der, når andre bruger atlasset:
+    'ansvarlig' => '',
+
+    // Ligger databasen uden for webmappen, kan den aldrig hentes udefra. Fuld sti, mappen skal findes:
+    // 'database' => '/home/dig/atlas-data/atlas.sqlite',
 ];

@@ -9,7 +9,7 @@ const nf = d => new Intl.NumberFormat(AtlasSprog.locale, { maximumFractionDigits
 const tal = (v, d = 0) => nf(d).format(v).replace(/^[-−]0$/, '0');
 const api = async (a, p = {}, post) => {
   let r, d;
-  try { r = await fetch('api.php?' + new URLSearchParams({ a, ...p, ...(['wiki', 'by', 'naerved'].includes(a) ? { lang: AtlasSprog.id } : {}) }), post ? { method: 'POST' } : {}); d = await r.json(); }
+  try { r = await fetch('api.php?' + new URLSearchParams({ a, ...p, ...(['wiki', 'by', 'naerved'].includes(a) ? { lang: AtlasSprog.id } : {}) }), post ? { method: 'POST', headers: { 'X-Atlas': 'atlas' } } : {}); d = await r.json(); }
   catch { throw Error(AtlasSprog.tekst('Serveren svarede ikke rigtigt. Kontrollér, at PHP kører.')); }
   if (!r.ok || d.fejl && !d.id) throw Error(AtlasSprog.fejl(d.fejl || 'Ukendt fejl'));
   const g = r.headers.get('X-Atlas-Gemt'); if (g && !Array.isArray(d)) d.gammel = true;   // svaret kommer fra browserens offlinekopi

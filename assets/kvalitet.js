@@ -3,7 +3,7 @@
 'use strict';
 (() => {
   const $ = q => document.querySelector(q), T = AtlasSprog.tekst, esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), sov = ms => new Promise(r => setTimeout(r, ms));
-  const GR = { server: T('Server'), filer: T('Filer'), data: T('Hentede data'), kilder: T('Kilderne lige nu'), tal: T('Tallene'), side: T('Alle sider') }, TR = { ok: T('I orden'), adv: T('Se efter'), fejl: T('Fejl'), info: T('Til orientering'), vent: T('Venter') };
+  const GR = { server: T('Server'), sikker: T('Sikkerhed'), filer: T('Filer'), data: T('Hentede data'), kilder: T('Kilderne lige nu'), tal: T('Tallene'), side: T('Alle sider') }, TR = { ok: T('I orden'), adv: T('Se efter'), fejl: T('Fejl'), info: T('Til orientering'), vent: T('Venter') };
   let res = [], koerer = false, info = {};
   const fyld = (s, v) => T(s).replace(/\{(\d+)\}|\uE000(\d+)\uE001/g, (m, i, j) => { const x = v && v[i ?? j]; return x === undefined ? m : T(String(x)); });
   const linje = r => (r.foran ? T(r.foran) + ' ' : '') + fyld(r.tekst || '', r.v) + (r.sek ? ` (${r.sek.toLocaleString(AtlasSprog.locale)} s)` : '');
@@ -38,9 +38,12 @@
   }
   // ---------------------------------------------------------------- det, der skal være spærret, og filer browseren kan hente
   async function spaerret() {
-    const q = ny('spaerret', 'server', 'Private mapper er spærret'), aabne = [], proev = async u => { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) return false; const t = (await r.text()).slice(0, 400); return u.endsWith('.php') ? /<\?php/.test(t) : !/<!doctype html/i.test(t); } catch { return false; } };
-    for (const u of ['data/atlas.sqlite', 'data/indberetninger.sqlite', 'data/ejer.sqlite', 'app/standard.php', 'app/config.php', 'app/filer.json', 'app/cacert.pem']) if (await proev(u)) aabne.push(u);
-    const hjemme = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])|\.(local|test|lan)$|^[^.]+$/.test(location.hostname), slem = !hjemme && aabne.some(u => u.startsWith('data/') || u.endsWith('.php')); if (aabne.length) saet(q, slem ? 'fejl' : 'adv', 'Mapperne app og data kan læses udefra. Spær dem i webserveren, før du lægger atlasset på internettet.', [], aabne); else saet(q, 'ok', 'Mapperne app og data kan ikke læses udefra.');
+    const hjemme = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])|\.(local|test|lan)$|^[^.]+$/.test(location.hostname);
+    const q = ny('spaerret', 'sikker', 'Private mapper er spærret'), aabne = [], proev = async u => { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) return false; const t = (await r.text()).slice(0, 20000); return u.endsWith('/') ? /\.(sqlite|php|cjs)\b/.test(t) : u.endsWith('.php') ? /<\?php/.test(t) : !/<!doctype html/i.test(t); } catch { return false; } };
+    for (const u of [...(info.private || []), 'data/', 'app/', 'test/']) if (await proev(u)) aabne.push(u);
+    const slem = !hjemme && aabne.some(u => u.startsWith('data/') || u.endsWith('.php')); if (aabne.length) saet(q, slem ? 'fejl' : 'adv', 'Mapperne app, data og test kan læses udefra. Spær dem i webserveren, før du lægger atlasset på internettet. Se SIKKERHED.md.', [], aabne); else saet(q, 'ok', 'Mapperne app, data og test kan ikke læses udefra.');
+    // Kommer overskrifterne helt frem, eller fjerner webserveren dem?
+    const h = ny('hoveder', 'sikker', 'Browserens beskyttelse'); try { const r = await fetch('./', { cache: 'no-store' }), m = [['content-security-policy', /script-src 'self' 'nonce-/], ['x-content-type-options', /nosniff/], ['x-frame-options', /SAMEORIGIN/], ['referrer-policy', /same-origin/]].filter(([n, x]) => !x.test(r.headers.get(n) || '')).map(q => q[0]); saet(h, m.length ? 'fejl' : 'ok', m.length ? 'Webserveren fjerner nogle af de overskrifter, der beskytter mod fremmede scripts.' : 'Fremmede scripts og sider er spærret ude.', [], m); } catch (e) { saet(h, 'fejl', 'Fejl: {0}', [e.message]); }
   }
   // ---------------------------------------------------------------- selvtesten
   async function sider(sprog) {
@@ -87,7 +90,7 @@
     const med = new Set([...document.querySelectorAll('#valg input:checked')].flatMap(i => i.value.split(','))); let gemt = null, kage = null;
     try {
       info = await kald('plan'); const p = info.plan.filter(q => med.has(q[1])), k = p.map(([id, g, n]) => ny(id, g, n)); $('#frem').max = k.length + (med.has('side') ? SPROGLISTE.length * 16 : 0); $('#frem').value = 0;
-      if (med.has('server')) await spaerret();
+      if (med.has('sikker')) await spaerret();
       for (const q of k) { if (!koerer) break; $('#nu').textContent = `${GR[q.g]}: ${q.n}`; try { const r = await kald(q.id); q.r = r; } catch (e) { if (e.stop) throw e; q.r = { trin: 'fejl', tekst: 'Fejl: {0}', v: [e.message] }; } tegnGruppe(q.g); $('#frem').value++; }
       if (med.has('side') && koerer) {
         tegnGruppe('side'); gemt = { ...localStorage }; kage = (document.cookie.match(/(?:^|; )atlas_sprog=([^;]*)/) || [])[1] || null;   // dine egne steder og indstillinger røres ikke
