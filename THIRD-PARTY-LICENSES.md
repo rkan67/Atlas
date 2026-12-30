@@ -14,10 +14,12 @@ Atlas itself is licensed under the GNU AGPL 3.0 (see [LICENSE](LICENSE)). The pa
 | world-countries | `kort/lande.json` | ODbL 1.0 |
 | Plate boundaries: Peter Bird, Hugo Ahlenius, Nordpil | `kort/plader.json` | ODC-By 1.0 |
 | flag-icons | `flag/` | MIT, below |
+| Fluent Emoji, Microsoft (modified) | animal symbols in `assets/dyr.js` | MIT, see `assets/dyr-LICENS.txt` |
+| Game Icons, game-icons.net (modified) | animal symbols in `assets/dyr.js` | CC BY 3.0, see `assets/dyr-LICENS.txt` |
 | d3-geo, d3-array, internmap, topojson-client | `assets/geo.js` | ISC, below |
 | Mozilla CA certificates | `app/cacert.pem` | MPL 2.0 |
 
-Data downloaded while the atlas runs: World Bank (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA 4.0), Open-Meteo (CC BY 4.0, free for non-commercial use only), ExchangeRate-API, Mapzen Terrain Tiles via OpenTopoData, NOAA GFS via PacIOOS, USGS (public domain), Smithsonian Global Volcanism Program and NASA EONET.
+Data downloaded while the atlas runs: World Bank (CC BY 4.0), Wikidata (CC0), GBIF.org (CC0, CC BY and CC BY-NC), Wikipedia (CC BY-SA 4.0), Open-Meteo (CC BY 4.0, free for non-commercial use only), ExchangeRate-API, Mapzen Terrain Tiles via OpenTopoData, NOAA GFS via PacIOOS, USGS (public domain), Smithsonian Global Volcanism Program and NASA EONET.
 
 ## flag-icons
 

@@ -13,7 +13,8 @@ function bygRegister() {
   reg = [...Object.values(L).map(l => ({ n: l.n, a: [l.en, l.da, l.k], t: 'l', id: l.k, art: l.selv ? AtlasSprog.tekst('Land') : AtlasSprog.tekst('Område'), l: AtlasSprog.tekst(l.kd), v: 9e9 })),
     ...S.filter(iNiveau).map(q => ({ n: AtlasSprog.sted(q), a: [q[8], q[1]], t: 'moig'.includes(q[0]) ? 'm' : q[0], id: q.i, art: q[7] && q[0] === 'b' ? AtlasSprog.tekst('Hovedstad') : q[0] === 't' ? AtlasSprog.saetning`Bjerg, ${tal(q[5])} m` : ART[q[0]], l: L[q[4]] ? L[q[4]].n : posT(q[2], q[3]), v: q[5] + (q[0] === 'b' ? 0 : 6e5 - q[6] * 5e4) })),
     ...arv.map((a, i) => ({ n: arvNavn(a), a: [a.en, a.n], t: 'arv', id: i, art: AtlasSprog.tekst('Verdensarv'), l: a.l.map(k => L[k] && L[k].n).filter(Boolean).join(', '), v: 1e4 })),
-    ...parker.map((a, i) => ({ n: parkNavn(a), a: [a.en, a.n], t: 'park', id: i, art: parkSlags(a), l: a.l.map(k => L[k] && L[k].n).filter(Boolean).join(', '), v: a.r ? 2e4 : 5e3 }))];
+    ...parker.map((a, i) => ({ n: parkNavn(a), a: [a.en, a.n], t: 'park', id: i, art: parkSlags(a), l: a.l.map(k => L[k] && L[k].n).filter(Boolean).join(', '), v: a.r ? 2e4 : 5e3 })),
+    ...DYR.D.map(d => ({ n: d.n, a: [d.en, d.da, d.la], t: 'dyr', id: d.id, art: AtlasSprog.tekst('Dyr'), l: DYR.R.find(r => r.id === d.r).n, v: 3e4 }))];
   reg.forEach(r => { const u = r.n.replace(/^[^\p{L}\d]+/u, '') || r.n; r.s = rens(u); r.sa = [...new Set(r.a.filter(Boolean).map(rens))].filter(x => x !== r.s); const u1 = [r.s, ...r.sa], u2 = u1.map(fold); r.b = u2.every((x, i) => x === u1[i]) ? null : [...new Set(u2)]; r.o = u; delete r.a; }); reg.sort((a, b) => c.compare(a.o, b.o)); reg.forEach((r, i) => r.ix = i);
 }
 // 0: samme navn, 1: begynder med, 2: indeholder, 9: ikke fundet. En halv lægges til, når det kun passer uden særlige bogstaver.
@@ -40,7 +41,7 @@ function bedst(q, antal) {                 // de bedste forslag uden at sortere 
     let i = u.length; while (i && (p < u[i - 1][0] || p === u[i - 1][0] && r.v > u[i - 1][1].v)) i--; u.splice(i, 0, [p, r]);
   } return u.map(a => a[1]);
 }
-const aabn = r => r.t === 'hash' ? aabnHash(r.h) : r.t === 'xy' ? her(r.g, 12) : r.t === 'l' ? land(r.id) : r.t === 'arv' ? visArv(r.id, true) : r.t === 'park' ? visPark(r.id, true) : sted(r.id);
+const aabn = r => r.t === 'hash' ? aabnHash(r.h) : r.t === 'xy' ? her(r.g, 12) : r.t === 'l' ? land(r.id) : r.t === 'arv' ? visArv(r.id, true) : r.t === 'park' ? visPark(r.id, true) : r.t === 'dyr' ? dyreliv(r.id) : sted(r.id);
 let rb = '', rk0 = '', rq = '', rant = 200;
 function register() {
   vis('register', AtlasSprog.skabelon`<h2>Navneregister</h2><p class="under">${tal(reg.length)} navne med beliggenhed</p><div class="felter"><input type="search" id="rs" placeholder="Søg i registret" value="${esc(rq)}" aria-label="Søg i registret"><select id="rk" aria-label="Kategori">${[['', AtlasSprog.tekst('Alle navne')], ['l', AtlasSprog.tekst('Lande og områder')], ['b', AtlasSprog.tekst('Byer')], ['f', AtlasSprog.tekst('Floder')], ['s', AtlasSprog.tekst('Søer')], ['h', AtlasSprog.tekst('Have og stræder')], ['t', AtlasSprog.tekst('Bjergtoppe')], ['m', AtlasSprog.tekst('Bjergkæder, ørkener og øer')], ['arv', AtlasSprog.tekst('UNESCO’s verdensarv')]].map(o => AtlasSprog.skabelon`<option value="${o[0]}"${o[0] === rk0 ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div><div class="abc">${['Alle', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ...(DANSK ? 'ÆØÅ' : '')].map(b => AtlasSprog.skabelon`<button data-b="${b === 'Alle' ? '' : b}" aria-pressed="${(b === 'Alle' ? '' : b) === rb}">${esc(b === 'Alle' ? AtlasSprog.tekst(b) : b)}</button>`).join('')}</div><div class="liste" id="rl"></div>`);

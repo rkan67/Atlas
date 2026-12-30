@@ -17,18 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: PHP-syntaks
-        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
-      - name: JavaScript-syntaks
-        run: for f in assets/*.js assets/app/*.js; do node --check "$f"; done
-      - name: Sprogtest
-        run: node test/sprog-test.cjs
-      - name: Modultest
-        run: node test/moduler-test.cjs
-      - name: Regnetest
-        run: node test/regn-test.cjs
-      - name: Opslagstest
-        run: php test/opslag-test.php
+      - name: Alle kontroller uden net
+        run: php test/alt.php
       - name: Siden og databasen starter
         run: |
           php -S 127.0.0.1:8080 >/dev/null 2>&1 &
@@ -36,3 +26,21 @@ jobs:
           curl -fsS http://127.0.0.1:8080/ | grep -q 'id="kort"'
           curl -fsS 'http://127.0.0.1:8080/api.php?a=start' | grep -q '"version"'
           curl -fsS http://127.0.0.1:8080/sw.php > /tmp/sw.js && node --check /tmp/sw.js
+  sider:
+    # Åbner alle atlassets sider i en rigtig browser på hvert sprog
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, curl
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - name: Selvtest
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 >/dev/null 2>&1 &
+          sleep 2
+          node test/sider.cjs http://127.0.0.1:8080/

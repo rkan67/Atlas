@@ -133,3 +133,10 @@ header nav{min-width:0;overflow-x:auto}
 
 /* Nationalparker */
 .liste button.rk.prk{grid-template-columns:26px 1fr auto;align-items:center}.prk .eik{width:24px;height:24px}.prk small{max-width:150px;text-align:right}.evare button[aria-pressed=true]{background:var(--lys);border-color:var(--bla)}.psort{display:block;margin:16px 0 0}
+
+/* Dyrenes udbredelse */
+.dreg{font:inherit;color:inherit}.dfork{list-style:none;margin:10px 0;padding:0}.dfork li{margin:3px 0}.farve.skra{background:repeating-linear-gradient(135deg,#e9d9c3 0 3px,#a8713f 3px 4.5px)}.farve.pil{background:#8d2c22;height:4px;vertical-align:middle}.dset{font:inherit;color:inherit;margin:12px 0 4px}#dsett:empty{display:none}
+
+/* Forslagene fylder hele bredden på en smal skærm */
+@media(max-width:760px){header{position:relative}.soeg{position:static}#forslag{left:8px;right:8px;top:52px;min-width:0}#forslag button>span{min-width:0;overflow-wrap:anywhere}#forslag small{min-width:0;overflow:hidden;text-overflow:ellipsis}}
+.tvivl{display:inline-block;margin-left:6px;padding:0 6px;border-radius:3px;background:#f6e3b4;color:#5e4300;font:600 11.5px/1.6 "Segoe UI",system-ui,sans-serif;font-style:normal}

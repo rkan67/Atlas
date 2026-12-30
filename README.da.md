@@ -12,6 +12,7 @@ Det gode gamle skoleatlas som hjemmeside, med oplysninger, der holder sig selv o
 - Opslag om lande og byer med tal, vejr, klimadiagram og tekst fra Wikipedia
 - 52 historiske kort fra 10.000 f.Kr. til 2010
 - Dag og nat, vejrkort, tidszoner, havstrømme, jordskælv og vulkaner
+- Dyrenes udbredelse: 73 dyr, dyreregioner, trækruter og observationer fra GBIF
 - Nationalparker og naturreservater: udvalgte steder med tekst, resten af verdens nationalparker fra Wikidata
 - Erhvervskort: landbrug, fiskeri, energi, råstoffer og industri med skoleatlassets symboler
 - Felttog og fronter: fem historiske kort i skoleatlassets stil, fra Napoleon i Rusland til Elben 1945
@@ -29,7 +30,7 @@ Det gode gamle skoleatlas som hjemmeside, med oplysninger, der holder sig selv o
 | ![Opdagelsesrejser](docs/da-rejser.jpg) | ![Bjerge og floder](docs/da-bjerge.jpg) |
 | ![Jordens opbygning](docs/da-jorden.jpg) | ![Geografisk quiz](docs/da-quiz.jpg) |
 | ![Felttog og fronter](docs/da-fronter.jpg) | ![Erhvervskort](docs/da-erhverv.jpg) |
-| ![Nationalparker](docs/da-parker.jpg) | |
+| ![Nationalparker](docs/da-parker.jpg) | ![Dyrenes udbredelse](docs/da-dyr.jpg) |
 
 ## Krav
 
@@ -56,6 +57,12 @@ Mapperne `app/` og `data/` må ikke kunne hentes udefra. På Apache sørger de m
 ## Tilføj et sprog
 
 Oversæt `sprog/skabelon.json`, og skriv sproget ind i `sprog/sprog.json`. Vejledningen ligger i `sprog/LAES-MIG.txt`. Kontrollér med `node test/sprog-test.cjs`.
+
+## Kvalitetskontrol
+
+Åbn `kvalitet.php`, og tryk **Start kontrollen**. Kør `php test/alt.php`, før du sender ændringer ind. Se [KVALITET.md](KVALITET.md).
+
+![Kvalitetskontrol](docs/da-kvalitet.jpg)
 
 ## Licens
 

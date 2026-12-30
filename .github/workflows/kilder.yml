@@ -1,0 +1,22 @@
+name: Kilder
+# Spørger de rigtige kilder på nettet hver mandag. En rød kørsel betyder, at en kilde er nede eller har lavet noget om.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kilder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, curl
+      - name: Fortæl kilderne, hvem der spørger
+        run: echo "<?php return ['kontakt' => 'https://github.com/$GITHUB_REPOSITORY'];" > app/config.php
+      - name: Spørg kilderne
+        run: php test/kilder-test.php

@@ -108,6 +108,15 @@ Som i skoleatlasset viser symbolerne, hvor verdens varer kommer fra: landbrug, f
 I landeopslaget viser Erhverv, hvor mange der arbejder i landbrug, industri og service, og hvilke symboler landet har på kortet.
 ## Om kortet
 Kortet er tegnet til atlasset og viser vigtige områder, ikke alle. Beskæftigelsen kommer fra Verdensbanken og opdateres sammen med de andre tal.`],
+['Dyrenes udbredelse', `
+Kortet viser, hvor 73 udvalgte dyr lever, og hvordan jorden er delt i store dyreregioner.
+- Vælg Dyrenes udbredelse i menuen Oplev, og klik på et dyr på kortet eller i listen.
+- Klik på navnet på en region for at læse om den og se dens dyr.
+- Skravering viser, hvor dyret levede før, og pile viser trækruter.
+- Slå Vis, hvor dyret er set til for at hente rigtige observationer fra GBIF, den internationale database over jordens arter.
+Dyrene står også i landeopslaget, under Hvad er her? og i søgningen.
+## Om kortet
+Udbredelsen er tegnet til atlasset og stærkt forenklet. Dyrene lever ikke overalt i det farvede område. Billeder og truethed hentes fra Wikidata en gang om måneden.`],
 ['Nationalparker', `
 Verdens fredede natur på kortet: ørkener, regnskove, koralrev, vulkaner og Danmarks egne fem nationalparker.
 - Vælg Nationalparker i menuen Oplev. Du kan også slå dem til under Lag, så de bliver stående på kortet.
@@ -434,6 +443,13 @@ Grænserne følger Natural Earth. Omstridte områder kan se anderledes ud i andr
 * Enter|Slår stedet midt på kortet op
 * + og -|Zoomer ind og ud
 Bogstaverne bruges uden Ctrl, fordi browseren selv bruger fx Ctrl+N og Ctrl+T.`],
+['Kvalitetskontrol', `
+Atlasset kan kontrollere sig selv.
+- Vælg Data i menuen Værktøj, og klik på Kvalitetskontrol.
+- Tryk på Start kontrollen, og lad fanen være synlig. Den tager et par minutter.
+- Rød betyder fejl, gul betyder, at noget skal ses efter.
+- Tryk på Kopiér rapporten, hvis du vil sende resultatet til andre.
+Kontrollen ser på serveren, filerne, kilderne på nettet, tallene og alle sider på hvert sprog. Dine egne steder og indstillinger bliver ikke ændret. Næste gang kan du se, hvilke fejl der er nye, og hvilke der er rettet.`],
 ['Fejlfinding', `
 ## Atlasset starter ikke
 - Åbn tjek.php i samme mappe. Siden viser, om serveren mangler noget, og hvad du skal gøre.

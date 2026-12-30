@@ -55,6 +55,23 @@ final class Atlas
     /** Artikler på engelsk Wikipedia, der ikke hedder det samme som landet. */
     const WIKI_EN = ['GEO' => 'Georgia (country)', 'IRL' => 'Republic of Ireland', 'FSM' => 'Federated States of Micronesia', 'MAF' => 'Collectivity of Saint Martin'];
 
+    /** Hvad et tal må ligge imellem: kode => [mindst, højst]. Uden for er ikke altid forkert, men skal ses efter. */
+    const GRAENSER = [
+        'SP.POP.TOTL' => [300, 1.7e9], 'EN.POP.DNST' => [0, 26000], 'SP.POP.GROW' => [-20, 20], 'SP.URB.TOTL.IN.ZS' => [5, 100],
+        'SP.POP.0014.TO.ZS' => [8, 55], 'SP.POP.65UP.TO.ZS' => [.5, 42], 'SM.POP.NETM' => [-8e6, 8e6], 'SP.DYN.LE00.IN' => [40, 90],
+        'SP.DYN.TFRT.IN' => [.4, 8], 'SH.DYN.MORT' => [.5, 180], 'SH.MED.PHYS.ZS' => [0, 13], 'SH.H2O.BASW.ZS' => [25, 100],
+        'NY.GDP.PCAP.CD' => [100, 350000], 'NY.GDP.MKTP.CD' => [1e6, 5e13], 'NY.GDP.MKTP.KD.ZG' => [-60, 100], 'FP.CPI.TOTL.ZG' => [-15, 1000],
+        'NE.EXP.GNFS.ZS' => [0, 250], 'SI.POV.GINI' => [20, 70], 'SE.XPD.TOTL.GD.ZS' => [0, 20], 'SL.AGR.EMPL.ZS' => [0, 90],
+        'SL.IND.EMPL.ZS' => [0, 65], 'SL.SRV.EMPL.ZS' => [4, 100], 'SL.UEM.TOTL.ZS' => [0, 45], 'IT.NET.USER.ZS' => [0, 100],
+        'AG.LND.FRST.ZS' => [0, 100], 'AG.LND.AGRI.ZS' => [0, 100], 'EG.FEC.RNEW.ZS' => [0, 100], 'EN.GHG.CO2.MT.CE.AR5' => [0, 20000], 'EN.GHG.CO2.PC.CE.AR5' => [0, 80],
+    ];
+
+    /** Her kan store udsving være rigtige, så tallene markeres ikke som usikre i atlasset. */
+    const KAN_SVINGE = ['SP.POP.TOTL', 'SP.POP.GROW', 'SM.POP.NETM', 'NY.GDP.MKTP.KD.ZG', 'FP.CPI.TOTL.ZG'];
+
+    /** Kvalitetskontrollen sætter denne, så kilderne spørges igen, og fejl ikke skjules af gamle svar. */
+    public static bool $proev = false;
+
     private static ?array $cfg = null;
     private static ?PDO $db = null;
 
@@ -135,6 +152,8 @@ final class Atlas
         return (string)$svar;
     }
 
+    public static function proevTekst(string $url): string { return self::hentTekst($url); }
+
     /** Henter via lageret. Er kilden nede, bruges den gamle udgave, hvis der er en. */
     public static function lager(string $noegle, int $alder, callable $hent): array
     {
@@ -142,11 +161,11 @@ final class Atlas
         $q->execute([$noegle]);
         $gl = $q->fetch();
         $q->closeCursor();     // ellers holder læsningen databasen låst, mens der hentes fra nettet
-        if ($gl && time() - $gl['tid'] < $alder) return json_decode($gl['data'], true) + ['hentet' => (int)$gl['tid']];
+        if (!self::$proev && $gl && time() - $gl['tid'] < $alder) return json_decode($gl['data'], true) + ['hentet' => (int)$gl['tid']];
         try {
             $ny = $hent();
         } catch (Throwable $e) {
-            if ($gl) return json_decode($gl['data'], true) + ['hentet' => (int)$gl['tid'], 'gammel' => true];
+            if ($gl && !self::$proev) return json_decode($gl['data'], true) + ['hentet' => (int)$gl['tid'], 'gammel' => true];
             throw $e;
         }
         try {
@@ -175,6 +194,7 @@ final class Atlas
         foreach (self::FAKTA as $kode => $t) $til('wd:' . $kode, $t[0], 'Wikidata', $a['wd']);
         $til('arv', 'UNESCO’s verdensarv', 'Wikidata', $a['arv']);
         $til('park', 'Verdens nationalparker', 'Wikidata', $a['park']);
+        $til('dyr', 'Dyrene: billeder og truethed', 'Wikidata', $a['dyr']);
         $til('kurs', 'Valutakurser', 'ExchangeRate-API', $a['kurs']);
         return $ud;
     }
@@ -191,7 +211,7 @@ final class Atlas
         $db->prepare('INSERT INTO kilder(id, forsoeg) VALUES(?, ?) ON CONFLICT(id) DO UPDATE SET forsoeg = excluded.forsoeg')->execute([$id, time()]);
         try {
             [$type, $kode] = explode(':', $id . ':');
-            $antal = $type === 'wb' ? self::hentTal($kode) : ($type === 'wd' ? self::hentFakta($kode) : ($type === 'arv' ? self::hentArv() : ($type === 'park' ? self::hentParker() : self::hentKurser())));
+            $antal = $type === 'wb' ? self::hentTal($kode) : ($type === 'wd' ? self::hentFakta($kode) : ($type === 'arv' ? self::hentArv() : ($type === 'park' ? self::hentParker() : ($type === 'dyr' ? self::hentDyr() : self::hentKurser()))));
             $db->prepare("UPDATE kilder SET hentet = ?, antal = ?, fejl = '' WHERE id = ?")->execute([time(), $antal, $id]);
         } catch (Throwable $e) {
             if ($db->inTransaction()) $db->rollBack();
@@ -394,6 +414,70 @@ final class Atlas
     {
         $j = self::db()->query("SELECT data FROM lager WHERE noegle = 'parker'")->fetchColumn();
         return $j ? json_decode($j, true) : [];
+    }
+
+    /** Dyrene på dyrekortet: id => videnskabeligt navn, læst fra den fil, kortet selv bruger. */
+    public static function dyreliste(): array
+    {
+        preg_match_all('~"id":"([a-z]+)"[^{}]*?"la":"([A-Za-z ]+)"~', (string)file_get_contents(__DIR__ . '/../assets/dyr.js'), $m);
+        return array_combine($m[1], $m[2]);
+    }
+
+    /** Billede, truethed og dansk artikel. Gemmes som id => [Wikidata-nummer, billede, truethed, dansk artikel]. */
+    private static function hentDyr(): int
+    {
+        $navne = self::dyreliste();
+        $rk = self::sparql('SELECT DISTINCT ?navn ?dyr ?billede ?status ?artikel WHERE {
+  VALUES ?navn { ' . implode(' ', array_map(fn($n) => '"' . $n . '"', array_unique($navne))) . ' }
+  ?dyr wdt:P225 ?navn .
+  OPTIONAL { ?dyr wdt:P18 ?billede }
+  OPTIONAL { ?dyr wdt:P141 ?s . ?s rdfs:label ?status FILTER(LANG(?status) = "en") }
+  OPTIONAL { ?artikel schema:about ?dyr ; schema:isPartOf <https://da.wikipedia.org/> }
+}');
+        $trin = ['critically' => 'CR', 'near' => 'NT', 'least' => 'LC', 'vulnerable' => 'VU', 'extinct in the wild' => 'EW', 'endangered' => 'EN'];
+        $fund = [];
+        foreach ($rk as $r) {
+            $q = basename($r['dyr']);
+            if (!preg_match('~^Q\d+$~', $q)) continue;
+            $n = $r['navn'];
+            $billede = empty($r['billede']) ? '' : basename($r['billede']);
+            if (isset($fund[$n]) && ($fund[$n][0] !== $q ? $fund[$n][1] !== '' || $billede === '' : false)) continue;   // flere med samme navn: tag den med billede
+            if (!isset($fund[$n]) || $fund[$n][0] !== $q) $fund[$n] = [$q, $billede, '', 0];
+            $t = strtolower($r['status'] ?? '');
+            if ($fund[$n][2] === '') foreach ($trin as $ord => $k) if ($t !== '' && strpos($t, $ord) !== false) { $fund[$n][2] = $k; break; }
+            if (!empty($r['artikel'])) $fund[$n][3] = 1;
+        }
+        if (count($fund) < count($navne) / 2) throw new RuntimeException('Svaret så forkert ud (kun ' . count($fund) . ' steder)');
+        $ud = [];
+        foreach ($navne as $id => $n) if (isset($fund[$n])) $ud[$id] = $fund[$n];
+        self::db()->prepare('REPLACE INTO lager VALUES(?, ?, ?)')->execute(['dyr', time(), json_encode($ud, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+        return count($ud);
+    }
+
+    public static function dyr(): array
+    {
+        $j = self::db()->query("SELECT data FROM lager WHERE noegle = 'dyr'")->fetchColumn();
+        return $j ? json_decode($j, true) : [];
+    }
+
+    /** Hvor et dyr er set siden 1970 ifølge GBIF: to små billeder, den vestlige og den østlige halvkugle. */
+    public static function dyrset(string $id): array
+    {
+        $navn = self::dyreliste()[$id] ?? null;
+        if ($navn === null) throw new InvalidArgumentException('Ukendt dyr');
+        return self::lager("dyrset:$id", self::cfg('alder')['dyr'], function () use ($navn) {
+            $adr = self::cfg('adresser')['gbif'];
+            $t = self::hent($adr . '/v1/species/match?' . http_build_query(['kingdom' => 'Animalia', 'name' => $navn]));
+            $nr = (int)($t['usageKey'] ?? 0);
+            if (!$nr || ($t['matchType'] ?? '') === 'HIGHERRANK') throw new RuntimeException('GBIF kender ikke dyret');
+            $b = [];
+            foreach ([0, 1] as $x) {
+                $p = self::hentTekst($adr . "/v2/map/occurrence/density/0/$x/0@1x.png?srs=EPSG:4326&style=classic.point&taxonKey=$nr&year=1970," . date('Y') . '&basisOfRecord=HUMAN_OBSERVATION&basisOfRecord=MACHINE_OBSERVATION&basisOfRecord=OBSERVATION');
+                if (strncmp($p, "\x89PNG", 4) !== 0) throw new RuntimeException('Kilden sendte et svar, der ikke kunne læses');
+                $b[] = base64_encode($p);
+            }
+            return ['nr' => $nr, 'b' => $b];
+        });
     }
 
     /** Byfakta fra Wikidata: find byen ud fra position og navn, og hent så detaljerne. */
@@ -659,7 +743,7 @@ final class Atlas
             if ($z) $zoner[$k] = $z;
         }
         $def = [];
-        foreach (self::TAL as $k => $t) $def[$k] = ['n' => $t[0], 'e' => $t[1], 'd' => $t[2], 'g' => $t[3], 'f' => $t[4]];
+        foreach (self::TAL as $k => $t) $def[$k] = ['n' => $t[0], 'e' => $t[1], 'd' => $t[2], 'g' => $t[3], 'f' => $t[4]] + (isset(self::GRAENSER[$k]) && !in_array($k, self::KAN_SVINGE, true) ? ['gr' => self::GRAENSER[$k]] : []);
         return ['version' => self::version(), 'kildekode' => (string)self::cfg('kildekode'), 'def' => $def, 'tal' => $tal, 'verden' => $verden ?: new stdClass, 'fakta' => $fakta ?: new stdClass,
             'kurser' => $q ? json_decode($q, true) : null, 'zoner' => $zoner, 'kilder' => self::kilder()];
     }

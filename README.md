@@ -12,6 +12,7 @@ The good old school atlas as a web page, with information that keeps itself up t
 - Country and city profiles with statistics, weather, climate charts and Wikipedia text
 - 52 historical maps from 10,000 BC to 2010
 - Day and night, weather map, time zones, ocean currents, earthquakes and volcanoes
+- Animal distribution: 73 animals, animal regions, migration routes and observations from GBIF
 - National parks and nature reserves: selected places with texts, the rest of the world’s national parks from Wikidata
 - Economic map: farming, fishing, energy, raw materials and industry shown with school-atlas symbols
 - Campaigns and fronts: five historical school-atlas maps, from Napoleon in Russia to the Elbe in 1945
@@ -29,7 +30,7 @@ The good old school atlas as a web page, with information that keeps itself up t
 | ![Voyages](docs/en-rejser.jpg) | ![Mountains and rivers](docs/en-bjerge.jpg) |
 | ![Structure of the Earth](docs/en-jorden.jpg) | ![Geography quiz](docs/en-quiz.jpg) |
 | ![Campaigns and fronts](docs/en-fronter.jpg) | ![Economic map](docs/en-erhverv.jpg) |
-| ![National parks](docs/en-parker.jpg) | |
+| ![National parks](docs/en-parker.jpg) | ![Animal distribution](docs/en-dyr.jpg) |
 
 ## Requirements
 
@@ -56,6 +57,12 @@ Copy `app/config.eksempel.php` to `app/config.php` and enter your e-mail or webs
 ## Adding a language
 
 Translate `sprog/skabelon.json` and add the language to `sprog/sprog.json`. The guide is in `sprog/LAES-MIG.txt` (in Danish). Check with `node test/sprog-test.cjs`.
+
+## Quality control
+
+Open `kvalitet.php` and press **Start the check**. Run `php test/alt.php` before you send in changes. See [KVALITET.md](KVALITET.md) (in Danish).
+
+![Quality control](docs/en-kvalitet.jpg)
 
 ## Licence
 
