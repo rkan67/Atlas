@@ -29,7 +29,7 @@ main{flex:1;min-height:0;display:flex}
 #skilt{position:absolute;z-index:6;pointer-events:none;background:#fffff2;border:1px solid #a9a98e;padding:4px 9px;border-radius:3px;font-size:13px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.18)}#skilt small{display:block;color:#5c5c4e}
 #fod{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:20px;padding:3px 12px;min-height:28px;background:rgba(255,255,255,.92);border-top:1px solid #c6ced6;font-size:12.5px;font-variant-numeric:tabular-nums;color:#3d4851}#pos{min-width:158px}
 #maalestok{display:flex;align-items:center;gap:7px}#maalestok i{height:6px;border:1px solid #3d4851;border-top:0}#maalestok b{font-weight:400}#status{margin-left:auto;border:0;background:none;font-size:12.5px;color:#3d4851;text-align:right;padding:2px 4px}
-#panel{position:relative;width:410px;background:var(--papir);border-left:1px solid #c0cad3;display:flex}#indhold{flex:1;overflow:auto;padding:18px 20px 32px;overscroll-behavior:contain;min-width:0}
+#panel{position:relative;width:410px;background:var(--papir);border-left:1px solid #c0cad3;display:flex;flex-direction:column}#indhold{flex:1;min-height:0;overflow:auto;padding:18px 20px 32px;overscroll-behavior:contain;min-width:0}
 #luk,.lukv{position:absolute;right:12px;top:10px;z-index:3;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:23px;line-height:1}#luk:hover,.lukv:hover{background:var(--lys)}
 #indhold h2{font-size:27px;line-height:1.15;margin:0 44px 2px 0;color:var(--bla)}#indhold h3{font-size:17px;margin:22px 0 6px;color:var(--bla)}
 .under{color:var(--svag);margin:0 0 12px}.flag{height:88px;max-width:100%;border:1px solid #b9c4ce;margin-bottom:12px;display:block}
@@ -100,6 +100,11 @@ header nav{min-width:0;overflow-x:auto}
 #jinfo h3{display:flex;gap:10px;align-items:center;font-size:21px;margin-top:4px}#jinfo i{width:20px;height:20px;border-radius:4px;border:1px solid rgba(0,0,0,.3);flex:none}#jinfo dl{margin-top:12px}
 .jord>p{max-width:78ch}.jp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 20px;margin-top:10px}.jp section{display:flex;flex-direction:column}.jp svg{width:100%;border-radius:6px;display:block}.jp h4{margin:9px 0 3px;font-size:16px}.jp p{margin:0 0 6px}.jp .knap{margin-top:auto;align-self:flex-start}
 @media(max-width:760px){.jg{grid-template-columns:1fr}.jg svg{max-height:none}.jg svg text{font-size:19px}.jg svg .n{font-size:22px}.jd{grid-template-columns:1fr}}
+
+/* Rapportér en fejl */
+.meldk{border:0;background:none;padding:2px 4px;font-size:12.5px;color:#3d4851;text-decoration:underline;text-decoration-color:#a9bdd2;text-underline-offset:3px;white-space:nowrap}.meldk:hover{color:var(--bla);text-decoration-color:currentColor}
+#pfod{border-top:1px solid #edf0f2;padding:3px 16px;text-align:right;flex:none}main:has(#panel:not([hidden])) #fod .meldk,.ingenmeld .meldk,.ingenmeld [data-vis=meld],.ingenmeld #pfod{display:none!important}
+.tavle>.meldk,.dbund>.meldk{display:block;margin:12px 0 0 auto}.meld textarea{min-height:84px}.meld #me-rigtigt{min-height:60px}.meld .under{font-size:13.5px;margin:0}.meld #me-raad:empty{display:none}.dbund.meld{max-height:calc(100dvh - 40px);padding-top:18px;padding-bottom:16px}.meld h2{margin:0 40px 0 0}.meld>p{margin:6px 0}.meld .felter{margin:6px 0}.meld .knapper{margin:10px 0 0}@media(max-width:760px){#fod{gap:10px}#fod #pos{min-width:0}#pos:empty{display:none}#fod #maalestok[style*=hidden]{display:none}}.me-hj{position:absolute;left:-9999px}.meld h2:focus{outline:0}
 
 /* Quiz */
 #ramme.quiz #styring,#ramme.quiz #overskrift,#ramme.quiz #forklaring,#ramme.quiz #hoejre,#ramme.quiz .bund,#ramme.quiz #del1{display:none}

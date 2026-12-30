@@ -27,6 +27,8 @@ Kontrollen er kun åben fra dit eget netværk. Skriv et kodeord ved `kvalitet` i
 
 ## Når der findes en fejl
 
+Brugerne kan selv rapportere fejl fra atlasset. Dem finder du under Værktøj, Data, Indberetninger, og kvalitetskontrollen skriver, om der er nye.
+
 1. Skriv ned, hvad du gjorde, og hvad der skete.
 2. Lav en kontrol, der viser fejlen, før den rettes.
 3. Ret fejlen, og se, at kontrollen bliver grøn. Så kommer den samme fejl ikke igen uden at blive opdaget.

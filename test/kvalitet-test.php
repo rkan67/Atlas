@@ -13,6 +13,10 @@ foreach (token_get_all(file_get_contents(__DIR__ . '/../app/kvalitet.php')) as $
 foreach (Kvalitet::plan() as $p) $tekster[$p[2]] = 1;
 preg_match_all("~\\\$t\('([^']+)'\)~", file_get_contents(__DIR__ . '/../kvalitet.php'), $m);
 foreach ($m[1] as $s) $tekster[$s] = 1;
+preg_match_all("~\\\$t\('([^']+)'\)~", file_get_contents(__DIR__ . '/../indberetninger.php'), $m);
+foreach ($m[1] as $s) $tekster[$s] = 1;
+preg_match_all("~(?:Exception|ForMange)\('([^']+)'\)~", file_get_contents(__DIR__ . '/../app/indberet.php'), $m);
+foreach ($m[1] as $s) $tekster[$s] = 1;
 foreach (array_keys($tekster) as $s) $er(isset($en[$s]) && $en[$s] !== '', "mangler på engelsk: $s");
 $er(count(array_unique(array_column(Kvalitet::plan(), 0))) === count(Kvalitet::plan()), 'to kontroller har samme id');
 foreach (array_diff(array_keys(Atlas::TAL), [Atlas::FAST]) as $k) $er(isset(Atlas::GRAENSER[$k]), "ingen grænser for $k");

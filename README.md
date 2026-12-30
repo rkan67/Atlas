@@ -22,6 +22,7 @@ The good old school atlas as a web page, with information that keeps itself up t
 - *What is here?* for any point on Earth, and distance measuring
 - Share a link to the map or a selected area, or save it as PNG, JPG or PDF with title, legend, scale and sources
 - Works offline once the map is saved in the browser (requires https or localhost)
+- Report an error directly from the atlas, and read the reports in `indberetninger.php`
 - *My places*: your own pins with notes and photos, stored only in your browser
 
 | | |
@@ -39,8 +40,8 @@ PHP 7.4 or newer with `pdo_sqlite`, `mbstring` and `curl`. The web server must b
 ## Getting started
 
 ```sh
-git clone https://github.com/DIT-BRUGERNAVN/atlas-web.git
-cd atlas-web
+git clone https://github.com/rkan67/Atlas.git
+cd Atlas
 php -S localhost:8080
 ```
 

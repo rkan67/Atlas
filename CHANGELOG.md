@@ -1,5 +1,11 @@
 # Ændringer / Changelog
 
+## 1.22.0 (2026-12-30)
+
+- New: users can report errors directly from the atlas: wrong place names, country information, historical errors, outdated data, translation errors, borders and missing information. The report includes the map being viewed, but never the user's own places.
+- New: `indberetninger.php` lists the reports for the owner, with the same access rules as the quality control. A report can be turned into a GitHub issue when `kildekode` points to a GitHub repository.
+- The reports are stored in `data/indberetninger.sqlite`. IP addresses are not stored. Switch the feature off with `'indberet' => false`.
+
 ## 1.21.1 (2026-12-30)
 
 - Fixed: on narrow phones the list of search suggestions stuck out past the edge of the screen. It now uses the full width.

@@ -24,6 +24,13 @@ try {
         case 'opdater':
             if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') svar(['fejl' => 'Kun POST'], 405);
             svar(Atlas::opdater((string)($_GET['k'] ?? ''), isset($_GET['tving'])));
+        case 'meld':     // en bruger rapporterer en fejl. Overskriften kan ikke sættes af en fremmed side
+            if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') svar(['fejl' => 'Kun POST'], 405);
+            if (($_SERVER['HTTP_X_ATLAS'] ?? '') !== 'meld') svar(['fejl' => 'Ukendt forespørgsel'], 400);
+            require __DIR__ . '/app/indberet.php';
+            $d = json_decode((string)file_get_contents('php://input', false, null, 0, 40000), true);
+            if (!is_array($d)) svar(['fejl' => 'Ukendt forespørgsel'], 400);
+            try { svar(Indberet::modtag($d, (string)($_SERVER['REMOTE_ADDR'] ?? ''))); } catch (ForMange $e) { svar(['fejl' => $e->getMessage()], 429); }
         case 'wiki':     svar(Atlas::wiki(Atlas::sted(), $lang));
         case 'vejr':     svar(Atlas::vejr(Atlas::sted()));
         case 'by':       svar(Atlas::by(Atlas::sted(), $lang));

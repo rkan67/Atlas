@@ -1,4 +1,4 @@
-ATLAS – webudgave 1.21.1
+ATLAS – webudgave 1.22.0
 Copyright © Rasmus Andersen
 
 SÅDAN KOMMER DU I GANG
@@ -44,6 +44,13 @@ brugerne adgang til den ændrede kildekode. Skriv adressen ud for kildekode i
 app/config.php, så vises et link under Data, Om Atlas.
 Licensen gælder programmet. Kort, data og de nævnte biblioteker herunder har
 deres egne licenser.
+
+FEJLRAPPORTER
+Brugerne kan rapportere en fejl direkte fra atlasset. Du læser dem på siden
+indberetninger.php (Værktøj, Data, Indberetninger). De gemmes i filen
+data/indberetninger.sqlite, som ikke røres af en opdatering. Den kan indeholde
+e-mailadresser, så pas på den. Skriv 'indberet' => false i app/config.php for
+at slå det fra.
 
 OFFLINEBRUG
 Atlasset kan bruges, når serveren er stoppet eller nettet er væk. Det kræver, at

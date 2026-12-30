@@ -10,6 +10,8 @@ return [
     'database' => __DIR__ . '/../data/atlas.sqlite',
     // Kvalitetskontrollen (kvalitet.php) er kun åben fra dit eget netværk. Skriv et kodeord her, hvis du vil bruge den udefra:
     'kvalitet' => '',
+    // Må brugerne rapportere fejl? De læses i indberetninger.php, der har samme adgang som kvalitetskontrollen:
+    'indberet' => true,
     'timeout'  => 45,                    // sekunder pr. hentning
     'alder' => [                         // hvor gamle må data blive, før de hentes igen (sekunder)
         'wb'       => 7 * 86400,         // Verdensbanken

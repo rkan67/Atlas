@@ -744,7 +744,7 @@ final class Atlas
         }
         $def = [];
         foreach (self::TAL as $k => $t) $def[$k] = ['n' => $t[0], 'e' => $t[1], 'd' => $t[2], 'g' => $t[3], 'f' => $t[4]] + (isset(self::GRAENSER[$k]) && !in_array($k, self::KAN_SVINGE, true) ? ['gr' => self::GRAENSER[$k]] : []);
-        return ['version' => self::version(), 'kildekode' => (string)self::cfg('kildekode'), 'def' => $def, 'tal' => $tal, 'verden' => $verden ?: new stdClass, 'fakta' => $fakta ?: new stdClass,
+        return ['version' => self::version(), 'kildekode' => (string)self::cfg('kildekode'), 'indberet' => (bool)self::cfg('indberet'), 'def' => $def, 'tal' => $tal, 'verden' => $verden ?: new stdClass, 'fakta' => $fakta ?: new stdClass,
             'kurser' => $q ? json_decode($q, true) : null, 'zoner' => $zoner, 'kilder' => self::kilder()];
     }
 

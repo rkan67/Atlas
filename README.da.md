@@ -22,6 +22,7 @@ Det gode gamle skoleatlas som hjemmeside, med oplysninger, der holder sig selv o
 - *Hvad er her?* for ethvert punkt på jorden, og måling af afstande
 - Del et link til kortet eller et valgt udsnit, eller gem det som PNG, JPG eller PDF med overskrift, signaturforklaring, målestok og kilder
 - Virker uden forbindelse, når kortet er gemt i browseren (kræver https eller localhost)
+- Rapportér en fejl direkte fra atlasset, og læs indberetningerne i `indberetninger.php`
 - *Mine steder*: dine egne nåle med noter og fotos, som kun gemmes i din browser
 
 | | |
@@ -39,8 +40,8 @@ PHP 7.4 eller nyere med `pdo_sqlite`, `mbstring` og `curl`. Webserveren skal kun
 ## Kom i gang
 
 ```sh
-git clone https://github.com/DIT-BRUGERNAVN/atlas-web.git
-cd atlas-web
+git clone https://github.com/rkan67/Atlas.git
+cd Atlas
 php -S localhost:8080
 ```
 
