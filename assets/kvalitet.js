@@ -4,14 +4,14 @@
 (() => {
   const $ = q => document.querySelector(q), T = AtlasSprog.tekst, esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), sov = ms => new Promise(r => setTimeout(r, ms));
   const GR = { server: T('Server'), filer: T('Filer'), data: T('Hentede data'), kilder: T('Kilderne lige nu'), tal: T('Tallene'), side: T('Alle sider') }, TR = { ok: T('I orden'), adv: T('Se efter'), fejl: T('Fejl'), info: T('Til orientering'), vent: T('Venter') };
-  let res = [], koerer = false, kode = '', info = {};
+  let res = [], koerer = false, info = {};
   const fyld = (s, v) => T(s).replace(/\{(\d+)\}|\uE000(\d+)\uE001/g, (m, i, j) => { const x = v && v[i ?? j]; return x === undefined ? m : T(String(x)); });
   const linje = r => (r.foran ? T(r.foran) + ' ' : '') + fyld(r.tekst || '', r.v) + (r.sek ? ` (${r.sek.toLocaleString(AtlasSprog.locale)} s)` : '');
   async function kald(id) {
     const c = new AbortController(), u = setTimeout(() => c.abort(), 170000);
     try {
-      const r = await fetch('kvalitet.php', { method: 'POST', headers: { 'X-Atlas': 'kvalitet' }, body: new URLSearchParams({ id, kode }), signal: c.signal }); let d; try { d = await r.json(); } catch { throw Error(AtlasSprog.saetning`Serveren sendte ikke et rigtigt svar (${r.status})`); }
-      if (d.fejl === 'adgang') { $('#kodefelt').hidden = !d.kode; throw Object.assign(Error(d.kode ? T('Kodeordet er forkert.') : T('Kontrollen er kun åben fra dit eget netværk. Vil du bruge den udefra, så skriv et kodeord ved kvalitet i app/config.php.')), { stop: true }); }
+      const r = await fetch('kvalitet.php', { method: 'POST', headers: { 'X-Atlas': 'kvalitet' }, body: new URLSearchParams({ id }), signal: c.signal }); let d; try { d = await r.json(); } catch { throw Error(AtlasSprog.saetning`Serveren sendte ikke et rigtigt svar (${r.status})`); }
+      if (d.fejl === 'adgang') { location.reload(); throw Object.assign(Error(T('Du er logget ud.')), { stop: true }); }
       if (d.fejl) throw Error(T(d.fejl)); return d;
     } catch (e) { if (e.name === 'AbortError') throw Error(T('Serveren svarede ikke i tide')); throw e; } finally { clearTimeout(u); }
   }
@@ -39,7 +39,7 @@
   // ---------------------------------------------------------------- det, der skal være spærret, og filer browseren kan hente
   async function spaerret() {
     const q = ny('spaerret', 'server', 'Private mapper er spærret'), aabne = [], proev = async u => { try { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) return false; const t = (await r.text()).slice(0, 400); return u.endsWith('.php') ? /<\?php/.test(t) : !/<!doctype html/i.test(t); } catch { return false; } };
-    for (const u of ['data/atlas.sqlite', 'data/indberetninger.sqlite', 'app/standard.php', 'app/config.php', 'app/filer.json', 'app/cacert.pem']) if (await proev(u)) aabne.push(u);
+    for (const u of ['data/atlas.sqlite', 'data/indberetninger.sqlite', 'data/ejer.sqlite', 'app/standard.php', 'app/config.php', 'app/filer.json', 'app/cacert.pem']) if (await proev(u)) aabne.push(u);
     const hjemme = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[::1\])|\.(local|test|lan)$|^[^.]+$/.test(location.hostname), slem = !hjemme && aabne.some(u => u.startsWith('data/') || u.endsWith('.php')); if (aabne.length) saet(q, slem ? 'fejl' : 'adv', 'Mapperne app og data kan læses udefra. Spær dem i webserveren, før du lægger atlasset på internettet.', [], aabne); else saet(q, 'ok', 'Mapperne app og data kan ikke læses udefra.');
   }
   // ---------------------------------------------------------------- selvtesten
@@ -81,7 +81,7 @@
   // ---------------------------------------------------------------- hele kontrollen
   async function start() {
     if (koerer) { koerer = false; $('#start').textContent = T('Stopper …'); return; }
-    koerer = true; res = []; $('#ud').replaceChildren(); $('#dom').hidden = $('#kopi').hidden = $('#gem').hidden = true; $('#frem').hidden = false; $('#frem').removeAttribute('value'); $('#start').textContent = T('Stop'); kode = $('#kode').value; window.KVALITET = null; let af = '';
+    koerer = true; res = []; $('#ud').replaceChildren(); $('#dom').hidden = $('#kopi').hidden = $('#gem').hidden = true; $('#frem').hidden = false; $('#frem').removeAttribute('value'); $('#start').textContent = T('Stop'); window.KVALITET = null; let af = '';
     const med = new Set([...document.querySelectorAll('#valg input:checked')].flatMap(i => i.value.split(','))); let gemt = null, kage = null;
     try {
       info = await kald('plan'); const p = info.plan.filter(q => med.has(q[1])), k = p.map(([id, g, n]) => ny(id, g, n)); $('#frem').max = k.length + (med.has('side') ? SPROGLISTE.length * 14 : 0); $('#frem').value = 0;

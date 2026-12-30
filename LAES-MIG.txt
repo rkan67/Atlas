@@ -1,4 +1,4 @@
-ATLAS – webudgave 1.22.0
+ATLAS – webudgave 1.22.1
 Copyright © Rasmus Andersen
 
 SÅDAN KOMMER DU I GANG
@@ -25,6 +25,14 @@ Hver bruger har sine egne steder. De gemmes i brugerens egen browser og sendes i
 De hører til den adresse, atlasset åbnes på. Skifter adressen (fx fra localhost til dit domæne),
 så tag en kopi under Mine steder først, og hent den ind på den nye adresse.
 
+EJERENS SIDER
+kvalitet.php (kvalitetskontrol) og indberetninger.php (brugernes fejlrapporter)
+er kun for dig. Skriv et langt kodeord ved kvalitet i app/config.php, åbn en af
+siderne, og log ind. Browseren husker dig i 90 dage. Så længe du er logget ind,
+ser du også knapperne til siderne og Opdatér alt nu under Værktøj, Data.
+Uden kodeord virker siderne kun på den computer, serveren kører på, og kun når
+adressen er localhost. Vælg altid et kodeord, hvis atlasset ligger bag en proxy.
+
 INDSTILLINGER
 Kopiér app/config.eksempel.php til app/config.php, og ret i kopien.
 Skriv gerne din e-mail ved kontakt, for Wikipedia og Wikidata
@@ -47,7 +55,7 @@ deres egne licenser.
 
 FEJLRAPPORTER
 Brugerne kan rapportere en fejl direkte fra atlasset. Du læser dem på siden
-indberetninger.php (Værktøj, Data, Indberetninger). De gemmes i filen
+indberetninger.php. De gemmes i filen
 data/indberetninger.sqlite, som ikke røres af en opdatering. Den kan indeholde
 e-mailadresser, så pas på den. Skriv 'indberet' => false i app/config.php for
 at slå det fra.
@@ -84,7 +92,7 @@ GBIF.org (CC0, CC BY og CC BY-NC): hvor dyrene er set,
 Smithsonian Global Volcanism Program: vulkaner, NASA EONET: igangværende udbrud
 
 KVALITETSKONTROL
-Åbn kvalitet.php (eller Værktøj, Data, Kvalitetskontrol), og tryk Start kontrollen.
+Åbn kvalitet.php, log ind, og tryk Start kontrollen.
 Se KVALITET.md.
 
 SPROG

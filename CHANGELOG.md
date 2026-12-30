@@ -1,5 +1,12 @@
 # Ændringer / Changelog
 
+## 1.22.1 (2026-12-30)
+
+- Security: `kvalitet.php` and `indberetninger.php` now always require the password set at `kvalitet` in `app/config.php`. Without a password they are only open on the server itself (localhost), no longer to the whole local network.
+- The owner logs in once and is remembered for 90 days. There is a log out button, and login pauses for fifteen minutes after five wrong passwords.
+- The buttons for these pages and "Update all now" are only shown to, and only work for, the owner. The button also shows the number of new reports.
+- Fixed: the new help topic about reporting errors was in Danish in the English edition.
+
 ## 1.22.0 (2026-12-30)
 
 - New: users can report errors directly from the atlas: wrong place names, country information, historical errors, outdated data, translation errors, borders and missing information. The report includes the map being viewed, but never the user's own places.

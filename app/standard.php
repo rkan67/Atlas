@@ -8,9 +8,9 @@ return [
     // Skriv adressen her, så vises et link under Data, Om Atlas:
     'kildekode' => '',
     'database' => __DIR__ . '/../data/atlas.sqlite',
-    // Kvalitetskontrollen (kvalitet.php) er kun åben fra dit eget netværk. Skriv et kodeord her, hvis du vil bruge den udefra:
+    // Kodeord til ejerens sider, kvalitet.php og indberetninger.php. Vælg et langt et. Uden kodeord er de kun åbne på selve serveren (localhost):
     'kvalitet' => '',
-    // Må brugerne rapportere fejl? De læses i indberetninger.php, der har samme adgang som kvalitetskontrollen:
+    // Må brugerne rapportere fejl? De læses i indberetninger.php:
     'indberet' => true,
     'timeout'  => 45,                    // sekunder pr. hentning
     'alder' => [                         // hvor gamle må data blive, før de hentes igen (sekunder)

@@ -61,7 +61,7 @@ Oversæt `sprog/skabelon.json`, og skriv sproget ind i `sprog/sprog.json`. Vejle
 
 ## Kvalitetskontrol
 
-Åbn `kvalitet.php`, og tryk **Start kontrollen**. Kør `php test/alt.php`, før du sender ændringer ind. Se [KVALITET.md](KVALITET.md).
+Skriv et langt kodeord ved `kvalitet` i `app/config.php`, åbn `kvalitet.php`, log ind, og tryk **Start kontrollen**. Kør `php test/alt.php`, før du sender ændringer ind. Se [KVALITET.md](KVALITET.md).
 
 ![Kvalitetskontrol](docs/da-kvalitet.jpg)
 

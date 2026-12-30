@@ -11,11 +11,11 @@ Der er tre lag. De finder hver sin slags fejl.
 ## Når du har opdateret
 
 1. Pak zip-filen ud oven i den gamle, og behold `app/config.php`.
-2. Åbn `kvalitet.php`, eller vælg Værktøj, Data, Kvalitetskontrol.
+2. Åbn `kvalitet.php`, og log ind.
 3. Tryk **Start kontrollen**, og lad fanen være synlig.
 4. Rødt skal rettes. Gult skal ses efter. Tryk **Kopiér rapporten**, når du vil have hjælp til en fejl.
 
-Kontrollen er kun åben fra dit eget netværk. Skriv et kodeord ved `kvalitet` i `app/config.php`, hvis du vil bruge den udefra.
+Skriv et langt kodeord ved `kvalitet` i `app/config.php`. Uden kodeord er siden kun åben på den computer, serveren kører på (localhost). Når du er logget ind, er der også knapper under Værktøj, Data.
 
 ## Før en ny version lægges ud
 
@@ -27,7 +27,7 @@ Kontrollen er kun åben fra dit eget netværk. Skriv et kodeord ved `kvalitet` i
 
 ## Når der findes en fejl
 
-Brugerne kan selv rapportere fejl fra atlasset. Dem finder du under Værktøj, Data, Indberetninger, og kvalitetskontrollen skriver, om der er nye.
+Brugerne kan selv rapportere fejl fra atlasset. Dem finder du på `indberetninger.php`, og kvalitetskontrollen skriver, om der er nye.
 
 1. Skriv ned, hvad du gjorde, og hvad der skete.
 2. Lav en kontrol, der viser fejlen, før den rettes.

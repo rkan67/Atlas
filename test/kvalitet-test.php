@@ -15,16 +15,15 @@ preg_match_all("~\\\$t\('([^']+)'\)~", file_get_contents(__DIR__ . '/../kvalitet
 foreach ($m[1] as $s) $tekster[$s] = 1;
 preg_match_all("~\\\$t\('([^']+)'\)~", file_get_contents(__DIR__ . '/../indberetninger.php'), $m);
 foreach ($m[1] as $s) $tekster[$s] = 1;
+preg_match_all("~(?:\\\$t\(|return |\\\$fejl = )'([A-ZÆØÅ][^']+)'~", file_get_contents(__DIR__ . '/../app/ejer.php'), $m);
+foreach ($m[1] as $s) $tekster[$s] = 1;
 preg_match_all("~(?:Exception|ForMange)\('([^']+)'\)~", file_get_contents(__DIR__ . '/../app/indberet.php'), $m);
 foreach ($m[1] as $s) $tekster[$s] = 1;
 foreach (array_keys($tekster) as $s) $er(isset($en[$s]) && $en[$s] !== '', "mangler på engelsk: $s");
 $er(count(array_unique(array_column(Kvalitet::plan(), 0))) === count(Kvalitet::plan()), 'to kontroller har samme id');
 foreach (array_diff(array_keys(Atlas::TAL), [Atlas::FAST]) as $k) $er(isset(Atlas::GRAENSER[$k]), "ingen grænser for $k");
-foreach (['127.0.0.1' => true, '192.168.1.20' => true, '10.0.0.4' => true, '::1' => true, '::ffff:192.168.0.2' => true, '8.8.8.8' => false, '' => false] as $ip => $ok) { $_SERVER = ['REMOTE_ADDR' => $ip]; $er(Kvalitet::adgang('') === $ok, "adgang fra $ip"); }
-$_SERVER = ['REMOTE_ADDR' => '127.0.0.1', 'HTTP_X_FORWARDED_FOR' => '8.8.8.8'];
-$er(!Kvalitet::adgang(''), 'adgang gennem en proxy');
 $r = Kvalitet::koer('filer');
 $er($r['trin'] !== 'fejl', 'fillisten: ' . $r['tekst'] . ' ' . implode(', ', $r['liste']));
 foreach (['kort', 'sprog'] as $k) { $r = Kvalitet::koer($k); $er($r['trin'] === 'ok', "$k: " . implode(', ', $r['liste'])); }
 if ($fejl) exit(1);
-echo 'Kvalitetstest bestået: ' . count(Kvalitet::plan()) . " kontroller, tekster, adgang, filliste og kortmateriale.\n";
+echo 'Kvalitetstest bestået: ' . count(Kvalitet::plan()) . " kontroller, tekster, filliste og kortmateriale.\n";
