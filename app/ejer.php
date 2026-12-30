@@ -2,7 +2,7 @@
 // Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
 // Hvem er ejeren? Kvalitetskontrol, Indberetninger og Opdatér alt nu er kun for den, der har sat atlasset op.
 declare(strict_types=1);
-require_once __DIR__ . '/kerne.php';
+require_once __DIR__ . '/sikker.php';
 
 final class Ejer
 {
@@ -15,7 +15,7 @@ final class Ejer
 
     public static function kodeord(): string { return (string)Atlas::cfg('kvalitet'); }
 
-    private static function fil(): string { return dirname((string)Atlas::cfg('database')) . '/ejer.sqlite'; }
+    private static function fil(): string { return Atlas::fil('ejer'); }
 
     private static function db(): PDO
     {
@@ -57,16 +57,17 @@ final class Ejer
     private static function kage(string $v, int $til): void
     {
         $sti = rtrim(str_replace('\\', '/', dirname((string)($_SERVER['SCRIPT_NAME'] ?? '/'))), '/') . '/';
-        setcookie(self::KAGE, $v, ['expires' => $til, 'path' => $sti, 'httponly' => true, 'samesite' => 'Strict', 'secure' => !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off']);
+        setcookie(self::KAGE, $v, ['expires' => $til, 'path' => $sti, 'httponly' => true, 'samesite' => 'Strict', 'secure' => Sikker::https()]);
     }
 
     /** Svarer med en fejltekst, eller med en tom tekst, når man er logget ind. */
     public static function ind(string $kode): string
     {
         if (self::kodeord() === '') return 'Der er ikke valgt et kodeord.';
+        if (Sikker::paaNettet() && !Sikker::https()) return 'Åbn siden med https. Ellers kan andre på vejen læse dit kodeord.';
         $db = self::db();
         $nu = time();
-        $b = @inet_pton((string)($_SERVER['REMOTE_ADDR'] ?? ''));
+        $b = @inet_pton(Sikker::ip());
         $hvem = substr(hash_hmac('sha256', $b !== false && strlen($b) === 16 ? substr($b, 0, 8) : (string)$b, 'hvem:' . self::kodeord()), 0, 16);
         $db->exec('BEGIN IMMEDIATE');                                     // ellers kunne mange forsøg på én gang smutte igennem
         $db->prepare('DELETE FROM forsoeg WHERE tid < ?')->execute([$nu - self::PAUSE]);
@@ -101,8 +102,7 @@ final class Ejer
     public static function vagt(string $fil, string $titel, array $sprog): void
     {
         header('Cache-Control: no-store');
-        header('X-Frame-Options: DENY');
-        header('Referrer-Policy: same-origin');
+        Sikker::hoveder('ejer');
         $fejl = '';
         if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             try {

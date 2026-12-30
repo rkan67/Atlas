@@ -2,8 +2,6 @@
 // Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
 // Kvalitetskontrol af hele atlasset. Åbn siden, og tryk på knappen. Se KVALITET.md.
 declare(strict_types=1);
-ini_set('display_errors', '0');
-error_reporting(E_ALL);
 set_time_limit(180);
 require __DIR__ . '/app/sprog.php';
 require __DIR__ . '/app/ejer.php';
@@ -14,6 +12,7 @@ $svar = static function ($d, int $kode = 200): void {
     http_response_code($kode);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
+    Sikker::hoveder('data');
     echo json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 };
@@ -24,7 +23,7 @@ if ($post && !isset($_POST['login']) && !isset($_POST['logud'])) {
         require __DIR__ . '/app/kvalitet.php';
         if (!Ejer::er()) $svar(['fejl' => 'adgang'], 403);
         $id = (string)($_POST['id'] ?? '');
-        if ($id === 'plan') $svar(['plan' => Kvalitet::plan(), 'php' => PHP_VERSION, 'server' => (string)($_SERVER['SERVER_SOFTWARE'] ?? '')]);
+        if ($id === 'plan') $svar(['plan' => Kvalitet::plan(), 'private' => Kvalitet::private(), 'php' => PHP_VERSION, 'server' => (string)($_SERVER['SERVER_SOFTWARE'] ?? '')]);
         $svar(in_array($id, array_column(Kvalitet::plan(), 0), true) ? Kvalitet::koer($id) : ['fejl' => 'Ukendt kontrol']);
     } catch (Throwable $e) {
         $svar(['fejl' => $e->getMessage()], 500);
@@ -55,13 +54,13 @@ details{font-size:14.5px}summary{cursor:pointer;color:#1f477a}pre{white-space:pr
 <header><h1><?= $t('Kvalitetskontrol') ?></h1><a href="./"><?= $t('Tilbage til atlasset') ?></a> · <a href="indberetninger.php"><?= $t('Indberetninger') ?></a><?= Ejer::knap('kvalitet.php', $sprog) ?></header>
 <main>
 <p><?= $t('Kontrollen gennemgår serveren, filerne, kilderne på nettet, tallene og alle atlassets sider på hvert sprog. Den tager et par minutter, og du kan lave noget andet imens, men lad fanen være synlig.') ?></p>
-<div id="valg"><label><input type="checkbox" value="server,filer" checked><?= $t('Server og filer') ?></label><label><input type="checkbox" value="data,kilder" checked><?= $t('Kilder på nettet') ?></label><label><input type="checkbox" value="tal" checked><?= $t('Tallene') ?></label><label><input type="checkbox" value="side" checked><?= $t('Alle sider') ?></label></div>
+<div id="valg"><label><input type="checkbox" value="server,sikker,filer" checked><?= $t('Server og filer') ?></label><label><input type="checkbox" value="data,kilder" checked><?= $t('Kilder på nettet') ?></label><label><input type="checkbox" value="tal" checked><?= $t('Tallene') ?></label><label><input type="checkbox" value="side" checked><?= $t('Alle sider') ?></label></div>
 <div class="kn"><button class="h" id="start"><?= $t('Start kontrollen') ?></button><button id="kopi" hidden><?= $t('Kopiér rapporten') ?></button><button id="gem" hidden><?= $t('Gem rapporten som fil') ?></button></div>
 <progress id="frem" value="0" max="1" hidden aria-label="<?= $t('Fremgang') ?>"></progress><p class="under" id="nu" aria-live="polite"></p>
 <div id="dom" hidden role="status"></div><div id="ud"></div>
 </main>
 <noscript><?= $t('Atlas kræver JavaScript.') ?></noscript>
-<script>window.VERSION = '<?= $v ?>'; window.ATLAS_SPROG = <?= json_encode(['id'=>$sprog['id'],'locale'=>$sprog['locale'],'tekster'=>(object)$sprog['tekster']], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) ?>; window.SPROGLISTE = <?= json_encode(array_keys($sprog['liste'])) ?>;</script>
+<script nonce="<?= Sikker::nonce() ?>">window.VERSION = '<?= $v ?>'; window.ATLAS_SPROG = <?= json_encode(['id'=>$sprog['id'],'locale'=>$sprog['locale'],'tekster'=>(object)$sprog['tekster']], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) ?>; window.SPROGLISTE = <?= json_encode(array_keys($sprog['liste'])) ?>;</script>
 <script src="assets/sprog.js?v=<?= $v ?>"></script>
 <script src="assets/kvalitet.js?v=<?= $v ?>"></script>
 </body>

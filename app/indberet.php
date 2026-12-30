@@ -2,9 +2,7 @@
 // Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
 // Fejlrapporter fra brugerne. De ligger i deres egen database, så de ikke forsvinder, hvis atlas.sqlite slettes.
 declare(strict_types=1);
-require_once __DIR__ . '/kerne.php';
-
-final class ForMange extends RuntimeException {}
+require_once __DIR__ . '/sikker.php';
 
 final class Indberet
 {
@@ -14,7 +12,7 @@ final class Indberet
     const I_DOEGNET = 300;       // fra alle tilsammen
     private static ?PDO $db = null;
 
-    public static function fil(): string { return dirname((string)Atlas::cfg('database')) . '/indberetninger.sqlite'; }
+    public static function fil(): string { return Atlas::fil('indberetninger'); }
 
     private static function db(): PDO
     {
@@ -61,7 +59,8 @@ final class Indberet
         $db = self::db();
         $nu = time();
         $db->prepare('DELETE FROM brems WHERE tid < ?')->execute([$nu - 3600]);
-        $db->prepare("DELETE FROM rapport WHERE status <> 'ny' AND lukket > 0 AND lukket < ?")->execute([$nu - 365 * 86400]);
+        $db->exec('DELETE FROM salt WHERE NOT EXISTS (SELECT 1 FROM brems)');       // en ny nøgle, når den gamle ikke bruges mere
+        self::ryd();
         $q = $db->prepare('SELECT nr FROM rapport WHERE tid > ? AND type = ? AND sted = ? AND tekst = ?');
         $q->execute([$nu - 3600, $r[0], $r[1], $tekst]);
         $gl = $q->fetchColumn();
@@ -82,12 +81,22 @@ final class Indberet
         return ['ok' => true, 'nr' => (int)$db->lastInsertId()];
     }
 
+    /** E-mailadressen slettes 30 dage efter, at sagen er lukket, og sagen selv efter et år. En sag, ingen har set på i et år, mister også sin adresse. */
+    public static function ryd(): void
+    {
+        if (!is_file(self::fil())) return;
+        $nu = time();
+        self::db()->prepare("UPDATE rapport SET svar = '' WHERE svar <> '' AND ((status <> 'ny' AND lukket > 0 AND lukket < ?) OR tid < ?)")->execute([$nu - 30 * 86400, $nu - 365 * 86400]);
+        self::db()->prepare("DELETE FROM rapport WHERE status <> 'ny' AND lukket > 0 AND lukket < ?")->execute([$nu - 365 * 86400]);
+    }
+
     /** Antal nye. Laver ikke databasen, hvis der aldrig er kommet noget. */
     public static function nye(): int { return is_file(self::fil()) ? (int)self::db()->query("SELECT count(*) FROM rapport WHERE status = 'ny'")->fetchColumn() : 0; }
 
     public static function liste(): array
     {
         if (!is_file(self::fil())) return [];
+        self::ryd();
         $a = self::db()->query('SELECT * FROM rapport ORDER BY nr DESC LIMIT 2000')->fetchAll();
         foreach ($a as &$x) { $x['nr'] = (int)$x['nr']; $x['tid'] = (int)$x['tid']; }
         return $a;

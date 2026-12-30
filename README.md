@@ -56,7 +56,7 @@ Copy `app/config.eksempel.php` to `app/config.php` and enter your e-mail or webs
 
 ### On the internet
 
-`app/` and `data/` must not be publicly accessible. The included `.htaccess` files take care of that on Apache; on other servers you must block them yourself. Weather from Open-Meteo is free for non-commercial use only.
+`app/`, `data/` and `test/` must not be publicly accessible. The included `.htaccess` files take care of that on Apache; on other servers you must block them yourself. Weather from Open-Meteo is free for non-commercial use only.
 
 ## Adding a language
 
@@ -64,7 +64,9 @@ Translate `sprog/skabelon.json` and add the language to `sprog/sprog.json`. The 
 
 ## Quality control
 
-Set a long password at `kvalitet` in `app/config.php`, open `kvalitet.php`, log in and press **Start the check**. Run `php test/alt.php` before you send in changes. See [KVALITET.md](KVALITET.md) (in Danish).
+Set a password of at least 12 characters at `kvalitet` in `app/config.php`, open `kvalitet.php`, log in and press **Start the check**. Run `php test/alt.php` before you send in changes. See [KVALITET.md](KVALITET.md) (in Danish).
+
+Before others use the atlas, read [SECURITY.md](SECURITY.md).
 
 ![Quality control](docs/en-kvalitet.jpg)
 

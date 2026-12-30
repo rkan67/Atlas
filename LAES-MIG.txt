@@ -1,4 +1,4 @@
-ATLAS – webudgave 1.24.0
+ATLAS – webudgave 1.25.0
 Copyright © Rasmus Andersen
 
 SÅDAN KOMMER DU I GANG
@@ -27,7 +27,7 @@ så tag en kopi under Mine steder først, og hent den ind på den nye adresse.
 
 EJERENS SIDER
 kvalitet.php (kvalitetskontrol) og indberetninger.php (brugernes fejlrapporter)
-er kun for dig. Skriv et langt kodeord ved kvalitet i app/config.php, åbn en af
+er kun for dig. Skriv et kodeord på mindst 12 tegn ved kvalitet i app/config.php, åbn en af
 siderne, og log ind. Browseren husker dig i 90 dage. Så længe du er logget ind,
 ser du også knapperne til siderne og Opdatér alt nu under Værktøj, Data.
 Uden kodeord virker siderne kun på den computer, serveren kører på, og kun når
@@ -39,8 +39,13 @@ Skriv gerne din e-mail ved kontakt, for Wikipedia og Wikidata
 vil vide, hvem der spørger, og kan ellers afvise forespørgslerne.
 
 PÅ INTERNETTET
-Mapperne app og data må ikke kunne hentes udefra. På Apache sørger de to
-.htaccess-filer for det. På andre servere skal du selv spærre dem.
+Læs SIKKERHED.md, før andre får adgang. Kort fortalt:
+- Brug et webhotel eller en almindelig webserver, ikke en testserver.
+- Brug den nyeste PHP og https.
+- Vælg et kodeord på mindst 12 tegn, og skriv dit navn og din e-mail ved ansvarlig.
+- Mapperne app, data og test må ikke kunne hentes. Apache og IIS klarer det selv.
+  På andre servere skal du spærre dem.
+- Kør kvalitetskontrollen på den rigtige adresse, og se under Sikkerhed.
 Vejret fra Open-Meteo er kun gratis til ikke-kommerciel brug.
 
 LICENS
@@ -55,9 +60,9 @@ deres egne licenser.
 
 FEJLRAPPORTER
 Brugerne kan rapportere en fejl direkte fra atlasset. Du læser dem på siden
-indberetninger.php. De gemmes i filen
-data/indberetninger.sqlite, som ikke røres af en opdatering. Den kan indeholde
-e-mailadresser, så pas på den. Skriv 'indberet' => false i app/config.php for
+indberetninger.php. De gemmes i en fil
+i mappen data, der begynder med indberetninger, og som ikke røres af en opdatering.
+Den kan indeholde e-mailadresser, så pas på den. Skriv 'indberet' => false i app/config.php for
 at slå det fra.
 
 OFFLINEBRUG

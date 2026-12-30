@@ -78,6 +78,10 @@ final class Atlas
     /** Kvalitetskontrollen sætter denne, så kilderne spørges igen, og fejl ikke skjules af gamle svar. */
     public static bool $proev = false;
 
+    /** Kaldes, lige før noget hentes på nettet for en besøgende. Se Sikker::brems(). */
+    public static $brems = null;
+    const STOERST = 64 * 1048576;      // største svar fra en kilde
+
     private static ?array $cfg = null;
     private static ?PDO $db = null;
 
@@ -93,12 +97,47 @@ final class Atlas
         return self::$cfg[$n];
     }
 
+    /**
+     * Hvor databasen ligger. I standardmappen får filerne et tilfældigt navn, så ingen kan hente dem ved at gætte adressen,
+     * heller ikke på en webserver, der ikke spærrer mappen data. Har ejeren selv valgt en placering, bruges den, som den er.
+     */
+    public static function fil(string $n): string
+    {
+        $f = (string)self::cfg('database');
+        $m = dirname($f);
+        if ($f !== __DIR__ . '/../data/atlas.sqlite') return $n === 'atlas' ? $f : "$m/$n.sqlite";
+        static $kode = null;
+        if ($kode === null) {
+            $find = function () use ($m): string { foreach (@scandir($m) ?: [] as $x) if (preg_match('~^(?:atlas|ejer|indberetninger|brems)-([0-9a-f]{32})\.sqlite$~D', $x, $r)) return $r[1]; return ''; };
+            $kode = $find();
+            if ($kode === '') {
+                if (!is_dir($m)) @mkdir($m, 0775, true);
+                $laas = @fopen("$m/laas.txt", 'c');       // to besøgende på én gang må ikke lave hver sin database
+                if (!$laas) { $kode = null; throw new PDOException('data'); }
+                flock($laas, LOCK_EX);
+                $kode = $find();
+                if ($kode === '') { $kode = bin2hex(random_bytes(16)); touch("$m/atlas-$kode.sqlite"); }
+                fclose($laas);
+            }
+        }
+        $ny = "$m/$n-$kode.sqlite";
+        $gl = "$m/$n.sqlite";                             // fra før version 1.25
+        if (is_file($gl) && (!is_file($ny) || filesize($ny) === 0) && !@rename($gl, $ny)) return is_file($gl) ? $gl : $ny;
+        return $ny;
+    }
+
+    /** Hvad fremmede må se af en fejltekst: det, der står før detaljerne om serveren. */
+    public static function fejlFor(string $t, bool $ejer): string
+    {
+        return $ejer ? $t : (string)preg_replace('~^(Ingen forbindelse|Fejl i programmet):.*$~s', '$1', $t);
+    }
+
     public static function version(): string { return require __DIR__ . '/version.php'; }
 
     public static function db(): PDO
     {
         if (self::$db) return self::$db;
-        $fil = self::cfg('database');
+        $fil = self::fil('atlas');
         if (!is_dir(dirname($fil))) @mkdir(dirname($fil), 0775, true);
         $db = new PDO('sqlite:' . $fil, null, null, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -133,21 +172,26 @@ final class Atlas
         $tid = (int)self::cfg('timeout');
         if (function_exists('curl_init')) {
             $c = curl_init($url);
+            $svar = '';
+            $kun = strncmp($url, 'https:', 6) === 0 ? 'https' : 'http,https';      // en sikker kilde må ikke sende os videre til en usikker adresse eller en fil
+            if (defined('CURLOPT_PROTOCOLS_STR')) curl_setopt_array($c, [CURLOPT_PROTOCOLS_STR => $kun, CURLOPT_REDIR_PROTOCOLS_STR => $kun]);
+            else curl_setopt_array($c, [CURLOPT_PROTOCOLS => $kun === 'https' ? CURLPROTO_HTTPS : CURLPROTO_HTTP | CURLPROTO_HTTPS, CURLOPT_REDIR_PROTOCOLS => $kun === 'https' ? CURLPROTO_HTTPS : CURLPROTO_HTTP | CURLPROTO_HTTPS]);
             curl_setopt_array($c, [
-                CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
+                CURLOPT_WRITEFUNCTION => static function ($c, string $d) use (&$svar): int { if (strlen($svar) + strlen($d) > self::STOERST) return 0; $svar .= $d; return strlen($d); },
+                CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXREDIRS => 3,
                 CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_TIMEOUT => $tid, CURLOPT_USERAGENT => $agent,
                 CURLOPT_ENCODING => '', CURLOPT_CAINFO => $ca,
                 CURLOPT_HTTPHEADER => ['Accept: application/json, application/xml;q=0.9, */*;q=0.5'],
             ]);
-            $svar = curl_exec($c);
+            if (curl_exec($c) === false) $svar = false;
             $kode = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE);
             $fejl = curl_error($c);
             unset($c);
         } elseif (ini_get('allow_url_fopen') && (extension_loaded('openssl') || strncmp($url, 'http:', 5) === 0)) {
             $svar = @file_get_contents($url, false, stream_context_create([
-                'http' => ['timeout' => $tid, 'user_agent' => $agent, 'header' => "Accept: application/json\r\n", 'ignore_errors' => true],
+                'http' => ['max_redirects' => 3, 'timeout' => $tid, 'user_agent' => $agent, 'header' => "Accept: application/json\r\n", 'ignore_errors' => true],
                 'ssl'  => ['cafile' => $ca, 'verify_peer' => true],
-            ]));
+            ]), 0, self::STOERST);
             $kode = isset($http_response_header[0]) && preg_match('~\s(\d{3})~', $http_response_header[0], $m) ? (int)$m[1] : 0;
             $fejl = $svar === false ? 'ingen forbindelse' : '';
         } else {
@@ -169,6 +213,7 @@ final class Atlas
         $q->closeCursor();     // ellers holder læsningen databasen låst, mens der hentes fra nettet
         if (!self::$proev && $gl && time() - $gl['tid'] < $alder) return json_decode($gl['data'], true) + ['hentet' => (int)$gl['tid']];
         try {
+            if (self::$brems && !self::$proev) (self::$brems)();
             $ny = $hent();
         } catch (Throwable $e) {
             if ($gl && !self::$proev) return json_decode($gl['data'], true) + ['hentet' => (int)$gl['tid'], 'gammel' => true];
@@ -176,6 +221,7 @@ final class Atlas
         }
         try {
             self::db()->prepare('REPLACE INTO lager VALUES(?, ?, ?)')->execute([$noegle, time(), json_encode($ny, JSON_UNESCAPED_UNICODE)]);
+            if (random_int(1, 100) === 1) self::rydLager();
         } catch (PDOException $e) {
             // Svaret er godt nok, selv om det ikke kunne gemmes. Det hentes igen næste gang.
         }
@@ -221,7 +267,7 @@ final class Atlas
             $db->prepare("UPDATE kilder SET hentet = ?, antal = ?, fejl = '' WHERE id = ?")->execute([time(), $antal, $id]);
         } catch (Throwable $e) {
             if ($db->inTransaction()) $db->rollBack();
-            $db->prepare('UPDATE kilder SET fejl = ? WHERE id = ?')->execute([$e->getMessage(), $id]);
+            $db->prepare('UPDATE kilder SET fejl = ? WHERE id = ?')->execute([(get_class($e) === 'RuntimeException' ? '' : 'Fejl i programmet: ') . $e->getMessage(), $id]);
         }
         foreach (self::kilder() as $k) if ($k['id'] === $id) return $k;
         return $kilde;
@@ -565,7 +611,14 @@ final class Atlas
     private static function rydPunkter(): void
     {
         self::db()->exec("DELETE FROM lager WHERE noegle LIKE 'punkt:%' AND noegle NOT IN (SELECT noegle FROM lager WHERE noegle LIKE 'punkt:%' ORDER BY tid DESC LIMIT 3000)");
+    }
+
+    /** Lageret må ikke kunne fyldes op udefra. De ældste opslag ryger ud først. */
+    private static function rydLager(): void
+    {
         self::db()->prepare("DELETE FROM lager WHERE noegle LIKE 'vejr:%' AND tid < ?")->execute([time() - 7 * 86400]);
+        foreach (['vejr' => 3000, 'klima' => 5000, 'by' => 10000, 'wiki' => 10000] as $n => $max)
+            self::db()->exec("DELETE FROM lager WHERE noegle LIKE '$n:%' AND noegle NOT IN (SELECT noegle FROM lager WHERE noegle LIKE '$n:%' ORDER BY tid DESC LIMIT $max)");
     }
 
     /** Højde eller havdybde i punktet og et tværsnit 200 km mod vest og øst (41 punkter i én forespørgsel). */

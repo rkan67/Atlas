@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }      // må ikke kunne køres fra nettet
 // Serverens opslag. Bruger ikke nettet. Kør: php test/opslag-test.php
 require __DIR__ . '/../app/kerne.php';
 $fejl = 0;

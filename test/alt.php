@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }      // må ikke kunne køres fra nettet
 // Kører alle kontroller, der ikke bruger nettet. Kør: php test/alt.php
 chdir(dirname(__DIR__));
 $fejl = [];
@@ -9,6 +10,7 @@ echo "OK    PHP-syntaks er set efter\n";
 $koer('Kvalitetstest', "$php test/kvalitet-test.php");
 $koer('Adgangstest', "$php test/ejer-test.php");
 $koer('Indberetningstest', "$php test/indberet-test.php");
+$koer('Sikkerhedstest', "$php test/sikker-test.php");
 $koer('Opslagstest', "$php test/opslag-test.php");
 exec('node --version 2>&1', $u, $node);
 if ($node) echo "–     Node.js er ikke installeret, så JavaScript-testene er sprunget over. Hent det på nodejs.org.\n";

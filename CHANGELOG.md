@@ -1,5 +1,19 @@
 # Ændringer / Changelog
 
+## 1.25.0 (2026-12-30)
+
+Security review of the whole atlas.
+
+- The database files get random names, so they cannot be downloaded by guessing the address, not even on a web server that ignores `.htaccess`. Existing files are renamed automatically.
+- Content Security Policy and other protective headers on every page. Only the atlas's own scripts can run.
+- A limit on how much one visitor can make the server download, and a cap on the size of the cache.
+- Error messages to strangers no longer contain paths or details about the server.
+- Logging in over the internet requires https. New setting `https` sends everyone to https.
+- The files in `test` can only be run from the command line. The folders `app`, `data` and `test` are blocked on IIS too.
+- Downloads are limited to https and 64 MB, also after a redirect.
+- E-mail addresses in error reports are deleted 30 days after the report is closed.
+- New: a privacy page, the settings `ansvarlig`, `proxy` and `brems`, a guide in SIKKERHED.md, and a Security section in the quality control.
+
 ## 1.24.0 (2026-12-30)
 
 - New: Human geography, a page that gathers maps and figures about age, cities, migration and education, with short explanations and caveats.

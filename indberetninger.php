@@ -2,8 +2,6 @@
 // Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
 // Listen over de fejl, brugerne har indberettet. Kun for ejeren.
 declare(strict_types=1);
-ini_set('display_errors', '0');
-error_reporting(E_ALL);
 require __DIR__ . '/app/sprog.php';
 require __DIR__ . '/app/ejer.php';
 $sprog = atlas_sprog();
@@ -13,7 +11,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && !isset($_POST['login']) && 
         http_response_code($kode);
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');
-        header('X-Content-Type-Options: nosniff');
+        Sikker::hoveder('data');
         echo json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
         exit;
     };
@@ -59,7 +57,7 @@ article{background:#fff;border-radius:8px;margin:14px 0;padding:14px 18px;overfl
 <div id="ud" aria-live="polite"></div>
 </main>
 <noscript><?= $t('Atlas kræver JavaScript.') ?></noscript>
-<script>window.VERSION = '<?= $v ?>'; window.ATLAS_SPROG = <?= json_encode(['id'=>$sprog['id'],'locale'=>$sprog['locale'],'tekster'=>(object)$sprog['tekster']], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) ?>;</script>
+<script nonce="<?= Sikker::nonce() ?>">window.VERSION = '<?= $v ?>'; window.ATLAS_SPROG = <?= json_encode(['id'=>$sprog['id'],'locale'=>$sprog['locale'],'tekster'=>(object)$sprog['tekster']], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) ?>;</script>
 <script src="assets/sprog.js?v=<?= $v ?>"></script>
 <script src="assets/indberetninger.js?v=<?= $v ?>"></script>
 </body>

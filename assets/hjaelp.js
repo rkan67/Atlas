@@ -471,6 +471,20 @@ Grænserne følger Natural Earth. Omstridte områder kan se anderledes ud i andr
 * Enter|Slår stedet midt på kortet op
 * + og -|Zoomer ind og ud
 Bogstaverne bruges uden Ctrl, fordi browseren selv bruger fx Ctrl+N og Ctrl+T.`],
+['Privatliv', `
+Atlasset kender dig ikke. Der er ingen konto, ingen reklamer og ingen statistik over, hvad du ser på.
+## I din egen browser
+- Dine indstillinger, Mine steder, fotos, senest sete opslag og quizresultater ligger kun i din browser. De sendes ikke til serveren. Du kan slette dem i browserens indstillinger.
+- Vælger du sprog, husker en cookie valget i et år. Den indeholder kun sproget.
+## På serveren
+- Slår du et sted op, henter serveren svaret fra Wikipedia, vejrtjenesten og de andre kilder. Kilderne ser serverens adresse og ikke din.
+- For at stoppe misbrug laver serveren din internetadresse om til en kode og tæller, hvor meget der hentes. Selve adressen gemmes ikke, og koden slettes igen.
+- Rapporterer du en fejl, gemmes det, du skriver. Skriver du en e-mailadresse, slettes den senest 30 dage efter, at sagen er lukket, og altid efter et år.
+- Den, der driver webserveren, kan have en almindelig log over besøg. Den styrer atlasset ikke.
+## Billeder
+Billeder ved opslag hentes direkte fra Wikimedia, som driver Wikipedia. De kan derfor se din internetadresse, men ikke hvilken side du kom fra.
+## Links
+Trykker du på et link til en anden side, gælder den sides egne regler.`],
 ['Rapportér en fejl', `
 Finder du noget, der ikke passer, kan du sige det direkte fra atlasset. Tryk på Rapportér en fejl nederst på kortet eller under et opslag. Den findes også i menuen Værktøj.
 - Vælg, om det er et stednavn, landeoplysninger, historie, forældede data, oversættelse, en kortgrænse eller noget, der mangler.
@@ -487,7 +501,7 @@ Atlasset kan kontrollere sig selv.
 - Tryk på Start kontrollen, og lad fanen være synlig. Den tager et par minutter.
 - Rød betyder fejl, gul betyder, at noget skal ses efter.
 - Tryk på Kopiér rapporten, hvis du vil sende resultatet til andre.
-Kontrollen ser på serveren, filerne, kilderne på nettet, tallene og alle sider på hvert sprog. Dine egne steder og indstillinger bliver ikke ændret. Næste gang kan du se, hvilke fejl der er nye, og hvilke der er rettet.`],
+Kontrollen ser på serveren, sikkerheden, filerne, kilderne på nettet, tallene og alle sider på hvert sprog. Dine egne steder og indstillinger bliver ikke ændret. Næste gang kan du se, hvilke fejl der er nye, og hvilke der er rettet.`],
 ['Fejlfinding', `
 ## Atlasset starter ikke
 - Åbn tjek.php i samme mappe. Siden viser, om serveren mangler noget, og hvad du skal gøre.
@@ -498,7 +512,7 @@ Kontrollen ser på serveren, filerne, kilderne på nettet, tallene og alle sider
 - "Kilden svarede med fejl 403" fra Wikidata betyder ofte, at kontaktoplysningen mangler. Skriv din e-mail ved kontakt i filen app/config.php.
 - "Kilden svarede med fejl 429" betyder for mange forespørgsler. Atlasset prøver selv igen senere.
 ## Start forfra
-- Slet filen data/atlas.sqlite. Så hentes alt på ny, næste gang atlasset åbnes.`],
+- Slet filen i mappen data, der begynder med atlas. Så hentes alt på ny, næste gang atlasset åbnes.`],
 ];
 
 // Lokaliserede visningstekster.

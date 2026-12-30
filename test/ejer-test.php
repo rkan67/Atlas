@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }      // må ikke kunne køres fra nettet
 // Hvem der kommer ind på ejerens sider. Bruger en midlertidig database. Kør: php test/ejer-test.php
 ob_start();
 require __DIR__ . '/../app/ejer.php';

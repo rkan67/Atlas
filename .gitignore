@@ -3,6 +3,8 @@
 /app/config.lokal.php
 /data/*
 !/data/.htaccess
+!/data/web.config
+!/data/index.html
 
 *.log
 *.zip

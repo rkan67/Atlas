@@ -1,9 +1,11 @@
 <?php
 // Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
+require __DIR__ . '/app/ejer.php';
 $v = require __DIR__ . '/app/version.php';
 require __DIR__ . '/app/sprog.php';
 $sprog = atlas_sprog();
 if (($_GET['lang'] ?? null) === $sprog['id']) setcookie('atlas_sprog', $sprog['id'], ['expires'=>time()+31536000,'samesite'=>'Lax']);
+Sikker::hoveder('atlas', ($_GET['kvalitet'] ?? '') === '1' && Ejer::er());     // selvtesten må lidt mere, men kun hos ejeren
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');   // siden er forskellig fra sprog til sprog
 header('Vary: Cookie');
@@ -65,10 +67,10 @@ header('Vary: Cookie');
 </main>
 <dialog id="vindue"></dialog>
 <noscript><?= atlas_t('Atlas kræver JavaScript.', $sprog) ?></noscript>
-<script>window.VERSION = '<?= $v ?>';</script>
-<script>window.ATLAS_SPROG = <?= json_encode(['id'=>$sprog['id'],'locale'=>$sprog['locale'],'tekster'=>(object)$sprog['tekster']], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) ?>;</script>
+<script nonce="<?= Sikker::nonce() ?>">window.VERSION = '<?= $v ?>';</script>
+<script nonce="<?= Sikker::nonce() ?>">window.ATLAS_SPROG = <?= json_encode(['id'=>$sprog['id'],'locale'=>$sprog['locale'],'tekster'=>(object)$sprog['tekster']], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) ?>;</script>
 <script src="assets/sprog.js?v=<?= $v ?>"></script>
-<script>document.getElementById('sprogvalg').onchange = e => AtlasSprog.skift(e.target.value);</script>
+<script nonce="<?= Sikker::nonce() ?>">document.getElementById('sprogvalg').onchange = e => AtlasSprog.skift(e.target.value);</script>
 <script src="assets/geo.js?v=<?= $v ?>"></script>
 <script src="assets/regn.js?v=<?= $v ?>"></script>
 <script src="assets/kort.js?v=<?= $v ?>"></script>

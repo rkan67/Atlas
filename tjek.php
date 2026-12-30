@@ -1,6 +1,8 @@
 <?php
 // Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
 // Tjekker, om serveren har det, Atlas skal bruge.
+require __DIR__ . '/app/ejer.php';
+Sikker::hoveder('ejer');
 header('Content-Type: text/html; charset=utf-8');
 require __DIR__ . '/app/sprog.php';
 $sprog = atlas_sprog();
@@ -15,7 +17,6 @@ $t = [
     ['PHP må skrive i mappen data', is_dir($d) && is_writable($d), 'Giv webserveren skriveadgang til mappen data.'],
     ['Certifikater til sikre forbindelser', is_file(__DIR__ . '/app/cacert.pem'), 'Filen app/cacert.pem mangler. Pak zip-filen ud igen.'],
 ];
-require __DIR__ . '/app/ejer.php';
 $ejer = Ejer::er();
 $ok = !in_array(false, array_map(fn($x) => (bool)$x[1], $t), true);
 ?><!DOCTYPE html><html lang="<?= atlas_e($sprog['id']) ?>"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title><?= $tr('Atlas – tjek') ?></title>

@@ -1,4 +1,5 @@
 <?php
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }      // må ikke kunne køres fra nettet
 // Kvalitetskontrollens egne tekster, plan og filliste. Bruger ikke nettet. Kør: php test/kvalitet-test.php
 require __DIR__ . '/../app/kvalitet.php';
 $fejl = 0;
