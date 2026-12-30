@@ -20,8 +20,8 @@ const ALLI = 'ALLIANCER';
 function stil(s, k = $('#tema').value) {
   if (s !== 'historisk' && hi) { Kort.v.stil = s; hSlut(); } const nyH = s === 'historisk' && !hi; Kort.v.stil = s; if (nyH) hStart(); gem('stil', s); $$('#stil button').forEach(b => b.setAttribute('aria-pressed', b.dataset.stil === s)); $('#tema').hidden = $('#rejs').hidden = s !== 'tema'; if (s !== 'tema' && rejse) rejsSlut(); const f = $('#forklaring'); f.hidden = s !== 'tema'; $('#kvalg').hidden = s !== 'klima'; f.classList.toggle('zoner', s === 'klima' || s === 'tema' && k === ALLI); if (visning === 'alliance' && !(s === 'tema' && k === ALLI)) luk(); if (s === 'klima') return zKort($('#kvalg').value); if (visning === 'klima') luk();
   if (s !== 'tema') return Kort.bestil(); gem('tema', k); if (k === ALLI) { $('#rejs').hidden = true; if (rejse) rejsSlut(); return aKort(); } if (rejse) return rejse.k === k ? rejsTegn() : rejs(k);
-  const a = Object.entries(D.tal[k] || {}).filter(([q]) => L[q] && L[q].f && (!fok || fok.has(q))).map(q => q[1][0]).sort((p, q) => p - q);
-  temaFarver(k, a, q => vaerdi(k, q), kildeK(k) + (t => t ? ', ' + t : '')(aarSpan(Object.entries(D.tal[k] || {}).filter(([q]) => L[q] && (!fok || fok.has(q))).map(q => q[1]))));
+  const a = Object.entries(D.tal[k] || {}).filter(([q]) => L[q] && L[q].f && (!fok || fok.has(q))).map(q => q[1][0]).filter(v => !usikker(k, v)).sort((p, q) => p - q);
+  temaFarver(k, a, q => { const v = vaerdi(k, q); return usikker(k, v) ? null : v; }, kildeK(k) + (t => t ? ', ' + t : '')(aarSpan(Object.entries(D.tal[k] || {}).filter(([q]) => L[q] && (!fok || fok.has(q))).map(q => q[1]))));
 }
 function temaFarver(k, a, hent, kilde) {          // a: alle værdier i stigende orden, hent: landets værdi
   const f = $('#forklaring'), n = Math.min(7, a.length), gr = []; for (let i = 1; i < n; i++) gr.push(a[Math.floor(i * a.length / n)]);

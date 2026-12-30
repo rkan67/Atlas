@@ -1,5 +1,23 @@
 # Ændringer / Changelog
 
+## 1.21.1 (2026-12-30)
+
+- Fixed: on narrow phones the list of search suggestions stuck out past the edge of the screen. It now uses the full width.
+- Unlikely figures from a source (for example education spending of 60 % of GDP) are still shown, but marked "uncertain" and left out of theme maps and rankings.
+- The quality control compares populations with newer reference figures and reports a few marked, unlikely figures as information instead of a warning.
+- The phone test now also opens the search suggestions, at three screen widths.
+
+## 1.21.0 (2026-12-30)
+- Kvalitetskontrol: `kvalitet.php` gennemgår serveren, filerne, kilderne på nettet, tallene og alle atlassets sider på hvert sprog og laver en rapport.
+- `php test/alt.php` kører alle test, der ikke bruger nettet. GitHub kører dem ved hver ændring, åbner alle sider i en browser og spørger kilderne hver mandag.
+- Vejledning i KVALITET.md.
+- Licenserne for dyresymbolerne og GBIF står nu også i THIRD-PARTY-LICENSES.md.
+
+## 1.20.0 (2026-12-30)
+- Dyrenes udbredelse: 73 dyr med udbredelseskort, jordens store dyreregioner, Wallacelinjen, tidligere udbredelse og trækruter. Find det i menuen Oplev.
+- Observationer af dyrene kan hentes fra GBIF. Billeder og truethed kommer fra Wikidata.
+- Dyrene står i landeopslaget, under Hvad er her?, i søgningen og i Senest besøgte og kan deles som link.
+
 ## 1.19.0 (2026-12-29)
 - Nationalparker og naturreservater: 158 udvalgte steder med symbol for landskabet og en kort tekst, blandt andet alle fem danske nationalparker. Find dem i menuen Oplev.
 - Resten af verdens nationalparker hentes fra Wikidata en gang om måneden og vises som grønne prikker.
