@@ -4,7 +4,7 @@
 'use strict';
 
 // ================================================= hændelser
-const VIS = { dagens: () => dagens(), register, rang: () => rangliste(), sammen: () => sammen(valgt || undefined), maal: () => maal(), her: () => herSkift(), klassikere, quiz: quizMenu, senest, del: () => delVindue(), flagtavle, tavle: () => tavle(), jorden: () => jorden(), rejser: () => opdagelser(), krig: () => krige(), erhverv: () => erhverv(), park: () => nationalparker(), dyr: () => dyreliv(), mine: minePanel, data, hjaelp: () => hjaelp() };
+const VIS = { dagens: () => dagens(), register, rang: () => rangliste(), sammen: () => sammen(valgt || undefined), maal: () => maal(), her: () => herSkift(), klassikere, quiz: quizMenu, senest, del: () => delVindue(), flagtavle, tavle: () => tavle(), jorden: () => jorden(), rejser: () => opdagelser(), krig: () => krige(), erhverv: () => erhverv(), park: () => nationalparker(), dyr: () => dyreliv(), mine: minePanel, data, meld: () => meld(), hjaelp: () => hjaelp() };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-vis],[data-land],[data-sted],[data-arv],[data-park],[data-r]'); if (!$('#lagboks').contains(e.target)) $('#lagboks').open = false; if (!b || !D) return;
   if (b.dataset.vis) { if (visning === b.dataset.vis && b.closest('#menu')) luk(); else VIS[b.dataset.vis](); } else if (b.dataset.land) land(b.dataset.land); else if (b.dataset.sted) sted(+b.dataset.sted); else if (b.dataset.arv) visArv(+b.dataset.arv, true); else if (b.dataset.park) visPark(+b.dataset.park, true); else aabn(reg[+b.dataset.r]);
@@ -57,7 +57,7 @@ document.addEventListener('keydown', e => {
     const svar = api('start'); svar.catch(() => {}); const k = await Kort.hent(); L = k.lande; S = k.steder;
     // Kortet skal kunne bruges, selv om serveren er langsom eller ikke svarer.
     const d = await Promise.race([svar.catch(() => null), new Promise(r => setTimeout(r, 5000, null))]);
-    if (d) startGem(d); D = AtlasSprog.stat(d || startUden()); arv = await Promise.race([api('arv').catch(() => []), ...(d ? [] : [new Promise(r => setTimeout(r, 2000, []))])]); Kort.arv(arv); parkSaml([]); bygRegister(); parkHent(); if (!d) { svar.then(startNaa).catch(() => {}); startIgen(); }
+    if (d) startGem(d); D = AtlasSprog.stat(d || startUden()); document.body.classList.toggle('ingenmeld', D.indberet === false); arv = await Promise.race([api('arv').catch(() => []), ...(d ? [] : [new Promise(r => setTimeout(r, 2000, []))])]); Kort.arv(arv); parkSaml([]); bygRegister(); parkHent(); if (!d) { svar.then(startNaa).catch(() => {}); startIgen(); }
     $('#kvalg').value = husk.klima === 'plante' ? 'plante' : 'klima'; if (husk.stroem) { strPaa = true; $('#stroem').setAttribute('aria-pressed', true); Kort.stroem({ l: KLASSISK.STROEM, valgt: null }); } temaListe(husk.tema); $('#del').innerHTML = AtlasSprog.html('<option value="">Hele verden</option>') + Object.keys(DELE).map(q => AtlasSprog.skabelon`<option value="${esc(q)}">${esc(AtlasSprog.tekst(q))}</option>`).join('');
     globus(!!husk.globus); if (Kort.lag.dag) dag(true); stil(husk.stil === 'historisk' ? 'fysisk' : husk.stil || 'fysisk'); rolig();
     mKlar().catch(() => {}); const klar = byer(niv); if (/^#(sted=|.*&n=)/.test(location.hash)) await klar;

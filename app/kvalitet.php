@@ -3,6 +3,7 @@
 // Kvalitetskontrollen: server, filer, kilder og tal. Bruges af kvalitet.php og af test/kilder-test.php.
 declare(strict_types=1);
 require_once __DIR__ . '/kerne.php';
+require_once __DIR__ . '/indberet.php';
 
 final class Kvalitet
 {
@@ -30,7 +31,7 @@ final class Kvalitet
     /** Alle kontroller: [id, gruppe, navn]. */
     public static function plan(): array
     {
-        $p = [['server', 'server', 'Serverens udvidelser'], ['skriv', 'server', 'Databasen kan læses og skrives'], ['indstil', 'server', 'Dine indstillinger'],
+        $p = [['server', 'server', 'Serverens udvidelser'], ['skriv', 'server', 'Databasen kan læses og skrives'], ['indstil', 'server', 'Dine indstillinger'], ['meldt', 'server', 'Fejl meldt af brugerne'],
             ['filer', 'filer', 'Alle filer er kommet med'], ['kort', 'filer', 'Kort og flag passer sammen'], ['sprog', 'filer', 'Oversættelsen er hel']];
         foreach (Atlas::kilder() as $k) $p[] = ['hent:' . $k['id'], 'data', $k['navn']];
         foreach (['historik' => 'Verdensbanken, kurver', 'wiki' => 'Wikipedia', 'by' => 'Wikidata, byer', 'vejr' => 'Open-Meteo, vejr', 'klima' => 'Open-Meteo, klima', 'hoejde' => 'OpenTopoData, højder', 'naerved' => 'Wikipedia, steder i nærheden',
@@ -46,7 +47,7 @@ final class Kvalitet
             if ($a === 'hent') return self::hentet($b);
             if ($a === 'live') { Atlas::$proev = true; try { return self::live($b); } finally { Atlas::$proev = false; } }
             if ($a === 'tal') return self::tallene($b);
-            if (in_array($a, ['server', 'skriv', 'indstil', 'filer', 'kort', 'sprog'], true)) return self::$a();
+            if (in_array($a, ['server', 'skriv', 'indstil', 'meldt', 'filer', 'kort', 'sprog'], true)) return self::$a();
         } catch (Throwable $e) {
             return self::r('fejl', 'Fejl: {0}', [$e->getMessage()]);
         }
@@ -99,7 +100,7 @@ final class Kvalitet
                 $n = $m === '' ? $f : "$m/$f";
                 if (is_dir("$rod/$n")) { if ($m !== '' || in_array($f, ['app', 'assets', 'data', 'flag', 'kort', 'sprog', 'test'], true)) $gaa($n); continue; }
                 if (in_array($n, ['app/config.php', 'app/config.lokal.php', 'app/filer.json'], true) || (strpos($n, 'data/') === 0 && $n !== 'data/.htaccess')) continue;
-                if ($m === '' && !in_array($f, ['index.php', 'api.php', 'sw.php', 'tjek.php', 'kvalitet.php', 'LICENSE', 'LAES-MIG.txt', 'THIRD-PARTY-LICENSES.md', 'KVALITET.md'], true)) continue;
+                if ($m === '' && !in_array($f, ['index.php', 'api.php', 'sw.php', 'tjek.php', 'kvalitet.php', 'indberetninger.php', 'LICENSE', 'LAES-MIG.txt', 'THIRD-PARTY-LICENSES.md', 'KVALITET.md'], true)) continue;
                 $t = (string)file_get_contents("$rod/$n");
                 if (!preg_match('~\.(png|jpg)$~', $n)) $t = str_replace("\r\n", "\n", $t);
                 $ud[$n] = substr(sha1($t), 0, 16);
@@ -108,6 +109,13 @@ final class Kvalitet
         $gaa('');
         ksort($ud);
         return $ud;
+    }
+
+    private static function meldt(): array
+    {
+        if (!Atlas::cfg('indberet')) return self::r('ok', 'Fejlrapportering er slået fra.');
+        $n = Indberet::nye();
+        return $n ? self::r('info', '{0} nye venter på indberetninger.php.', [$n]) : self::r('ok', 'Der er ingen nye.');
     }
 
     private static function filer(): array

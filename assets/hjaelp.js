@@ -443,6 +443,16 @@ Grænserne følger Natural Earth. Omstridte områder kan se anderledes ud i andr
 * Enter|Slår stedet midt på kortet op
 * + og -|Zoomer ind og ud
 Bogstaverne bruges uden Ctrl, fordi browseren selv bruger fx Ctrl+N og Ctrl+T.`],
+['Rapportér en fejl', `
+Finder du noget, der ikke passer, kan du sige det direkte fra atlasset. Tryk på Rapportér en fejl nederst på kortet eller under et opslag. Den findes også i menuen Værktøj.
+- Vælg, om det er et stednavn, landeoplysninger, historie, forældede data, oversættelse, en kortgrænse eller noget, der mangler.
+- Skriv, hvad der er forkert, og gerne hvor det rigtige står.
+- Atlasset sender selv det kort med, du ser. Zoom ind på stedet først, hvis fejlen er på kortet.
+## Hvad bliver sendt?
+Det, du skriver, kortet på skærmen, sproget og atlassets version. Dine egne steder kommer ikke med. Skriver du en e-mailadresse, bruges den kun til at svare dig.
+Din internetadresse gemmes ikke. Serveren laver den om til en kode, så ingen kan sende hundredvis på en gang, og koden slettes igen.
+## Har du selv sat atlasset op?
+Åbn Værktøj, Data, Indberetninger. Dér kan du se kortet, som brugeren så det, og sætte fejlen til rettet eller afvist. Siden er kun åben fra dit eget netværk eller med det samme kodeord som kvalitetskontrollen.`],
 ['Kvalitetskontrol', `
 Atlasset kan kontrollere sig selv.
 - Vælg Data i menuen Værktøj, og klik på Kvalitetskontrol.

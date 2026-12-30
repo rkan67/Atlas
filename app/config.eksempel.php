@@ -10,6 +10,9 @@ return [
     // Adresse, hvor andre kan hente kildekoden (AGPL 3.0). Vises under Data, Om Atlas:
     'kildekode' => '',
 
-    // Kvalitetskontrollen (kvalitet.php) er kun åben fra dit eget netværk. Skriv et langt kodeord her, hvis du vil bruge den udefra:
+    // Kvalitetskontrollen (kvalitet.php) og indberetningerne er kun åbne fra dit eget netværk. Skriv et langt kodeord her, hvis du vil bruge den udefra:
     'kvalitet' => '',
+
+    // Skriv false, hvis brugerne ikke skal kunne rapportere fejl. De læses i indberetninger.php:
+    'indberet' => true,
 ];

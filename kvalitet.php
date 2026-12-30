@@ -52,7 +52,7 @@ details{font-size:14.5px}summary{cursor:pointer;color:#1f477a}pre{white-space:pr
 </style>
 </head>
 <body>
-<header><h1><?= $t('Kvalitetskontrol') ?></h1><a href="./"><?= $t('Tilbage til atlasset') ?></a></header>
+<header><h1><?= $t('Kvalitetskontrol') ?></h1><a href="./"><?= $t('Tilbage til atlasset') ?></a> · <a href="indberetninger.php"><?= $t('Indberetninger') ?></a></header>
 <main>
 <p><?= $t('Kontrollen gennemgår serveren, filerne, kilderne på nettet, tallene og alle atlassets sider på hvert sprog. Den tager et par minutter, og du kan lave noget andet imens, men lad fanen være synlig.') ?></p>
 <div id="valg"><label><input type="checkbox" value="server,filer" checked><?= $t('Server og filer') ?></label><label><input type="checkbox" value="data,kilder" checked><?= $t('Kilder på nettet') ?></label><label><input type="checkbox" value="tal" checked><?= $t('Tallene') ?></label><label><input type="checkbox" value="side" checked><?= $t('Alle sider') ?></label></div>

@@ -7,6 +7,7 @@ $php = escapeshellarg(PHP_BINARY);
 foreach (array_merge(glob('*.php'), glob('app/*.php'), glob('test/*.php')) as $f) { exec("$php -l " . escapeshellarg($f) . ' 2>&1', $u, $kode); if ($kode) { $fejl[] = $f; echo "FEJL  $f\n"; } }
 echo "OK    PHP-syntaks er set efter\n";
 $koer('Kvalitetstest', "$php test/kvalitet-test.php");
+$koer('Indberetningstest', "$php test/indberet-test.php");
 $koer('Opslagstest', "$php test/opslag-test.php");
 exec('node --version 2>&1', $u, $node);
 if ($node) echo "–     Node.js er ikke installeret, så JavaScript-testene er sprunget over. Hent det på nodejs.org.\n";
