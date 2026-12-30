@@ -69,6 +69,7 @@
     await proev('side-parker', 'Nationalparker og verdensarv', [...hver(E('parker.map((q,i)=>i)').slice(0, 158), 8), ...hver(E('parker.map((q,i)=>i)').slice(158), 400)].map(i => [String(E(`parker[${i}].en`)), `visPark(${i},false)`]).concat(hver(E('arv.map((q,i)=>i)'), 130).map(i => [String(E(`arvNavn(arv[${i}])`)), `visArv(${i},false)`])), 120);
     await proev('side-dyr', 'Dyrene', E("DYR.D.map(d=>d.id)").map(k => [k, `dyreliv(${J(k)},null,false)`]).concat(E("DYR.R.map(d=>d.id)").map(k => [k, `dyreliv(null,${J(k)},false)`])), 60);
     await proev('side-erhverv', 'Erhvervskortet', E("ERHVERV.T.map(d=>d.id)").map(k => [k, `erhverv(${J(k)})`]), 60);
+    await proev('side-ordbog', 'Fagordbog', E("ORDBOG.O.map(o=>o.id)").map(k => [k, `begreb(${J(k)},false)`]).concat([['tavle', 'landskabet()']]), 30);
     await proev('side-krig', 'Felttog og rejser', E("KRIGE.flatMap((k,i)=>[[k.id,i,null],...k.f.map((_,n)=>[k.id+' '+(n+1),i,n])])").map(([n, i, m]) => [n, `krige(${i},${m},false)`]).concat(E('REJSER.map((r,i)=>[r.n,i])').map(([n, i]) => [n, `opdagelser(${i})`])), 90);
     await proev('side-hjaelp', 'Hjælp', E('HJAELP.map((h,i)=>[h[0],i])').map(([n, i]) => [n, `hjaelp(${i})`]), 30);
     E("luk();stil('historisk')"); const vh = async () => { for (let t = 0; t < 150 && !E('!!(hi&&hi.fs)'); t++) await sov(100); }; await vh();
@@ -84,7 +85,7 @@
     koerer = true; res = []; $('#ud').replaceChildren(); $('#dom').hidden = $('#kopi').hidden = $('#gem').hidden = true; $('#frem').hidden = false; $('#frem').removeAttribute('value'); $('#start').textContent = T('Stop'); window.KVALITET = null; let af = '';
     const med = new Set([...document.querySelectorAll('#valg input:checked')].flatMap(i => i.value.split(','))); let gemt = null, kage = null;
     try {
-      info = await kald('plan'); const p = info.plan.filter(q => med.has(q[1])), k = p.map(([id, g, n]) => ny(id, g, n)); $('#frem').max = k.length + (med.has('side') ? SPROGLISTE.length * 14 : 0); $('#frem').value = 0;
+      info = await kald('plan'); const p = info.plan.filter(q => med.has(q[1])), k = p.map(([id, g, n]) => ny(id, g, n)); $('#frem').max = k.length + (med.has('side') ? SPROGLISTE.length * 15 : 0); $('#frem').value = 0;
       if (med.has('server')) await spaerret();
       for (const q of k) { if (!koerer) break; $('#nu').textContent = `${GR[q.g]}: ${q.n}`; try { const r = await kald(q.id); q.r = r; } catch (e) { if (e.stop) throw e; q.r = { trin: 'fejl', tekst: 'Fejl: {0}', v: [e.message] }; } tegnGruppe(q.g); $('#frem').value++; }
       if (med.has('side') && koerer) {

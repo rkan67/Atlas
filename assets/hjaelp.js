@@ -356,6 +356,16 @@ Ranglisten svarer til tabellerne "Verdens største lande" og "Flest indbyggere" 
 - Kun selvstændige stater udelader områder som Grønland og Puerto Rico.
 - Klik på et land for at vise det.
 - Kopiér listen lægger den i udklipsholderen, klar til at sætte ind i et regneark.`],
+['Fagordbog', `
+Hvad er et delta, en moræne eller en monsun? Ordbogen forklarer 190 geografiske begreber i få linjer.
+- Vælg Fagordbog i menuen Find, eller skriv begrebet i søgefeltet øverst.
+- Søg i ordbogen, eller vælg et emne, for eksempel Kyst og hav.
+- Mange begreber har et rigtigt eksempel. Kortet flyver selv derhen, og knapperne viser flere eksempler.
+- Se også fører videre til beslægtede begreber, og pilene bladrer i ordbogen.
+## Landskabets former
+Tavlen er en tegning af et opdigtet landskab. Klik på et navn for at læse om det, og se derefter et rigtigt eksempel på kortet. Den findes også under Klassikere.
+## Om teksterne
+Forklaringerne er skrevet til atlasset og er korte. Nogle begreber bruges lidt forskelligt fra bog til bog.`],
 ['Navneregister', `
 Som registret bagerst i det gamle atlas: lande, byer, floder, søer, have, bjerge, ørkener, øer og verdensarv i alfabetisk orden.
 - Åbn med Register i menuen eller tasten N.

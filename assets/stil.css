@@ -101,6 +101,12 @@ header nav{min-width:0;overflow-x:auto}
 .jord>p{max-width:78ch}.jp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 20px;margin-top:10px}.jp section{display:flex;flex-direction:column}.jp svg{width:100%;border-radius:6px;display:block}.jp h4{margin:9px 0 3px;font-size:16px}.jp p{margin:0 0 6px}.jp .knap{margin-top:auto;align-self:flex-start}
 @media(max-width:760px){.jg{grid-template-columns:1fr}.jg svg{max-height:none}.jg svg text{font-size:19px}.jg svg .n{font-size:22px}.jd{grid-template-columns:1fr}}
 
+/* Fagordbog */
+.obs{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}.obn{display:flex;justify-content:space-between;gap:16px;margin-top:26px;padding-top:12px;border-top:1px solid #edf0f2}.obn .link:last-child{text-align:right}#indhold [data-oe][aria-pressed=true]{background:var(--bla);border-color:var(--bla);color:#fff}
+.lfr{overflow-x:auto}.lfr svg{overflow:hidden;display:block;width:100%;max-width:1180px;height:auto;max-height:calc(100dvh - 300px);min-height:300px;margin:0 auto;border-radius:6px}.land1>p{margin:0 0 10px}#lfi{min-height:118px;max-width:78ch}#lfi h3{margin-top:12px}#lfi p{margin:0}#lfi .knapper{margin:10px 0 0}
+.lf{cursor:pointer;outline:none}.lf rect{fill:rgba(255,255,255,.86);stroke:#9fb0c0;stroke-width:.8}.lf text{font:700 14px Georgia,serif;fill:#1e4678;text-anchor:middle}.lf:hover rect,.lf:focus-visible rect{fill:#fff;stroke:#1e4678;stroke-width:2}.lf.valgt rect{fill:#1e4678}.lf.valgt text{fill:#fff}
+@media(max-width:760px){.lfr svg{width:820px;max-height:none}}
+
 /* Rapportér en fejl */
 .meldk{border:0;background:none;padding:2px 4px;font-size:12.5px;color:#3d4851;text-decoration:underline;text-decoration-color:#a9bdd2;text-underline-offset:3px;white-space:nowrap}.meldk:hover{color:var(--bla);text-decoration-color:currentColor}
 #pfod{border-top:1px solid #edf0f2;padding:3px 16px;text-align:right;flex:none}main:has(#panel:not([hidden])) #fod .meldk,.ingenmeld .meldk,.ingenmeld [data-vis=meld],.ingenmeld #pfod{display:none!important}

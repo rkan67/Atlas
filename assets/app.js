@@ -4,7 +4,7 @@
 'use strict';
 
 // ================================================= hændelser
-const VIS = { dagens: () => dagens(), register, rang: () => rangliste(), sammen: () => sammen(valgt || undefined), maal: () => maal(), her: () => herSkift(), klassikere, quiz: quizMenu, senest, del: () => delVindue(), flagtavle, tavle: () => tavle(), jorden: () => jorden(), rejser: () => opdagelser(), krig: () => krige(), erhverv: () => erhverv(), park: () => nationalparker(), dyr: () => dyreliv(), mine: minePanel, data, meld: () => meld(), hjaelp: () => hjaelp() };
+const VIS = { dagens: () => dagens(), register, rang: () => rangliste(), sammen: () => sammen(valgt || undefined), maal: () => maal(), her: () => herSkift(), klassikere, quiz: quizMenu, senest, del: () => delVindue(), flagtavle, tavle: () => tavle(), jorden: () => jorden(), rejser: () => opdagelser(), krig: () => krige(), erhverv: () => erhverv(), park: () => nationalparker(), dyr: () => dyreliv(), mine: minePanel, data, meld: () => meld(), ordbog: () => ordbog(), hjaelp: () => hjaelp() };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-vis],[data-land],[data-sted],[data-arv],[data-park],[data-r]'); if (!$('#lagboks').contains(e.target)) $('#lagboks').open = false; if (!b || !D) return;
   if (b.dataset.vis) { if (visning === b.dataset.vis && b.closest('#menu')) luk(); else VIS[b.dataset.vis](); } else if (b.dataset.land) land(b.dataset.land); else if (b.dataset.sted) sted(+b.dataset.sted); else if (b.dataset.arv) visArv(+b.dataset.arv, true); else if (b.dataset.park) visPark(+b.dataset.park, true); else aabn(reg[+b.dataset.r]);

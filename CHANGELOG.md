@@ -1,5 +1,10 @@
 # Ændringer / Changelog
 
+## 1.23.0 (2026-12-30)
+
+- New: a glossary of 190 geographical terms in Danish and English, grouped by topic, with cross-references and real examples on the map. The terms can also be found with the search box and shared with a link.
+- New: Landforms, a drawing of an imaginary landscape with 26 clickable terms.
+
 ## 1.22.1 (2026-12-30)
 
 - Security: `kvalitet.php` and `indberetninger.php` now always require the password set at `kvalitet` in `app/config.php`. Without a password they are only open on the server itself (localhost), no longer to the whole local network.
