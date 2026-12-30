@@ -1,5 +1,15 @@
 # Ændringer / Changelog
 
+## 1.20.0 (2026-12-30)
+- Dyrenes udbredelse: 73 dyr med udbredelseskort, jordens store dyreregioner, Wallacelinjen, tidligere udbredelse og trækruter. Find det i menuen Oplev.
+- Observationer af dyrene kan hentes fra GBIF. Billeder og truethed kommer fra Wikidata.
+- Dyrene står i landeopslaget, under Hvad er her?, i søgningen og i Senest besøgte og kan deles som link.
+
+## 1.19.0 (2026-12-29)
+- Nationalparker og naturreservater: 158 udvalgte steder med symbol for landskabet og en kort tekst, blandt andet alle fem danske nationalparker. Find dem i menuen Oplev.
+- Resten af verdens nationalparker hentes fra Wikidata en gang om måneden og vises som grønne prikker.
+- Parkerne kan slås til under Lag og står i landeopslaget, under Hvad er her?, i søgningen og i Senest besøgte. De kan deles som link.
+
 ## 1.18.0 (2026-12-28)
 - Erhvervskort med 43 varer og industrier og knap 400 steder, vist med symboler som i skoleatlasset. Klik på en vare for at se, hvor den kommer fra, og hvilke lande der er store producenter. Tast 9.
 - Landeopslaget viser fordelingen af beskæftigede på landbrug, industri og service og landets symboler på erhvervskortet.

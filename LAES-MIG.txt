@@ -1,4 +1,4 @@
-ATLAS – webudgave 1.18.0
+ATLAS – webudgave 1.20.0
 Copyright © Rasmus Andersen
 
 SÅDAN KOMMER DU I GANG
@@ -66,11 +66,14 @@ Timezone Boundary Builder og OpenStreetMap-bidragydere (ODbL): tidszoner
 Hugo Ahlenius, Nordpil og Peter Bird (ODC-By): pladegrænser
 world-countries (ODbL): grunddata om lande
 flag-icons (MIT): flag
+Fluent Emoji, Microsoft (MIT), og Game Icons, game-icons.net (CC BY 3.0): dyresymboler i assets/dyr.js
+  Ændret: farver fjernet og størrelse tilpasset.
 d3-geo og topojson-client (ISC): kortprojektioner, assets/geo.js
 Mozilla CA-certifikater (MPL 2.0): app/cacert.pem
 Hentes undervejs: Verdensbanken (CC BY 4.0), Wikidata (CC0), Wikipedia (CC BY-SA 4.0),
 Open-Meteo (CC BY 4.0), ExchangeRate-API, Mapzen Terrain Tiles via OpenTopoData: højde og havdybde, NOAA GFS via PacIOOS, University of Hawaii: vejrkort,
 USGS (public domain): jordskælv,
+GBIF.org (CC0, CC BY og CC BY-NC): hvor dyrene er set,
 Smithsonian Global Volcanism Program: vulkaner, NASA EONET: igangværende udbrud
 
 SPROG

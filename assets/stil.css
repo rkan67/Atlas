@@ -130,3 +130,9 @@ header nav{min-width:0;overflow-x:auto}
 .eik{width:28px;height:28px;flex:none}.eh{display:flex;gap:11px;align-items:center}.eh .eik{width:36px;height:36px}.eg{display:flex;gap:9px;align-items:center;margin:16px 0 7px;color:var(--bla);font-family:Georgia,serif;font-size:16.5px}
 .evare{display:grid;grid-template-columns:1fr 1fr;gap:5px}.evare button{display:flex;gap:9px;align-items:center;padding:5px 7px;border:1px solid transparent;border-radius:6px;background:none;color:var(--blaek);text-align:left;font-size:14.5px;line-height:1.2}.evare button:hover{background:var(--lys);border-color:#cdd6df}
 .ebar{display:flex;height:14px;border-radius:3px;overflow:hidden}.ebar i{display:block;border-right:1.5px solid #fff}.eforkl{display:flex;flex-wrap:wrap;gap:4px 16px;margin:7px 0 12px}.liste .rk[aria-current=true]{background:var(--lys)}
+
+/* Nationalparker */
+.liste button.rk.prk{grid-template-columns:26px 1fr auto;align-items:center}.prk .eik{width:24px;height:24px}.prk small{max-width:150px;text-align:right}.evare button[aria-pressed=true]{background:var(--lys);border-color:var(--bla)}.psort{display:block;margin:16px 0 0}
+
+/* Dyrenes udbredelse */
+.dreg{font:inherit;color:inherit}.dfork{list-style:none;margin:10px 0;padding:0}.dfork li{margin:3px 0}.farve.skra{background:repeating-linear-gradient(135deg,#e9d9c3 0 3px,#a8713f 3px 4.5px)}.farve.pil{background:#8d2c22;height:4px;vertical-align:middle}.dset{font:inherit;color:inherit;margin:12px 0 4px}#dsett:empty{display:none}

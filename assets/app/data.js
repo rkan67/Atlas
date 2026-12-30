@@ -14,7 +14,7 @@ async function opdater(tving) {
     try { const r = await api('opdater', { k: a[i].id, ...(tving ? { tving: 1 } : {}) }, true); Object.assign(D.kilder.find(k => k.id === r.id), AtlasSprog.kilde({ ...r })); if (r.fejl) ko = r.fejl.startsWith('Ingen forbindelse') ? ko + 1 : 0; else { ny++; ko = 0; } } catch (e) { D.kilder.find(k => k.id === a[i].id).fejl = e.message; ko++; }
     if (visning === 'data') data(); if (ko >= 3) break;
   }
-  if (ny) { try { const d = await api('start'); D = AtlasSprog.stat(d); arv = await api('arv'); Kort.arv(arv); bygRegister(); stil(Kort.v.stil); if (visning === 'land' && valgt && ind.scrollTop < 60) land(valgt, false); if (Kort.lag.arv) Kort.bestil(); } catch {} }
+  if (ny) { try { const d = await api('start'); D = AtlasSprog.stat(d); arv = await api('arv'); Kort.arv(arv); bygRegister(); parkHent(); stil(Kort.v.stil); if (visning === 'land' && valgt && ind.scrollTop < 60) land(valgt, false); if (Kort.lag.arv) Kort.bestil(); } catch {} }
   koerer = false; rolig(); if (visning === 'data') data();
 }
 function data() {
@@ -44,7 +44,7 @@ function startUden() {
   const ok = g && g.v === window.VERSION && g.d && g.d.def && g.d.tal; return { ...(ok ? g.d : Regn.grunddata(L)), version: window.VERSION, uden: ok ? g.t : 1 };
 }
 async function startNaa(d) {               // serveren svarer igen
-  if (!D.uden) return; startGem(d); D = AtlasSprog.stat(d); arv = await api('arv').catch(() => []); Kort.arv(arv); bygRegister(); const t = $('#tema').value; temaListe(t); if (Kort.v.stil === 'tema') stil('tema'); rolig();
+  if (!D.uden) return; startGem(d); D = AtlasSprog.stat(d); arv = await api('arv').catch(() => []); Kort.arv(arv); bygRegister(); parkHent(); const t = $('#tema').value; temaListe(t); if (Kort.v.stil === 'tema') stil('tema'); rolig();
   if (visning === 'data') data(); else if (visning === 'land' && valgt && ind.scrollTop < 60) land(valgt, false); opdater(false);
 }
 const startProev = () => api('start').then(startNaa);

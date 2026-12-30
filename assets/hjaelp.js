@@ -108,6 +108,24 @@ Som i skoleatlasset viser symbolerne, hvor verdens varer kommer fra: landbrug, f
 I landeopslaget viser Erhverv, hvor mange der arbejder i landbrug, industri og service, og hvilke symboler landet har på kortet.
 ## Om kortet
 Kortet er tegnet til atlasset og viser vigtige områder, ikke alle. Beskæftigelsen kommer fra Verdensbanken og opdateres sammen med de andre tal.`],
+['Dyrenes udbredelse', `
+Kortet viser, hvor 73 udvalgte dyr lever, og hvordan jorden er delt i store dyreregioner.
+- Vælg Dyrenes udbredelse i menuen Oplev, og klik på et dyr på kortet eller i listen.
+- Klik på navnet på en region for at læse om den og se dens dyr.
+- Skravering viser, hvor dyret levede før, og pile viser trækruter.
+- Slå Vis, hvor dyret er set til for at hente rigtige observationer fra GBIF, den internationale database over jordens arter.
+Dyrene står også i landeopslaget, under Hvad er her? og i søgningen.
+## Om kortet
+Udbredelsen er tegnet til atlasset og stærkt forenklet. Dyrene lever ikke overalt i det farvede område. Billeder og truethed hentes fra Wikidata en gang om måneden.`],
+['Nationalparker', `
+Verdens fredede natur på kortet: ørkener, regnskove, koralrev, vulkaner og Danmarks egne fem nationalparker.
+- Vælg Nationalparker i menuen Oplev. Du kan også slå dem til under Lag, så de bliver stående på kortet.
+- Et symbol viser landskabet på de udvalgte steder. Zoom ind for at se flere.
+- De grønne prikker er resten af verdens nationalparker.
+- Klik på en landskabstype for kun at se den, og ordn listen efter verdensdel, størrelse eller alder.
+Nationalparkerne kan også findes med søgefeltet, og de står i landeopslaget og under Hvad er her?
+## Om kortet
+Teksterne om de udvalgte steder er skrevet til atlasset. Resten hentes fra Wikidata en gang om måneden, og der kan være fejl og huller. Et sted vises som et punkt midt i området. Grænserne er ikke med, fordi den store verdensdatabase over dem ikke må deles frit.`],
 ['Felttog og fronter', `
 Historiske kort i skoleatlassets stil. De viser, hvordan landskab, afstande og floder var med til at forme historien.
 - Vælg Felttog og fronter i menuen Oplev, eller brug tasten A.

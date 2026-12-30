@@ -13,6 +13,8 @@ return [
         'wb'       => 7 * 86400,         // Verdensbanken
         'wd'       => 3 * 86400,         // Wikidata (statsoverhoved, regering m.m.)
         'arv'      => 7 * 86400,         // UNESCO's verdensarv
+        'park'     => 30 * 86400,        // verdens nationalparker
+        'dyr'      => 30 * 86400,        // billeder og truethed for dyrene på dyrekortet, og hvor de er set
         'by'       => 30 * 86400,        // byfakta
         'kurs'     => 86400,             // valutakurser
         'wiki'     => 14 * 86400,        // Wikipedia-tekster
@@ -27,6 +29,7 @@ return [
     'adresser' => [
         'wb'   => 'https://api.worldbank.org/v2',
         'wd'   => 'https://query.wikidata.org/sparql',
+        'gbif' => 'https://api.gbif.org',
         'kurs' => 'https://open.er-api.com/v6/latest/DKK',
         'wiki' => 'https://%s.wikipedia.org/w/api.php',
         'hoejde' => 'https://api.opentopodata.org/v1/mapzen',

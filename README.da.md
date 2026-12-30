@@ -12,6 +12,8 @@ Det gode gamle skoleatlas som hjemmeside, med oplysninger, der holder sig selv o
 - Opslag om lande og byer med tal, vejr, klimadiagram og tekst fra Wikipedia
 - 52 historiske kort fra 10.000 f.Kr. til 2010
 - Dag og nat, vejrkort, tidszoner, havstrømme, jordskælv og vulkaner
+- Dyrenes udbredelse: 73 dyr, dyreregioner, trækruter og observationer fra GBIF
+- Nationalparker og naturreservater: udvalgte steder med tekst, resten af verdens nationalparker fra Wikidata
 - Erhvervskort: landbrug, fiskeri, energi, råstoffer og industri med skoleatlassets symboler
 - Felttog og fronter: fem historiske kort i skoleatlassets stil, fra Napoleon i Rusland til Elben 1945
 - Geografisk quiz: find lande og byer på et kort uden navne, og gæt hovedstæder og flag
@@ -28,6 +30,7 @@ Det gode gamle skoleatlas som hjemmeside, med oplysninger, der holder sig selv o
 | ![Opdagelsesrejser](docs/da-rejser.jpg) | ![Bjerge og floder](docs/da-bjerge.jpg) |
 | ![Jordens opbygning](docs/da-jorden.jpg) | ![Geografisk quiz](docs/da-quiz.jpg) |
 | ![Felttog og fronter](docs/da-fronter.jpg) | ![Erhvervskort](docs/da-erhverv.jpg) |
+| ![Nationalparker](docs/da-parker.jpg) | ![Dyrenes udbredelse](docs/da-dyr.jpg) |
 
 ## Krav
 

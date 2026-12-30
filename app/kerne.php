@@ -174,6 +174,8 @@ final class Atlas
         foreach (self::TAL as $kode => $t) if ($kode !== self::FAST) $til('wb:' . $kode, $t[0], 'Verdensbanken', $a['wb']);
         foreach (self::FAKTA as $kode => $t) $til('wd:' . $kode, $t[0], 'Wikidata', $a['wd']);
         $til('arv', 'UNESCO’s verdensarv', 'Wikidata', $a['arv']);
+        $til('park', 'Verdens nationalparker', 'Wikidata', $a['park']);
+        $til('dyr', 'Dyrene: billeder og truethed', 'Wikidata', $a['dyr']);
         $til('kurs', 'Valutakurser', 'ExchangeRate-API', $a['kurs']);
         return $ud;
     }
@@ -190,7 +192,7 @@ final class Atlas
         $db->prepare('INSERT INTO kilder(id, forsoeg) VALUES(?, ?) ON CONFLICT(id) DO UPDATE SET forsoeg = excluded.forsoeg')->execute([$id, time()]);
         try {
             [$type, $kode] = explode(':', $id . ':');
-            $antal = $type === 'wb' ? self::hentTal($kode) : ($type === 'wd' ? self::hentFakta($kode) : ($type === 'arv' ? self::hentArv() : self::hentKurser()));
+            $antal = $type === 'wb' ? self::hentTal($kode) : ($type === 'wd' ? self::hentFakta($kode) : ($type === 'arv' ? self::hentArv() : ($type === 'park' ? self::hentParker() : ($type === 'dyr' ? self::hentDyr() : self::hentKurser()))));
             $db->prepare("UPDATE kilder SET hentet = ?, antal = ?, fejl = '' WHERE id = ?")->execute([time(), $antal, $id]);
         } catch (Throwable $e) {
             if ($db->inTransaction()) $db->rollBack();
@@ -346,6 +348,117 @@ final class Atlas
     {
         $j = self::db()->query("SELECT data FROM lager WHERE noegle = 'arv'")->fetchColumn();
         return $j ? json_decode($j, true) : [];
+    }
+
+    /** Verdens nationalparker. Hver park gemmes som [Wikidata-nummer, længde, bredde, dansk navn, engelsk navn, lande, oprettet, km², billede, dansk artikel]. */
+    private static function hentParker(): int
+    {
+        $rk = self::sparql('SELECT DISTINCT ?park ?pos ?da ?en ?mul ?iso ?aar ?m2 ?billede ?artikel WHERE {
+  ?park wdt:P31/wdt:P279* wd:Q46169 ; wdt:P625 ?pos .
+  FILTER NOT EXISTS { ?park wdt:P576 ?slut }
+  OPTIONAL { ?park rdfs:label ?da FILTER(LANG(?da) = "da") }
+  OPTIONAL { ?park rdfs:label ?en FILTER(LANG(?en) = "en") }
+  OPTIONAL { ?park rdfs:label ?mul FILTER(LANG(?mul) = "mul") }
+  OPTIONAL { ?park wdt:P17 ?land . ?land wdt:P298 ?iso }
+  OPTIONAL { ?park wdt:P571 ?start BIND(YEAR(?start) AS ?aar) }
+  OPTIONAL { ?park p:P2046 ?areal . ?areal a wikibase:BestRank ; psn:P2046/wikibase:quantityAmount ?m2 }
+  OPTIONAL { ?park wdt:P18 ?billede }
+  OPTIONAL { ?artikel schema:about ?park ; schema:isPartOf <https://da.wikipedia.org/> }
+}');
+        $ud = [];
+        foreach ($rk as $r) {
+            $q = basename($r['park']);
+            if (!preg_match('~^Q\d+$~', $q)) continue;
+            if (!isset($ud[$q])) {
+                if (!preg_match('~^Point\(([-\d.eE]+) ([-\d.eE]+)\)~i', $r['pos'], $m) || abs((float)$m[2]) > 90 || abs((float)$m[1]) > 180) continue;
+                $en = trim($r['en'] ?? $r['mul'] ?? '');
+                $da = trim($r['da'] ?? '');
+                if ($en === '' && $da === '') continue;
+                $ud[$q] = [$q, round((float)$m[1], 3), round((float)$m[2], 3), $da ?: $en, $en ?: $da, [], 0, 0, '', 0];
+            }
+            $s = &$ud[$q];
+            if (!empty($r['iso']) && !in_array($r['iso'], $s[5], true)) $s[5][] = $r['iso'];
+            $aar = (int)($r['aar'] ?? 0);
+            if ($aar >= 1700 && $aar <= (int)date('Y') && (!$s[6] || $aar < $s[6])) $s[6] = $aar;
+            $km = (float)($r['m2'] ?? 0) / 1e6;
+            if (!$s[7] && $km > 0 && $km < 3e6) $s[7] = $km < 10 ? round($km, 1) : (int)round($km);
+            if ($s[8] === '' && !empty($r['billede'])) $s[8] = basename($r['billede']);
+            if (!empty($r['artikel'])) $s[9] = 1;
+            unset($s);
+        }
+        if (count($ud) < 800) throw new RuntimeException('Svaret så forkert ud (kun ' . count($ud) . ' steder)');
+        self::db()->prepare('REPLACE INTO lager VALUES(?, ?, ?)')->execute(['parker', time(), json_encode(array_values($ud), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+        return count($ud);
+    }
+
+    public static function parker(): array
+    {
+        $j = self::db()->query("SELECT data FROM lager WHERE noegle = 'parker'")->fetchColumn();
+        return $j ? json_decode($j, true) : [];
+    }
+
+    /** Dyrene på dyrekortet: id => videnskabeligt navn, læst fra den fil, kortet selv bruger. */
+    private static function dyreliste(): array
+    {
+        preg_match_all('~"id":"([a-z]+)"[^{}]*?"la":"([A-Za-z ]+)"~', (string)file_get_contents(__DIR__ . '/../assets/dyr.js'), $m);
+        return array_combine($m[1], $m[2]);
+    }
+
+    /** Billede, truethed og dansk artikel. Gemmes som id => [Wikidata-nummer, billede, truethed, dansk artikel]. */
+    private static function hentDyr(): int
+    {
+        $navne = self::dyreliste();
+        $rk = self::sparql('SELECT DISTINCT ?navn ?dyr ?billede ?status ?artikel WHERE {
+  VALUES ?navn { ' . implode(' ', array_map(fn($n) => '"' . $n . '"', array_unique($navne))) . ' }
+  ?dyr wdt:P225 ?navn .
+  OPTIONAL { ?dyr wdt:P18 ?billede }
+  OPTIONAL { ?dyr wdt:P141 ?s . ?s rdfs:label ?status FILTER(LANG(?status) = "en") }
+  OPTIONAL { ?artikel schema:about ?dyr ; schema:isPartOf <https://da.wikipedia.org/> }
+}');
+        $trin = ['critically' => 'CR', 'near' => 'NT', 'least' => 'LC', 'vulnerable' => 'VU', 'extinct in the wild' => 'EW', 'endangered' => 'EN'];
+        $fund = [];
+        foreach ($rk as $r) {
+            $q = basename($r['dyr']);
+            if (!preg_match('~^Q\d+$~', $q)) continue;
+            $n = $r['navn'];
+            $billede = empty($r['billede']) ? '' : basename($r['billede']);
+            if (isset($fund[$n]) && ($fund[$n][0] !== $q ? $fund[$n][1] !== '' || $billede === '' : false)) continue;   // flere med samme navn: tag den med billede
+            if (!isset($fund[$n]) || $fund[$n][0] !== $q) $fund[$n] = [$q, $billede, '', 0];
+            $t = strtolower($r['status'] ?? '');
+            if ($fund[$n][2] === '') foreach ($trin as $ord => $k) if ($t !== '' && strpos($t, $ord) !== false) { $fund[$n][2] = $k; break; }
+            if (!empty($r['artikel'])) $fund[$n][3] = 1;
+        }
+        if (count($fund) < count($navne) / 2) throw new RuntimeException('Svaret så forkert ud (kun ' . count($fund) . ' steder)');
+        $ud = [];
+        foreach ($navne as $id => $n) if (isset($fund[$n])) $ud[$id] = $fund[$n];
+        self::db()->prepare('REPLACE INTO lager VALUES(?, ?, ?)')->execute(['dyr', time(), json_encode($ud, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
+        return count($ud);
+    }
+
+    public static function dyr(): array
+    {
+        $j = self::db()->query("SELECT data FROM lager WHERE noegle = 'dyr'")->fetchColumn();
+        return $j ? json_decode($j, true) : [];
+    }
+
+    /** Hvor et dyr er set siden 1970 ifølge GBIF: to små billeder, den vestlige og den østlige halvkugle. */
+    public static function dyrset(string $id): array
+    {
+        $navn = self::dyreliste()[$id] ?? null;
+        if ($navn === null) throw new InvalidArgumentException('Ukendt dyr');
+        return self::lager("dyrset:$id", self::cfg('alder')['dyr'], function () use ($navn) {
+            $adr = self::cfg('adresser')['gbif'];
+            $t = self::hent($adr . '/v1/species/match?' . http_build_query(['kingdom' => 'Animalia', 'name' => $navn]));
+            $nr = (int)($t['usageKey'] ?? 0);
+            if (!$nr || ($t['matchType'] ?? '') === 'HIGHERRANK') throw new RuntimeException('GBIF kender ikke dyret');
+            $b = [];
+            foreach ([0, 1] as $x) {
+                $p = self::hentTekst($adr . "/v2/map/occurrence/density/0/$x/0@1x.png?srs=EPSG:4326&style=classic.point&taxonKey=$nr&year=1970," . date('Y') . '&basisOfRecord=HUMAN_OBSERVATION&basisOfRecord=MACHINE_OBSERVATION&basisOfRecord=OBSERVATION');
+                if (strncmp($p, "\x89PNG", 4) !== 0) throw new RuntimeException('Kilden sendte et svar, der ikke kunne læses');
+                $b[] = base64_encode($p);
+            }
+            return ['nr' => $nr, 'b' => $b];
+        });
     }
 
     /** Byfakta fra Wikidata: find byen ud fra position og navn, og hent så detaljerne. */
