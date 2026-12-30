@@ -55,6 +55,7 @@ try {
         case 'naerved':  svar(Atlas::naerved(Atlas::sted(), $lang));
         case 'vejrkort': svar(Atlas::vejrkort((int)($_GET['n'] ?? 0)));
         case 'rejse':    svar(Atlas::rejse((string)($_GET['k'] ?? '')));
+        case 'alder':    svar(Atlas::alder((string)($_GET['land'] ?? '')));
         case 'historik': svar(Atlas::historik((string)($_GET['land'] ?? ''), (string)($_GET['k'] ?? '')));
         default:         svar(['fejl' => 'Ukendt forespørgsel'], 404);
     }

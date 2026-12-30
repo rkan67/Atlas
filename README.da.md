@@ -17,6 +17,7 @@ Det gode gamle skoleatlas som hjemmeside, med oplysninger, der holder sig selv o
 - Erhvervskort: landbrug, fiskeri, energi, råstoffer og industri med skoleatlassets symboler
 - Felttog og fronter: fem historiske kort i skoleatlassets stil, fra Napoleon i Rusland til Elben 1945
 - Geografisk quiz: find lande og byer på et kort uden navne, og gæt hovedstæder og flag
+- Kulturgeografi: befolkningspyramider siden 1960, verdens største byområder, migration og uddannelse
 - Fagordbog: 190 geografiske begreber med eksempler på kortet og en tegning af landskabets former
 - Jordens opbygning: lagene fra skorpe til kerne, og hvad der sker, når pladerne mødes
 - Flagtavle, bjerge og floder side om side, opdagelsesrejser og forsvarsalliancer
@@ -33,7 +34,7 @@ Det gode gamle skoleatlas som hjemmeside, med oplysninger, der holder sig selv o
 | ![Jordens opbygning](docs/da-jorden.jpg) | ![Geografisk quiz](docs/da-quiz.jpg) |
 | ![Felttog og fronter](docs/da-fronter.jpg) | ![Erhvervskort](docs/da-erhverv.jpg) |
 | ![Nationalparker](docs/da-parker.jpg) | ![Dyrenes udbredelse](docs/da-dyr.jpg) |
-| ![Landskabets former](docs/da-landskab.jpg) | |
+| ![Landskabets former](docs/da-landskab.jpg) | ![Verdens største byområder](docs/da-storbyer.jpg) |
 
 ## Krav
 

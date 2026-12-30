@@ -11,6 +11,9 @@ final class Kvalitet
     /** Lande, hvor Verdensbanken har lavet skønnet om, eller hvor flygtninge er vendt hjem. Tallene er fra december 2026 og afløser grundtallene fra 2019 i kontrollen. */
     const FOLKETAL = ['COD' => 112832473, 'ERI' => 3607003, 'GNQ' => 1938431, 'SOM' => 19654739, 'SYR' => 25731836, 'TCD' => 21003705, 'YEM' => 41773878];
 
+    /** Så mange lande skal der mindst være tal for. Resten af tallene skal dække 150. */
+    const DAEKNING = ['SI.POV.GINI' => 120, 'SE.ADT.LITR.ZS' => 130, 'SM.POP.RHCR.EA' => 130];
+
     /** Et svar: [ok|adv|fejl|info, tekst, værdier til {0}, {1} …, liste]. */
     private static function r(string $trin, string $tekst, array $v = [], array $liste = []): array
     {
@@ -25,9 +28,9 @@ final class Kvalitet
         $p = [['server', 'server', 'Serverens udvidelser'], ['skriv', 'server', 'Databasen kan læses og skrives'], ['indstil', 'server', 'Dine indstillinger'], ['kodeord', 'server', 'Kodeord til dine sider'], ['meldt', 'server', 'Fejl meldt af brugerne'],
             ['filer', 'filer', 'Alle filer er kommet med'], ['kort', 'filer', 'Kort og flag passer sammen'], ['sprog', 'filer', 'Oversættelsen er hel']];
         foreach (Atlas::kilder() as $k) $p[] = ['hent:' . $k['id'], 'data', $k['navn']];
-        foreach (['historik' => 'Verdensbanken, kurver', 'wiki' => 'Wikipedia', 'by' => 'Wikidata, byer', 'vejr' => 'Open-Meteo, vejr', 'klima' => 'Open-Meteo, klima', 'hoejde' => 'OpenTopoData, højder', 'naerved' => 'Wikipedia, steder i nærheden',
+        foreach (['historik' => 'Verdensbanken, kurver', 'alder' => 'Verdensbanken, aldersgrupper', 'wiki' => 'Wikipedia', 'by' => 'Wikidata, byer', 'vejr' => 'Open-Meteo, vejr', 'klima' => 'Open-Meteo, klima', 'hoejde' => 'OpenTopoData, højder', 'naerved' => 'Wikipedia, steder i nærheden',
             'vejrkort' => 'Vejrkortet', 'skaelv' => 'Jordskælv', 'vulkaner' => 'Vulkaner', 'udbrud' => 'Vulkanudbrud (NASA)', 'ugerapport' => 'Vulkanudbrud (Smithsonian)', 'dyrset' => 'GBIF, hvor dyrene er set'] as $id => $n) $p[] = ['live:' . $id, 'kilder', $n];
-        foreach (['grund' => 'Kendte tal', 'antal' => 'Dækning', 'omraade' => 'Usandsynlige tal', 'spring' => 'Folketal mod grundtallene', 'sum' => 'Summer', 'alder' => 'Tallenes alder', 'fakta' => 'Fakta om landene', 'arv' => 'Verdensarven', 'parker' => 'Nationalparkerne', 'dyr' => 'Dyrene'] as $id => $n) $p[] = ['tal:' . $id, 'tal', $n];
+        foreach (['grund' => 'Kendte tal', 'antal' => 'Dækning', 'omraade' => 'Usandsynlige tal', 'spring' => 'Folketal mod grundtallene', 'sum' => 'Summer', 'alder' => 'Tallenes alder', 'fakta' => 'Fakta om landene', 'uddannelse' => 'Uddannelse', 'storbyer' => 'Verdens største byområder', 'arv' => 'Verdensarven', 'parker' => 'Nationalparkerne', 'dyr' => 'Dyrene'] as $id => $n) $p[] = ['tal:' . $id, 'tal', $n];
         return $p;
     }
 
@@ -182,6 +185,15 @@ final class Kvalitet
         $t = microtime(true);
         switch ($id) {
             case 'historik': $n = count(Atlas::historik('DNK', 'SP.POP.TOTL')['p']); $ok = $n >= 50; $s = '{0} år for Danmark'; break;
+            case 'alder':
+                $a = Atlas::alder('DNK');
+                $q = array_filter($a['a']);
+                $s1 = end($q);
+                $n = count($q);
+                $boern = ($s1[0] * array_sum(array_slice($s1[2], 0, 3)) + $s1[1] * array_sum(array_slice($s1[3], 0, 3))) / ($s1[0] + $s1[1]);
+                $ok = $n >= 60 && $a['fra'] === 1960 && $s1[0] + $s1[1] > 5.7e6 && $s1[0] + $s1[1] < 6.8e6 && $boern > 11 && $boern < 20;
+                $s = 'Aldersgrupper for Danmark i {0} år';
+                break;
             case 'wiki': $a = Atlas::wiki(['slags' => 'land', 'k' => 'DNK', 'x' => 9.0, 'y' => 56.0, 'navn' => 'Danmark', 'en' => 'Denmark', 'hs' => 'København']); $n = mb_strlen($a['tekst']); $ok = $n > 100 && mb_strpos($a['tekst'], 'Danmark') !== false; $s = '{0} tegn om Danmark'; break;
             case 'by': $a = Atlas::by(['slags' => 'b', 'navn' => 'København', 'en' => 'Copenhagen', 'x' => 12.568, 'y' => 55.676, 'k' => 'DNK']); unset($a['hentet']); $n = count(array_filter($a)); $ok = $n >= 3; $s = '{0} oplysninger om København'; break;
             case 'vejr': $a = Atlas::vejr($kbh); $n = $a['nu']['temperature_2m']; $ok = is_numeric($n) && $n > -35 && $n < 42 && count($a['dage']['time'] ?? []) === 5; $s = '{0} °C i København'; break;
@@ -223,8 +235,8 @@ final class Kvalitet
                 if ($q = $net('NY.GDP.PCAP.CD')) { $v = $q['DNK'][0] ?? 0; if ($v < 45000 || $v > 130000) $m[] = $navn('DNK') . ', US$: ' . self::tal($v); }
                 return $m ? self::r('fejl', '{0} tal, vi kender, er forkerte.', [count($m)], $m) : self::r('ok', 'Areal, folketal, levealder og BNP passer for de lande, vi kender.');
             case 'antal':
-                foreach ($koder as $k) { $n = count($net($k)); if ($n < ($k === 'SI.POV.GINI' ? 120 : 150)) $m[] = Atlas::TAL[$k][0] . ': ' . $n; }
-                return !$m ? self::r('ok', 'Alle {0} slags tal dækker mindst 150 lande (ulighed 120).', [count($koder)]) : self::r(count($m) > 5 ? 'fejl' : 'adv', '{0} slags tal dækker for få lande.', [count($m)], $m);
+                foreach ($koder as $k) { $n = count($net($k)); if ($n < (self::DAEKNING[$k] ?? 150)) $m[] = Atlas::TAL[$k][0] . ': ' . $n; }
+                return !$m ? self::r('ok', 'Alle {0} slags tal dækker mindst 150 lande. For ulighed, læsefærdighed og flygtninge er kravet lavere.', [count($koder)]) : self::r(count($m) > 5 ? 'fejl' : 'adv', '{0} slags tal dækker for få lande.', [count($m)], $m);
             case 'omraade':
                 $mk = 0;
                 foreach (Atlas::GRAENSER as $k => [$a, $b]) foreach ($net($k) as $l => $q) if (!is_finite($q[0]) || $q[0] < $a || $q[0] > $b) { $m[] = $navn($l) . ', ' . Atlas::TAL[$k][0] . ' ' . $q[1] . ': ' . self::tal($q[0], 2); if (!in_array($k, Atlas::KAN_SVINGE, true)) $mk++; }
@@ -261,6 +273,21 @@ final class Kvalitet
                 $u = array_map($navn, array_values(array_filter($selv, fn($k) => empty($F[$k]['stat']) && empty($F[$k]['reg']))));
                 if ($m) return self::r('fejl', '{0} slags fakta dækker for få lande.', [count($m)], $m);
                 return $u ? self::r('info', '{0} lande mangler både statsoverhoved og regeringschef i Wikidata.', [count($u)], $u) : self::r('ok', 'Alle selvstændige lande har statsoverhoved eller regeringschef.');
+            case 'uddannelse':
+                // En videregående uddannelse bygger oven på en gymnasial, så tallet kan ikke være højere
+                $g = $net('SE.SEC.CUAT.UP.ZS');
+                if (!$g) return self::r('fejl', 'Er aldrig hentet.');
+                foreach ($net('SE.TER.CUAT.BA.ZS') as $l => $v) if (isset($g[$l]) && $g[$l][1] === $v[1] && $v[0] > $g[$l][0] + .5) $m[] = $navn($l) . ' ' . $v[1] . ': ' . self::tal($v[0], 1) . ' % > ' . self::tal($g[$l][0], 1) . ' %';
+                $v = $net('SE.ADT.LITR.ZS')['IND'][0] ?? 0;
+                if ($v < 65 || $v > 95) $m[] = $navn('IND') . ', ' . Atlas::TAL['SE.ADT.LITR.ZS'][0] . ': ' . self::tal($v, 1);
+                return $m ? self::r('adv', '{0} tal om uddannelse passer ikke sammen.', [count($m)], $m) : self::r('ok', 'Tallene for læsefærdighed og uddannelse passer sammen.');
+            case 'storbyer':
+                $b = json_decode((string)file_get_contents(dirname(__DIR__) . '/kort/storbyer.json'), true);
+                $i = array_search(2025, $b['aar'] ?? [], true);
+                if ($i === false || count($b['b']) < 500) return self::r('fejl', 'Filen kort/storbyer.json kan ikke læses.');
+                foreach ($b['b'] as $q) if (count($q[7]) !== count($b['aar']) || abs($q[3]) > 180 || abs($q[4]) > 85 || ($q[2] !== '' && !isset($lande[$q[2]]))) $m[] = $q[0];
+                foreach (['Jakarta' => 41914, 'Dhaka' => 36585, 'Tokyo' => 33413] as $n => $t) { $q = array_values(array_filter($b['b'], fn($x) => $x[0] === $n)); if (($q[0][7][$i] ?? 0) !== $t) $m[] = $n . ': ' . self::tal($q[0][7][$i] ?? 0); }
+                return $m ? self::r('fejl', '{0} storbyer har forkerte oplysninger.', [count($m)], $m) : self::r('ok', '{0} byområder, og de største har FN’s tal.', [count($b['b'])]);
             case 'arv':
             case 'parker':
                 $a = $id === 'arv' ? Atlas::arv() : Atlas::parker();

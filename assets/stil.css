@@ -32,7 +32,7 @@ main{flex:1;min-height:0;display:flex}
 #panel{position:relative;width:410px;background:var(--papir);border-left:1px solid #c0cad3;display:flex;flex-direction:column}#indhold{flex:1;min-height:0;overflow:auto;padding:18px 20px 32px;overscroll-behavior:contain;min-width:0}
 #luk,.lukv{position:absolute;right:12px;top:10px;z-index:3;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.92);font-size:23px;line-height:1}#luk:hover,.lukv:hover{background:var(--lys)}
 #indhold h2{font-size:27px;line-height:1.15;margin:0 44px 2px 0;color:var(--bla)}#indhold h3{font-size:17px;margin:22px 0 6px;color:var(--bla)}
-.under{color:var(--svag);margin:0 0 12px}.flag{height:88px;max-width:100%;border:1px solid #b9c4ce;margin-bottom:12px;display:block}
+#indhold h2{overflow-wrap:break-word;hyphens:auto}.under{color:var(--svag);margin:0 0 12px}.flag{height:88px;max-width:100%;border:1px solid #b9c4ce;margin-bottom:12px;display:block}
 .knap{background:#fff;border:1px solid #9fb0c0;border-radius:5px;padding:7px 12px;color:var(--bla);text-decoration:none;display:inline-block}.knap:hover{background:var(--lys)}.knap.h{background:var(--bla);border-color:var(--bla);color:#fff}.knap:disabled{opacity:.55;cursor:default}
 .knapper{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 dl{margin:0;display:grid;grid-template-columns:minmax(110px,36%) 1fr;font-size:14px}dt,dd{padding:5px 0;margin:0;border-bottom:1px solid #edf0f2;min-width:0;overflow-wrap:anywhere}dt{color:var(--svag);padding-right:10px}dd small{color:var(--svag)}
@@ -100,6 +100,11 @@ header nav{min-width:0;overflow-x:auto}
 #jinfo h3{display:flex;gap:10px;align-items:center;font-size:21px;margin-top:4px}#jinfo i{width:20px;height:20px;border-radius:4px;border:1px solid rgba(0,0,0,.3);flex:none}#jinfo dl{margin-top:12px}
 .jord>p{max-width:78ch}.jp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 20px;margin-top:10px}.jp section{display:flex;flex-direction:column}.jp svg{width:100%;border-radius:6px;display:block}.jp h4{margin:9px 0 3px;font-size:16px}.jp p{margin:0 0 6px}.jp .knap{margin-top:auto;align-self:flex-start}
 @media(max-width:760px){.jg{grid-template-columns:1fr}.jg svg{max-height:none}.jg svg text{font-size:19px}.jg svg .n{font-size:22px}.jd{grid-template-columns:1fr}}
+
+/* Kulturgeografi */
+.klas .kv{grid-row:1/3;grid-column:2;align-self:center;text-align:right;color:var(--svag);font-size:12.5px;line-height:1.3}.klas .kv b{font-size:15px}
+.pyr{display:flex;align-items:center;gap:12px;margin:12px 0 6px}.pyr output{font:700 26px/1 Georgia,serif;color:var(--bla);font-variant-numeric:lining-nums tabular-nums;min-width:62px}.pyr input{flex:1;min-width:60px;accent-color:var(--rod)}.pyr .knap{min-width:74px}
+.pyn{min-height:22px;margin:4px 0 8px;font-size:13.5px;color:var(--svag);display:flex;gap:16px;flex-wrap:wrap}.pyrg [data-pg]:hover rect[fill^="#"]{filter:brightness(.85)}#pydl{grid-template-columns:minmax(110px,46%) 1fr}#pyform{margin:6px 0 10px}
 
 /* Fagordbog */
 .obs{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}.obn{display:flex;justify-content:space-between;gap:16px;margin-top:26px;padding-top:12px;border-top:1px solid #edf0f2}.obn .link:last-child{text-align:right}#indhold [data-oe][aria-pressed=true]{background:var(--bla);border-color:var(--bla);color:#fff}
