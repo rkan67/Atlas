@@ -398,7 +398,7 @@ Alle kilder er gratis og kræver ingen nøgle eller konto.
 - USGS: jordskælv. Hentes igen hvert 5. minut, mens laget er slået til.
 - Smithsonian og NASA: vulkaner. Aktive hentes hver 6. time, hele listen hver måned.
 ## Opdatér selv
-Åbn Data, og tryk Opdatér alt nu. En kilde kan tidligst hentes igen efter 10 minutter, så de gratis tjenester ikke belastes.
+Er det dit eget atlas, og er du logget ind, så åbn Data, og tryk Opdatér alt nu. En kilde kan tidligst hentes igen efter 10 minutter, så de gratis tjenester ikke belastes.
 ## Uden internet
 Alt, der er hentet, gemmes i databasen på serveren. Er der ingen forbindelse, bruges de gemte tal.
 Browseren gemmer også kortet, så atlasset kan åbnes, når serveren er stoppet. Under Data, Uden forbindelse, kan du gemme hele atlasset eller slette kopien igen. Det kræver, at atlasset åbnes med https eller på localhost.
@@ -452,10 +452,10 @@ Finder du noget, der ikke passer, kan du sige det direkte fra atlasset. Tryk på
 Det, du skriver, kortet på skærmen, sproget og atlassets version. Dine egne steder kommer ikke med. Skriver du en e-mailadresse, bruges den kun til at svare dig.
 Din internetadresse gemmes ikke. Serveren laver den om til en kode, så ingen kan sende hundredvis på en gang, og koden slettes igen.
 ## Har du selv sat atlasset op?
-Åbn Værktøj, Data, Indberetninger. Dér kan du se kortet, som brugeren så det, og sætte fejlen til rettet eller afvist. Siden er kun åben fra dit eget netværk eller med det samme kodeord som kvalitetskontrollen.`],
+Åbn siden indberetninger.php, og log ind med dit kodeord. Dér kan du se kortet, som brugeren så det, og sætte fejlen til rettet eller afvist. Når du er logget ind, er der også en knap under Værktøj, Data.`],
 ['Kvalitetskontrol', `
 Atlasset kan kontrollere sig selv.
-- Vælg Data i menuen Værktøj, og klik på Kvalitetskontrol.
+- Kontrollen er kun for den, der har sat atlasset op. Åbn siden kvalitet.php, og log ind med dit kodeord. Bagefter er der også en knap under Værktøj, Data.
 - Tryk på Start kontrollen, og lad fanen være synlig. Den tager et par minutter.
 - Rød betyder fejl, gul betyder, at noget skal ses efter.
 - Tryk på Kopiér rapporten, hvis du vil sende resultatet til andre.

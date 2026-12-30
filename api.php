@@ -20,10 +20,20 @@ try {
     if (!extension_loaded('pdo_sqlite')) throw new RuntimeException('PHP mangler SQLite. Slå extension=pdo_sqlite til i php.ini.');
     $lang = ($_GET['lang'] ?? '') === 'da' || !isset($_GET['lang']) ? 'da' : 'en';   // andre sprog end dansk får engelske opslag
     switch ($_GET['a'] ?? '') {
-        case 'start':    svar(Atlas::start());
+        case 'start':    {
+            require __DIR__ . '/app/ejer.php';
+            $s = Atlas::start();
+            if (Ejer::er()) {                 // kun ejeren får knapperne til sine egne sider at se
+                require __DIR__ . '/app/indberet.php';
+                $s['ejer'] = true;
+                $s['nye'] = Indberet::nye();
+            }
+            svar($s);
+        }
         case 'opdater':
             if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') svar(['fejl' => 'Kun POST'], 405);
-            svar(Atlas::opdater((string)($_GET['k'] ?? ''), isset($_GET['tving'])));
+            require __DIR__ . '/app/ejer.php';
+            svar(Atlas::opdater((string)($_GET['k'] ?? ''), isset($_GET['tving']) && Ejer::er()));
         case 'meld':     // en bruger rapporterer en fejl. Overskriften kan ikke sættes af en fremmed side
             if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') svar(['fejl' => 'Kun POST'], 405);
             if (($_SERVER['HTTP_X_ATLAS'] ?? '') !== 'meld') svar(['fejl' => 'Ukendt forespørgsel'], 400);

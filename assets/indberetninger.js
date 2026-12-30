@@ -5,14 +5,14 @@
   const $ = q => document.querySelector(q), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const TYPE = { navn: AtlasSprog.tekst('Forkert stednavn'), land: AtlasSprog.tekst('Forkerte landeoplysninger'), historie: AtlasSprog.tekst('Historisk fejl'), gammel: AtlasSprog.tekst('Forældede data'), sprog: AtlasSprog.tekst('Oversættelsesfejl'), graense: AtlasSprog.tekst('Forkert kortgrænse'), mangler: AtlasSprog.tekst('Manglende oplysninger'), andet: AtlasSprog.tekst('Noget andet') };
   const ST = { ny: AtlasSprog.tekst('Nye'), rettet: AtlasSprog.tekst('Rettet'), afvist: AtlasSprog.tekst('Afvist') };
-  let liste = [], github = '', vis = 'ny', kode = '';
+  let liste = [], github = '', vis = 'ny';
   const hvornaar = t => new Date(t * 1000).toLocaleString(AtlasSprog.locale, { dateStyle: 'medium', timeStyle: 'short' });
   async function kald(p) {
     $('#fejl').hidden = true;
     try {
-      const r = await fetch('indberetninger.php', { method: 'POST', headers: { 'X-Atlas': 'indberetninger' }, body: new URLSearchParams({ ...p, kode }) }); let d; try { d = await r.json(); } catch { throw Error(AtlasSprog.saetning`Serveren sendte ikke et rigtigt svar (${r.status})`); }
-      if (d.fejl === 'adgang') { $('#kodefelt').hidden = !d.kode; if (d.kode && !kode) return $('#kode').focus(); throw Error(d.kode ? AtlasSprog.tekst('Kodeordet er forkert.') : AtlasSprog.tekst('Listen er kun åben fra dit eget netværk. Vil du bruge den udefra, så skriv et kodeord ved kvalitet i app/config.php.')); }
-      if (d.fejl) throw Error(AtlasSprog.fejl(d.fejl)); liste = d.liste; github = d.github; $('#kodefelt').hidden = true; tegn();
+      const r = await fetch('indberetninger.php', { method: 'POST', headers: { 'X-Atlas': 'indberetninger' }, body: new URLSearchParams(p) }); let d; try { d = await r.json(); } catch { throw Error(AtlasSprog.saetning`Serveren sendte ikke et rigtigt svar (${r.status})`); }
+      if (d.fejl === 'adgang') return location.reload();
+      if (d.fejl) throw Error(AtlasSprog.fejl(d.fejl)); liste = d.liste; github = d.github; tegn();
     } catch (e) { $('#fejl').textContent = e instanceof TypeError ? AtlasSprog.tekst('Serveren svarede ikke rigtigt. Kontrollér, at PHP kører.') : e.message; $('#fejl').hidden = false; }
   }
   const adr = q => location.origin + location.pathname.replace(/[^/]*$/, '') + (q.sprog ? '?lang=' + q.sprog : '') + q.link;
@@ -31,6 +31,5 @@
     const b = e.target.closest('button'); if (!b) return; const q = liste.find(x => x.nr === +b.closest('article').dataset.nr);
     if (b.dataset.kopi) kopier(somTekst(q), b); else if (b.dataset.st) kald({ a: 'status', nr: q.nr, status: b.dataset.st }); else if (b.dataset.slet && confirm(AtlasSprog.saetning`Vil du slette nr. ${q.nr}? Det kan ikke fortrydes.`)) kald({ a: 'slet', nr: q.nr });
   };
-  $('#kodefelt').onsubmit = e => { e.preventDefault(); kode = $('#kode').value; kald({ a: 'liste' }); };
   kald({ a: 'liste' });
 })();

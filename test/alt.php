@@ -7,6 +7,7 @@ $php = escapeshellarg(PHP_BINARY);
 foreach (array_merge(glob('*.php'), glob('app/*.php'), glob('test/*.php')) as $f) { exec("$php -l " . escapeshellarg($f) . ' 2>&1', $u, $kode); if ($kode) { $fejl[] = $f; echo "FEJL  $f\n"; } }
 echo "OK    PHP-syntaks er set efter\n";
 $koer('Kvalitetstest', "$php test/kvalitet-test.php");
+$koer('Adgangstest', "$php test/ejer-test.php");
 $koer('Indberetningstest', "$php test/indberet-test.php");
 $koer('Opslagstest', "$php test/opslag-test.php");
 exec('node --version 2>&1', $u, $node);

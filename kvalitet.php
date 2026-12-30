@@ -6,6 +6,7 @@ ini_set('display_errors', '0');
 error_reporting(E_ALL);
 set_time_limit(180);
 require __DIR__ . '/app/sprog.php';
+require __DIR__ . '/app/ejer.php';
 $sprog = atlas_sprog();
 $v = require __DIR__ . '/app/version.php';
 $post = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
@@ -16,12 +17,12 @@ $svar = static function ($d, int $kode = 200): void {
     echo json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 };
-if ($post) {
+if ($post && !isset($_POST['login']) && !isset($_POST['logud'])) {
     // Overskriften kan ikke sættes af en fremmed side, så ingen andre kan starte kontrollen gennem din browser
     if (($_SERVER['HTTP_X_ATLAS'] ?? '') !== 'kvalitet') $svar(['fejl' => 'Ukendt forespørgsel'], 400);
     try {
         require __DIR__ . '/app/kvalitet.php';
-        if (!Kvalitet::adgang((string)($_POST['kode'] ?? ''))) { sleep(1); $svar(['fejl' => 'adgang', 'kode' => Atlas::cfg('kvalitet') !== ''], 403); }
+        if (!Ejer::er()) $svar(['fejl' => 'adgang'], 403);
         $id = (string)($_POST['id'] ?? '');
         if ($id === 'plan') $svar(['plan' => Kvalitet::plan(), 'php' => PHP_VERSION, 'server' => (string)($_SERVER['SERVER_SOFTWARE'] ?? '')]);
         $svar(in_array($id, array_column(Kvalitet::plan(), 0), true) ? Kvalitet::koer($id) : ['fejl' => 'Ukendt kontrol']);
@@ -29,9 +30,8 @@ if ($post) {
         $svar(['fejl' => $e->getMessage()], 500);
     }
 }
+Ejer::vagt('kvalitet.php', 'Kvalitetskontrol', $sprog);     // kommer kun videre, når det er ejeren
 header('Content-Type: text/html; charset=utf-8');
-header('Cache-Control: no-cache');
-header('X-Frame-Options: DENY');
 $t = static fn(string $s): string => atlas_t($s, $sprog);
 ?>
 <!DOCTYPE html>
@@ -41,7 +41,7 @@ $t = static fn(string $s): string => atlas_t($s, $sprog);
 <title><?= $t('Kvalitetskontrol') ?> – Atlas</title>
 <link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
 <style>
-*{box-sizing:border-box}body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;margin:0;background:#f4f1e8;color:#23292f}header{background:#1f477a;color:#fff;padding:14px 20px}header a{color:#fff}h1{font:700 24px Georgia,serif;margin:0}main{max-width:1000px;margin:0 auto;padding:20px}
+*{box-sizing:border-box}body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;margin:0;background:#f4f1e8;color:#23292f}header{background:#1f477a;color:#fff;padding:14px 20px}header a{color:#fff}header form{float:right;margin-top:-30px}header form button{padding:5px 12px}h1{font:700 24px Georgia,serif;margin:0}main{max-width:1000px;margin:0 auto;padding:20px}
 button,.knap{font:inherit;border:1px solid #1f477a;border-radius:6px;padding:8px 16px;background:#fff;color:#1f477a;cursor:pointer;text-decoration:none;display:inline-block}button.h{background:#1f477a;color:#fff}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #e08a00;outline-offset:2px}
 .kn{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}label{display:inline-flex;gap:8px;align-items:center;margin-right:18px}progress{width:100%;height:12px}
 #dom{border-radius:8px;padding:14px 18px;margin:16px 0;background:#fff;border-left:8px solid #999}#dom b{font-size:19px}#dom.ok{border-color:#2f7a3a}#dom.adv{border-color:#d39a12}#dom.fejl{border-color:#b3261e}
@@ -52,11 +52,10 @@ details{font-size:14.5px}summary{cursor:pointer;color:#1f477a}pre{white-space:pr
 </style>
 </head>
 <body>
-<header><h1><?= $t('Kvalitetskontrol') ?></h1><a href="./"><?= $t('Tilbage til atlasset') ?></a> · <a href="indberetninger.php"><?= $t('Indberetninger') ?></a></header>
+<header><h1><?= $t('Kvalitetskontrol') ?></h1><a href="./"><?= $t('Tilbage til atlasset') ?></a> · <a href="indberetninger.php"><?= $t('Indberetninger') ?></a><?= Ejer::knap('kvalitet.php', $sprog) ?></header>
 <main>
 <p><?= $t('Kontrollen gennemgår serveren, filerne, kilderne på nettet, tallene og alle atlassets sider på hvert sprog. Den tager et par minutter, og du kan lave noget andet imens, men lad fanen være synlig.') ?></p>
 <div id="valg"><label><input type="checkbox" value="server,filer" checked><?= $t('Server og filer') ?></label><label><input type="checkbox" value="data,kilder" checked><?= $t('Kilder på nettet') ?></label><label><input type="checkbox" value="tal" checked><?= $t('Tallene') ?></label><label><input type="checkbox" value="side" checked><?= $t('Alle sider') ?></label></div>
-<p id="kodefelt" hidden><label><?= $t('Kodeord') ?> <input type="password" id="kode" autocomplete="current-password"></label></p>
 <div class="kn"><button class="h" id="start"><?= $t('Start kontrollen') ?></button><button id="kopi" hidden><?= $t('Kopiér rapporten') ?></button><button id="gem" hidden><?= $t('Gem rapporten som fil') ?></button></div>
 <progress id="frem" value="0" max="1" hidden aria-label="<?= $t('Fremgang') ?>"></progress><p class="under" id="nu" aria-live="polite"></p>
 <div id="dom" hidden role="status"></div><div id="ud"></div>

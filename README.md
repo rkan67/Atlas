@@ -61,7 +61,7 @@ Translate `sprog/skabelon.json` and add the language to `sprog/sprog.json`. The 
 
 ## Quality control
 
-Open `kvalitet.php` and press **Start the check**. Run `php test/alt.php` before you send in changes. See [KVALITET.md](KVALITET.md) (in Danish).
+Set a long password at `kvalitet` in `app/config.php`, open `kvalitet.php`, log in and press **Start the check**. Run `php test/alt.php` before you send in changes. See [KVALITET.md](KVALITET.md) (in Danish).
 
 ![Quality control](docs/en-kvalitet.jpg)
 

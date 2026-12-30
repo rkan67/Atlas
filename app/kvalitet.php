@@ -4,6 +4,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/kerne.php';
 require_once __DIR__ . '/indberet.php';
+require_once __DIR__ . '/ejer.php';
 
 final class Kvalitet
 {
@@ -18,20 +19,10 @@ final class Kvalitet
 
     private static function tal(float $n, int $d = 0): string { return number_format($n, $d, ',', '.'); }
 
-    /** Må den, der spørger, køre kontrollen? Den henter fra nettet, så den er kun åben fra ens eget netværk eller med kodeord. */
-    public static function adgang(string $kode): bool
-    {
-        $k = (string)Atlas::cfg('kvalitet');
-        if ($k !== '') return hash_equals($k, $kode);
-        foreach (['HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_FORWARDED', 'HTTP_CF_CONNECTING_IP'] as $h) if (!empty($_SERVER[$h])) return false;   // bag en proxy ses den rigtige adresse ikke
-        $ip = preg_replace('~^::ffff:~i', '', (string)($_SERVER['REMOTE_ADDR'] ?? ''));
-        return filter_var($ip, FILTER_VALIDATE_IP) !== false && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
-    }
-
     /** Alle kontroller: [id, gruppe, navn]. */
     public static function plan(): array
     {
-        $p = [['server', 'server', 'Serverens udvidelser'], ['skriv', 'server', 'Databasen kan læses og skrives'], ['indstil', 'server', 'Dine indstillinger'], ['meldt', 'server', 'Fejl meldt af brugerne'],
+        $p = [['server', 'server', 'Serverens udvidelser'], ['skriv', 'server', 'Databasen kan læses og skrives'], ['indstil', 'server', 'Dine indstillinger'], ['kodeord', 'server', 'Kodeord til dine sider'], ['meldt', 'server', 'Fejl meldt af brugerne'],
             ['filer', 'filer', 'Alle filer er kommet med'], ['kort', 'filer', 'Kort og flag passer sammen'], ['sprog', 'filer', 'Oversættelsen er hel']];
         foreach (Atlas::kilder() as $k) $p[] = ['hent:' . $k['id'], 'data', $k['navn']];
         foreach (['historik' => 'Verdensbanken, kurver', 'wiki' => 'Wikipedia', 'by' => 'Wikidata, byer', 'vejr' => 'Open-Meteo, vejr', 'klima' => 'Open-Meteo, klima', 'hoejde' => 'OpenTopoData, højder', 'naerved' => 'Wikipedia, steder i nærheden',
@@ -47,7 +38,7 @@ final class Kvalitet
             if ($a === 'hent') return self::hentet($b);
             if ($a === 'live') { Atlas::$proev = true; try { return self::live($b); } finally { Atlas::$proev = false; } }
             if ($a === 'tal') return self::tallene($b);
-            if (in_array($a, ['server', 'skriv', 'indstil', 'meldt', 'filer', 'kort', 'sprog'], true)) return self::$a();
+            if (in_array($a, ['server', 'skriv', 'indstil', 'kodeord', 'meldt', 'filer', 'kort', 'sprog'], true)) return self::$a();
         } catch (Throwable $e) {
             return self::r('fejl', 'Fejl: {0}', [$e->getMessage()]);
         }
@@ -109,6 +100,13 @@ final class Kvalitet
         $gaa('');
         ksort($ud);
         return $ud;
+    }
+
+    private static function kodeord(): array
+    {
+        $n = mb_strlen(Ejer::kodeord());
+        if ($n === 0) return self::r('info', 'Der er ikke valgt et kodeord, så dine sider er kun åbne på selve serveren. Skriv et ved kvalitet i app/config.php, før du lægger atlasset på internettet.');
+        return $n < 12 ? self::r('adv', 'Kodeordet er kort. Brug mindst 12 tegn.') : self::r('ok', 'Der er valgt et kodeord.');
     }
 
     private static function meldt(): array
