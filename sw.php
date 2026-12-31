@@ -11,6 +11,7 @@ foreach (['assets/*', 'assets/app/*', 'kort/*', 'kort/historie/*', 'flag/*', 'LI
     foreach (glob(__DIR__ . '/' . $m) ?: [] as $f) {
         if (!is_file($f)) continue;
         $n = str_replace('\\', '/', substr($f, strlen(__DIR__) + 1));
+        if (in_array($n, ['assets/deling.jpg', 'assets/leksikon.css'], true)) continue;      // bruges ikke offline
         $q = [$n, filesize($f), filemtime($f)];
         if (in_array($n, $rest, true) || strpos($n, 'kort/historie/') === 0 || strpos($n, 'flag/') === 0) $alt[] = $q; else $kerne[] = $q;
     }

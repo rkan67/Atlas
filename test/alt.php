@@ -11,6 +11,7 @@ $koer('Kvalitetstest', "$php test/kvalitet-test.php");
 $koer('Adgangstest', "$php test/ejer-test.php");
 $koer('Indberetningstest', "$php test/indberet-test.php");
 $koer('Sikkerhedstest', "$php test/sikker-test.php");
+$koer('Søgetest', "$php test/seo-test.php");
 $koer('Opslagstest', "$php test/opslag-test.php");
 exec('node --version 2>&1', $u, $node);
 if ($node) echo "–     Node.js er ikke installeret, så JavaScript-testene er sprunget over. Hent det på nodejs.org.\n";

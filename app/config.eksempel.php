@@ -19,6 +19,11 @@ return [
     // Atlasset kun over https? Skriv true, når dit certifikat virker. Så sendes alle videre til https, og browseren husker det i et år:
     'https' => false,
 
+    // Atlassets fulde adresse, fx 'https://atlas.dit-domæne.dk/'. Så ved søgemaskinerne, hvilken adresse der er den rigtige:
+    'adresse' => '',
+    // Må Google og andre søgemaskiner vise atlasset? Skriv false, hvis det kun er til dig selv:
+    'soegemaskiner' => true,
+
     // Navn og e-mail på den, der er ansvarlig for siden. Vises under Privatliv. Skal stå der, når andre bruger atlasset:
     'ansvarlig' => '',
 

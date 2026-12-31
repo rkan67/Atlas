@@ -65,6 +65,7 @@ final class Sikker
             }
         }
         if ($slags === 'fil') return;
+        if ($slags !== 'atlas') header('X-Robots-Tag: noindex');       // data og ejerens sider skal ikke findes i en søgemaskine
         if ($slags === 'data') { header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'"); return; }
         header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
         header('X-Frame-Options: ' . ($slags === 'atlas' ? 'SAMEORIGIN' : 'DENY'));

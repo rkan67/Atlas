@@ -1,0 +1,16 @@
+/* Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE. */
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;color:#23292f;background:#fff}
+h1,h2{font-family:Georgia,"Times New Roman",serif;color:#1e4678;line-height:1.2;text-wrap:balance}h1{font-size:34px;margin:14px 0 6px}h2{font-size:23px;margin:34px 0 10px}
+a{color:#1e4678;text-underline-offset:2px}:focus-visible{outline:2px solid #e08a1e;outline-offset:2px}
+header{background:#1e4678}header div,main,footer{max-width:860px;margin:0 auto;padding:0 20px}header div{display:flex;align-items:center;justify-content:space-between;padding-top:9px;padding-bottom:9px}header a{color:#fff}
+.hjem{display:flex;gap:9px;align-items:center;font:700 23px Georgia,serif;text-decoration:none}
+main{padding-top:18px;padding-bottom:30px}main::after{content:"";display:block;clear:both}.krumme,.under,.kilde,footer{color:#5d6871;font-size:15px}.under{margin:0 0 10px}
+.flag{float:right;width:120px;height:auto;margin:14px 0 12px 20px;border:1px solid #d9dee3}
+.knap{display:inline-block;padding:9px 16px;border-radius:5px;background:#1e4678;color:#fff;text-decoration:none}
+dl{display:grid;grid-template-columns:minmax(120px,190px) 1fr;margin:0}dt,dd{margin:0;padding:6px 0;border-bottom:1px solid #e6eaee}dt{color:#5d6871}dd{overflow-wrap:anywhere}
+dl.ord{display:block}dl.ord dt{border:0;padding:12px 0 0;font-weight:700}dl.ord dd{border:0;padding:0}
+.rul{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid #e6eaee;vertical-align:top}tbody th{padding-top:16px;color:#1e4678}.r{text-align:right;font-variant-numeric:tabular-nums}
+small{color:#5d6871}ul.spalter{columns:220px;padding-left:20px}li{margin:3px 0}
+footer{padding-top:16px;padding-bottom:30px;border-top:1px solid #d9dee3}
+@media(max-width:480px){body{font-size:16px}h1{font-size:28px}.flag{width:84px}dl{grid-template-columns:125px 1fr}th,td{padding-right:8px}}

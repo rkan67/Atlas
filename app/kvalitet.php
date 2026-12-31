@@ -25,7 +25,7 @@ final class Kvalitet
     /** Alle kontroller: [id, gruppe, navn]. */
     public static function plan(): array
     {
-        $p = [['server', 'server', 'Serverens udvidelser'], ['skriv', 'server', 'Databasen kan læses og skrives'], ['indstil', 'server', 'Dine indstillinger'], ['meldt', 'server', 'Fejl meldt af brugerne'],
+        $p = [['server', 'server', 'Serverens udvidelser'], ['skriv', 'server', 'Databasen kan læses og skrives'], ['indstil', 'server', 'Dine indstillinger'], ['meldt', 'server', 'Fejl meldt af brugerne'], ['soeg', 'server', 'Søgemaskiner'],
             ['php', 'sikker', 'PHP er opdateret'], ['https', 'sikker', 'Krypteret forbindelse'], ['kodeord', 'sikker', 'Kodeord til dine sider'], ['opsaetning', 'sikker', 'Indstillinger i php.ini'], ['proxy', 'sikker', 'Proxy'], ['ansvarlig', 'sikker', 'Oplysninger om privatliv'],
             ['filer', 'filer', 'Alle filer er kommet med'], ['kort', 'filer', 'Kort og flag passer sammen'], ['sprog', 'filer', 'Oversættelsen er hel']];
         foreach (Atlas::kilder() as $k) $p[] = ['hent:' . $k['id'], 'data', $k['navn']];
@@ -43,7 +43,7 @@ final class Kvalitet
             if ($a === 'hent') return self::hentet($b);
             if ($a === 'live') { Atlas::$proev = true; try { return self::live($b); } finally { Atlas::$proev = false; } }
             if ($a === 'tal') return self::tallene($b);
-            if (in_array($a, ['server', 'skriv', 'indstil', 'kodeord', 'https', 'proxy', 'opsaetning', 'ansvarlig', 'meldt', 'filer', 'kort', 'sprog'], true)) return self::$a();
+            if (in_array($a, ['server', 'skriv', 'indstil', 'kodeord', 'https', 'proxy', 'opsaetning', 'ansvarlig', 'soeg', 'meldt', 'filer', 'kort', 'sprog'], true)) return self::$a();
         } catch (Throwable $e) {
             return self::r('fejl', 'Fejl: {0}', [$e->getMessage()]);
         }
@@ -96,7 +96,7 @@ final class Kvalitet
                 $n = $m === '' ? $f : "$m/$f";
                 if (is_dir("$rod/$n")) { if ($m !== '' || in_array($f, ['app', 'assets', 'data', 'flag', 'kort', 'sprog', 'test'], true)) $gaa($n); continue; }
                 if (in_array($n, ['app/config.php', 'app/config.lokal.php', 'app/filer.json'], true) || (strpos($n, 'data/') === 0 && !in_array($n, ['data/.htaccess', 'data/web.config', 'data/index.html'], true))) continue;
-                if ($m === '' && !in_array($f, ['index.php', 'api.php', 'sw.php', 'tjek.php', 'kvalitet.php', 'indberetninger.php', 'LICENSE', 'LAES-MIG.txt', 'THIRD-PARTY-LICENSES.md', 'KVALITET.md', 'SIKKERHED.md'], true)) continue;
+                if ($m === '' && !in_array($f, ['index.php', 'api.php', 'sw.php', 'tjek.php', 'kvalitet.php', 'indberetninger.php', 'leksikon.php', 'sitemap.php', 'LICENSE', 'LAES-MIG.txt', 'THIRD-PARTY-LICENSES.md', 'KVALITET.md', 'SIKKERHED.md', 'SOEGEMASKINER.md'], true)) continue;
                 $t = (string)file_get_contents("$rod/$n");
                 if (!preg_match('~\.(png|jpg)$~', $n)) $t = str_replace("\r\n", "\n", $t);
                 $ud[$n] = substr(sha1($t), 0, 16);
@@ -165,6 +165,18 @@ final class Kvalitet
         if (ini_get('allow_url_include')) $m[] = 'allow_url_include = Off';
         if (!$m) return self::r('ok', 'php.ini er sat rigtigt op.');
         return self::r(in_array('allow_url_include = Off', $m, true) ? 'fejl' : (Sikker::paaNettet() ? 'adv' : 'info'), 'php.ini kan sættes sikrere op. Atlasset slår selv fejlvisning fra, men skriv helst dette:', [], $m);
+    }
+
+    private static function soeg(): array
+    {
+        if (!Atlas::cfg('soegemaskiner')) return self::r('info', 'Søgemaskiner må ikke vise atlasset. Det er slået fra i app/config.php.');
+        require_once __DIR__ . '/leksikon.php';
+        $gemt = [$_GET, $_COOKIE];
+        $x = Leksikon::paa('da');
+        $n = (count($x->sider()) + 1) * count($x->sprog['liste']);
+        [$_GET, $_COOKIE] = $gemt;
+        if (Sikker::paaNettet() && trim((string)Atlas::cfg('adresse')) === '') return self::r('info', 'Klar med {0} sider. Skriv atlassets fulde adresse ved adresse i app/config.php, og giv søgemaskinerne adressen på sitemap.php. Se SOEGEMASKINER.md.', [(string)$n]);
+        return self::r('ok', 'Klar med {0} sider til søgemaskinerne.', [(string)$n]);
     }
 
     private static function ansvarlig(): array
