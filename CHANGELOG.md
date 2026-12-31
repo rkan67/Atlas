@@ -1,5 +1,15 @@
 # Ændringer / Changelog
 
+## 1.26.0 (2026-12-31)
+
+The atlas can be found by search engines.
+
+- New encyclopedia (`leksikon.php`): an ordinary page for every country, a ranking for every figure and the glossary, in Danish and English. It works without JavaScript and uses the atlas's own data.
+- `sitemap.php` lists every page for the search engines.
+- Every page has its own title, description, canonical address, language links and structured data, and a picture for shared links.
+- The API and the owner's pages are kept out of search engines.
+- New settings `adresse` and `soegemaskiner`, a check in the quality control and a guide in SOEGEMASKINER.md (Danish).
+
 ## 1.25.0 (2026-12-30)
 
 Security review of the whole atlas.

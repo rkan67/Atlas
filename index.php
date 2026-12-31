@@ -2,21 +2,24 @@
 // Atlas – Copyright © 2026 Rasmus Andersen. Licens: GNU AGPL 3.0, se filen LICENSE.
 require __DIR__ . '/app/ejer.php';
 $v = require __DIR__ . '/app/version.php';
-require __DIR__ . '/app/sprog.php';
+require_once __DIR__ . '/app/seo.php';
 $sprog = atlas_sprog();
 if (($_GET['lang'] ?? null) === $sprog['id']) setcookie('atlas_sprog', $sprog['id'], ['expires'=>time()+31536000,'samesite'=>'Lax']);
 Sikker::hoveder('atlas', ($_GET['kvalitet'] ?? '') === '1' && Ejer::er());     // selvtesten må lidt mere, men kun hos ejeren
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-cache');   // siden er forskellig fra sprog til sprog
 header('Vary: Cookie');
+$leks = 'leksikon.php' . ($sprog['id'] === 'da' ? '' : '?lang=' . $sprog['id']);
 ?>
 <!DOCTYPE html>
 <html lang="<?= atlas_e($sprog['id']) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= atlas_t('Atlas', $sprog) ?></title>
-<meta name="description" content="<?= atlas_t('Det gode gamle atlas – med oplysninger, der altid er opdaterede.', $sprog) ?>">
+<?php $o = static fn(string $s): string => ($sprog['tekster'][$s] ?? '') ?: $s; $titel = 'Atlas – ' . $o('verdenskort med lande, klima, historie og statistik');
+echo Seo::hoved($titel, $o('Gratis verdensatlas på nettet. Fysiske, politiske og historiske kort, klima, vejr, dyr, nationalparker og friske tal om alle verdens lande.'), Seo::forside($sprog), $sprog, true, [
+    ['@type' => 'WebSite', 'name' => 'Atlas', 'url' => Seo::base(), 'inLanguage' => array_map('strval', array_keys($sprog['liste']))],
+    ['@type' => 'WebApplication', 'name' => 'Atlas', 'url' => Seo::base() . Seo::forside($sprog)[$sprog['id']], 'applicationCategory' => 'EducationalApplication', 'operatingSystem' => 'Web', 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'DKK'], 'author' => ['@type' => 'Person', 'name' => 'Rasmus Andersen']]]); ?>
 <link rel="icon" href="assets/ikon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/stil.css?v=<?= $v ?>">
 </head>
@@ -31,7 +34,7 @@ header('Vary: Cookie');
   </select>
   <nav id="menu">
     <div class="mg"><button class="mk" aria-expanded="false" aria-haspopup="true"><?= atlas_t('Lande', $sprog) ?></button><div class="mu" hidden><button data-vis="dagens"><?= atlas_t('Dagens land', $sprog) ?><kbd>T</kbd></button><button data-vis="rang"><?= atlas_t('Rangliste', $sprog) ?><kbd>R</kbd></button><button data-vis="sammen"><?= atlas_t('Sammenlign', $sprog) ?><kbd>K</kbd></button></div></div>
-    <div class="mg"><button class="mk" aria-expanded="false" aria-haspopup="true"><?= atlas_t('Find', $sprog) ?></button><div class="mu" hidden><button data-vis="ordbog"><?= atlas_t('Fagordbog', $sprog) ?></button><button data-vis="register"><?= atlas_t('Register', $sprog) ?><kbd>N</kbd></button><button data-vis="senest"><?= atlas_t('Senest besøgte', $sprog) ?><kbd>Y</kbd></button><button data-vis="her"><?= atlas_t('Hvad er her?', $sprog) ?><kbd>X</kbd></button></div></div>
+    <div class="mg"><button class="mk" aria-expanded="false" aria-haspopup="true"><?= atlas_t('Find', $sprog) ?></button><div class="mu" hidden><button data-vis="ordbog"><?= atlas_t('Fagordbog', $sprog) ?></button><a href="<?= $leks ?>"><?= atlas_t('Leksikon', $sprog) ?></a><button data-vis="register"><?= atlas_t('Register', $sprog) ?><kbd>N</kbd></button><button data-vis="senest"><?= atlas_t('Senest besøgte', $sprog) ?><kbd>Y</kbd></button><button data-vis="her"><?= atlas_t('Hvad er her?', $sprog) ?><kbd>X</kbd></button></div></div>
     <div class="mg"><button class="mk" aria-expanded="false" aria-haspopup="true"><?= atlas_t('Oplev', $sprog) ?></button><div class="mu" hidden><button data-vis="quiz"><?= atlas_t('Quiz', $sprog) ?><kbd>Q</kbd></button><button data-vis="klassikere"><?= atlas_t('Klassikere', $sprog) ?></button><button data-vis="flagtavle"><?= atlas_t('Flagtavlen', $sprog) ?><kbd>F</kbd></button><button data-vis="kultur"><?= atlas_t('Kulturgeografi', $sprog) ?></button><button data-vis="erhverv"><?= atlas_t('Erhvervskort', $sprog) ?><kbd>9</kbd></button><button data-vis="dyr"><?= atlas_t('Dyrenes udbredelse', $sprog) ?></button><button data-vis="park"><?= atlas_t('Nationalparker', $sprog) ?></button><button data-vis="rejser"><?= atlas_t('Opdagelsesrejser', $sprog) ?><kbd>U</kbd></button><button data-vis="krig"><?= atlas_t('Felttog og fronter', $sprog) ?><kbd>A</kbd></button><button data-vis="tavle"><?= atlas_t('Bjerge og floder', $sprog) ?><kbd>B</kbd></button><button data-vis="jorden"><?= atlas_t('Jordens opbygning', $sprog) ?><kbd>I</kbd></button></div></div>
     <button data-vis="mine"><?= atlas_t('Mine steder', $sprog) ?></button>
     <div class="mg"><button class="mk" aria-expanded="false" aria-haspopup="true"><?= atlas_t('Værktøj', $sprog) ?></button><div class="mu" hidden><button data-vis="maal"><?= atlas_t('Mål afstand', $sprog) ?><kbd>D</kbd></button><button data-vis="del"><?= atlas_t('Del eller gem kortet', $sprog) ?><kbd>P</kbd></button><button data-vis="data"><?= atlas_t('Data', $sprog) ?></button><button data-vis="meld"><?= atlas_t('Rapportér en fejl', $sprog) ?></button></div></div>
@@ -66,7 +69,7 @@ header('Vary: Cookie');
   <aside id="panel" hidden aria-label="<?= atlas_t('Opslag', $sprog) ?>"><button id="luk" aria-label="<?= atlas_t('Luk panelet', $sprog) ?>">×</button><div id="indhold"></div><div id="pfod"><button class="meldk" data-vis="meld"><?= atlas_t('Rapportér en fejl', $sprog) ?></button></div></aside>
 </main>
 <dialog id="vindue"></dialog>
-<noscript><?= atlas_t('Atlas kræver JavaScript.', $sprog) ?></noscript>
+<noscript><p><?= atlas_t('Kortet kræver JavaScript. Leksikonet kan læses uden.', $sprog) ?> <a href="<?= $leks ?>"><?= atlas_t('Alle verdens lande', $sprog) ?></a></p></noscript>
 <script nonce="<?= Sikker::nonce() ?>">window.VERSION = '<?= $v ?>';</script>
 <script nonce="<?= Sikker::nonce() ?>">window.ATLAS_SPROG = <?= json_encode(['id'=>$sprog['id'],'locale'=>$sprog['locale'],'tekster'=>(object)$sprog['tekster']], JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE) ?>;</script>
 <script src="assets/sprog.js?v=<?= $v ?>"></script>

@@ -1,4 +1,4 @@
-ATLAS – webudgave 1.25.0
+ATLAS – webudgave 1.26.0
 Copyright © Rasmus Andersen
 
 SÅDAN KOMMER DU I GANG
@@ -45,6 +45,7 @@ Læs SIKKERHED.md, før andre får adgang. Kort fortalt:
 - Vælg et kodeord på mindst 12 tegn, og skriv dit navn og din e-mail ved ansvarlig.
 - Mapperne app, data og test må ikke kunne hentes. Apache og IIS klarer det selv.
   På andre servere skal du spærre dem.
+- Skal atlasset kunne findes på Google, så læs SOEGEMASKINER.md.
 - Kør kvalitetskontrollen på den rigtige adresse, og se under Sikkerhed.
 Vejret fra Open-Meteo er kun gratis til ikke-kommerciel brug.
 

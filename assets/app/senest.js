@@ -42,7 +42,7 @@ function menuAabn(k, fokus) {
 }
 $('#menu').addEventListener('click', e => { const k = e.target.closest('.mk'); if (k) menuAabn(k); else if (e.target.closest('[data-vis]')) menuLuk(); });
 $('#menu').addEventListener('keydown', e => {
-  const k = e.target.closest('.mk'); if (k && e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); return menuAabn(k, true); } if (!menuAaben) return; const b = $$('button', menuAaben[1]), i = b.indexOf(document.activeElement);
+  const k = e.target.closest('.mk'); if (k && e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); return menuAabn(k, true); } if (!menuAaben) return; const b = $$('button,a', menuAaben[1]), i = b.indexOf(document.activeElement);
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); menuLuk(true); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); b[(i + (e.key === 'ArrowDown' ? 1 : -1) + b.length) % b.length].focus(); }
 });
 document.addEventListener('pointerdown', e => { if (menuAaben && !e.target.closest('#menu')) menuLuk(); }, true); addEventListener('resize', () => menuLuk()); $('#menu').addEventListener('scroll', () => menuLuk());
