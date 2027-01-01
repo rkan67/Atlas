@@ -7,12 +7,15 @@
 const KULTUR = [
   [AtlasSprog.tekst('Børn og gamle'), ['pyramide', 'SP.POP.0014.TO.ZS', 'SP.POP.65UP.TO.ZS']],
   [AtlasSprog.tekst('Byer'), ['storbyer', 'SP.URB.TOTL.IN.ZS', 'SP.URB.GROW']],
+  [AtlasSprog.tekst('Religion og sprog'), ['religion', 'sprog']],
   [AtlasSprog.tekst('Migration'), ['SM.POP.TOTL.ZS', 'SM.POP.RHCR.EA', 'SM.POP.NETM']],
   [AtlasSprog.tekst('Skole og uddannelse'), ['SE.ADT.LITR.ZS', 'SE.SEC.CUAT.UP.ZS', 'SE.TER.CUAT.BA.ZS']]
 ];
 const KSIDE = {
   pyramide: [AtlasSprog.tekst('Befolkningspyramiden'), AtlasSprog.tekst('Mænd og kvinder i hver aldersgruppe, fra 1960 til i dag')],
-  storbyer: [AtlasSprog.tekst('Verdens største byområder'), AtlasSprog.tekst('FN’s tal fra 1975 til 2050 som cirkler på kortet')]
+  storbyer: [AtlasSprog.tekst('Verdens største byområder'), AtlasSprog.tekst('FN’s tal fra 1975 til 2050 som cirkler på kortet')],
+  religion: [AtlasSprog.tekst('Religionernes udbredelse'), AtlasSprog.tekst('Den største religion i hvert land, eller én ad gangen')],
+  sprog: [AtlasSprog.tekst('Sprog og sprogfamilier'), AtlasSprog.tekst('Klik på kortet, og se, hvilket sprog der tales')]
 };
 // Hvad kortet viser, og hvad man skal passe på: kode => [tekst, forbehold]
 const KTEKST = {
@@ -28,11 +31,11 @@ const KTEKST = {
   'SE.TER.CUAT.BA.ZS': [AtlasSprog.tekst('Tallet viser, hvor mange voksne der har mindst en bacheloruddannelse. I mange rige lande er det mere end hver tredje, i de fattigste under hver tyvende.'), AtlasSprog.tekst('Korte videregående uddannelser er ikke med. Uddannelserne er heller ikke ens fra land til land.')]
 };
 function kultur() {
-  if (!D) return; valgt = null; Kort.vaelg(null); Kort.maerk(null); const v = k => D.verden && D.verden[k] && k !== 'SM.POP.NETM' ? fmt(k, D.verden[k][0], true) : '';
-  vis('kultur', AtlasSprog.skabelon`<h2>Kulturgeografi</h2><p class="tekst">Hvor bor menneskene, hvor gamle er de, hvor flytter de hen, og hvem går i skole? Vælg et emne, så skifter kortet.</p>${KULTUR.map(([n, a]) => AtlasSprog.skabelon`<h3>${esc(n)}</h3><div class="klas">${a.map(k => KSIDE[k] ? AtlasSprog.skabelon`<button data-kul="${k}"><b>${esc(KSIDE[k][0])}</b><span>${esc(KSIDE[k][1])}</span></button>` : D.def[k] ? AtlasSprog.skabelon`<button data-kul="${k}"><b>${esc(D.def[k].n)}</b><span>${esc(D.def[k].f)}</span>${v(k) ? AtlasSprog.skabelon`<small class="kv">Verden<br><b>${esc(v(k))}</b></small>` : ''}</button>` : '').join('')}</div>`).join('')}<p class="kilde">Kilder: Verdensbanken (CC BY 4.0) og FN’s befolkningsafdeling (CC BY 3.0 IGO). Tallene fra Verdensbanken opdateres af sig selv.</p>`);
+  if (!D) return; if (visning === 'storbyer') luk(); valgt = null; Kort.vaelg(null); Kort.maerk(null); const v = k => D.verden && D.verden[k] && k !== 'SM.POP.NETM' ? fmt(k, D.verden[k][0], true) : '';
+  vis('kultur', AtlasSprog.skabelon`<h2>Kulturgeografi</h2><p class="tekst">Hvor bor menneskene, hvor gamle er de, hvad taler og tror de, hvor flytter de hen, og hvem går i skole? Vælg et emne, så skifter kortet.</p>${KULTUR.map(([n, a]) => AtlasSprog.skabelon`<h3>${esc(n)}</h3><div class="klas">${a.map(k => KSIDE[k] ? AtlasSprog.skabelon`<button data-kul="${k}"><b>${esc(KSIDE[k][0])}</b><span>${esc(KSIDE[k][1])}</span></button>` : D.def[k] ? AtlasSprog.skabelon`<button data-kul="${k}"><b>${esc(D.def[k].n)}</b><span>${esc(D.def[k].f)}</span>${v(k) ? AtlasSprog.skabelon`<small class="kv">Verden<br><b>${esc(v(k))}</b></small>` : ''}</button>` : '').join('')}</div>`).join('')}<p class="kilde">Kilder: Verdensbanken (CC BY 4.0) og FN’s befolkningsafdeling (CC BY 3.0 IGO). Kortene over religion og sprog har deres egne kilder. Tallene fra Verdensbanken opdateres af sig selv.</p>`);
   history.replaceState(null, '', '#kultur');
 }
-const kulturAabn = k => k === 'pyramide' ? pyramide() : k === 'storbyer' ? storbyer() : kulturTal(k);
+const kulturAabn = k => k === 'pyramide' ? pyramide() : k === 'storbyer' ? storbyer() : k === 'religion' ? religion('') : k === 'sprog' ? sprogfam(0) : kulturTal(k);
 function kulturTal(k, saet = true) {
   if (!D || !D.def[k] || !KTEKST[k]) return kultur(); if (visning === 'storbyer') luk(); valgt = null; Kort.vaelg(null); Kort.maerk(null);
   if (saet) { if (rejse) rejsSlut(); $('#tema').value = k; stil('tema', k); }

@@ -5,7 +5,7 @@
 // ================================================= rangliste, sammenligning, dagens land
 let rgV = 1, rgS = true, rgD = '';
 const temaValg = v => { return talGrupper().map(([n, a]) => AtlasSprog.skabelon`<optgroup label="${esc(n)}">${a.map(k => AtlasSprog.skabelon`<option value="${k}"${k === v ? ' selected' : ''}>${esc(D.def[k].n)}</option>`).join('')}</optgroup>`).join(''); };
-const temaListe = v => { $('#tema').innerHTML = temaValg(D.def[v] ? v : 'EN.POP.DNST') + AtlasSprog.skabelon`<optgroup label="Politik"><option value="${ALLI}"${v === ALLI ? ' selected' : ''}>Forsvarsalliancer</option></optgroup>`; };
+const temaListe = v => { $('#tema').innerHTML = temaValg(D.def[v] ? v : 'EN.POP.DNST') + AtlasSprog.skabelon`<optgroup label="Politik"><option value="${ALLI}"${v === ALLI ? ' selected' : ''}>Forsvarsalliancer</option></optgroup><optgroup label="Kultur"><option value="${RELI}"${v === RELI ? ' selected' : ''}>Religioner</option><option value="${SPRO}"${v === SPRO ? ' selected' : ''}>Sprogfamilier</option></optgroup>`; };
 const iDel = (k, d) => !d || (d === 'Norden' ? NORDEN.includes(k) : L[k].kd === d);
 function rangliste(k = husk.rang || 'AG.SRF.TOTL.K2') {
   if (!D.def[k]) k = AREAL;

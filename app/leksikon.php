@@ -161,6 +161,19 @@ final class Leksikon
         return ['grupper' => array_map(fn($q) => $this->t($q), self::$ord['grupper']), 'ord' => $o];
     }
 
+    /** Religionerne i landet: [[navn, procent], …] og årstal. Tomt, hvis kilden ikke har tal. */
+    const RELIGION = ['k' => 'Katolikker', 'p' => 'Protestanter', 'o' => 'Ortodokse', 'c' => 'Andre kristne', 'm' => 'Muslimer', 'h' => 'Hinduer', 'b' => 'Buddhister', 'j' => 'Jøder', 'f' => 'Folkereligioner', 'x' => 'Andre religioner eller blandet', 'n' => 'Uden religion', 'u' => 'Ikke oplyst'];
+    public function religion(string $k): array
+    {
+        static $d = null;
+        $d ??= json_decode((string)@file_get_contents(__DIR__ . '/../kort/religion.json'), true) ?: [];
+        $a = $d[$k]['a'] ?? [];
+        arsort($a);
+        $ud = [];
+        foreach ($a as $g => $v) if ($g !== 'u' && $v >= 1) $ud[] = [$this->t(self::RELIGION[$g]), (float)$v];
+        return [$ud, (int)($d[$k]['y'] ?? 0)];
+    }
+
     // ---------------------------------------------------------------- hvilke sider findes
     /** Ubeboede øer har for lidt at fortælle til at komme med i en søgemaskine */
     public function medLand(string $k): bool { return !empty($this->lande[$k]['bef'][0]); }

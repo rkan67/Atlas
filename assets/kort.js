@@ -70,7 +70,7 @@ const Kort = (() => {
     const sh = (t, k) => { const o = g.createShader(t); g.shaderSource(o, k); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); return o; };
     const p = g.createProgram();
     g.attachShader(p, sh(g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
-    g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;uniform vec2 r,t;uniform float s,l0,p0,gl,nat;uniform vec3 sol;uniform float fp;uniform sampler2D b,ly,vj,zi,zp,sk;const float PI=3.14159265;
+    g.attachShader(p, sh(g.FRAGMENT_SHADER, `precision highp float;uniform vec2 r,t;uniform float s,l0,p0,gl,nat;uniform vec3 sol;uniform float fp;uniform sampler2D b,ly,vj,zi,zp,sk;uniform float zn;const float PI=3.14159265;
       void main(){vec2 q=vec2(gl_FragCoord.x-t.x,gl_FragCoord.y-(r.y-t.y))/s;float la,lo;
         if(gl>.5){float d=dot(q,q);if(d>1.)discard;float z=sqrt(1.-d),cp=cos(p0),sp=sin(p0);la=asin(clamp(z*sp+q.y*cp,-1.,1.));lo=l0+atan(q.x,z*cp-q.y*sp);}
         else{if(abs(q.y)>1.3174)discard;float l=q.y,l2,l6;for(int i=0;i<7;i++){l2=l*l;l6=l2*l2*l2;l-=(l*(1.340264-.081106*l2+l6*(.000893+.003796*l2))-q.y)/(1.340264-.243318*l2+l6*(.006251+.034164*l2));}
@@ -78,7 +78,7 @@ const Kort = (() => {
           float x=.8660254*q.x*(1.340264-.243318*l2+l6*(.006251+.034164*l2))/cos(l);if(abs(x)>PI)discard;lo=l0+x;}
         vec2 uv=vec2(fract(lo/(2.*PI)+.5),.5-la/PI);
         if(nat>2.5){vec3 f=vec3(0.);float st=max(fp,1./8192.)/3.,sx=st/max(cos(la),.05);      // klassekort: gennemsnit af 9 felter, så grænserne bliver bløde
-          for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){float n=floor(texture2D(zi,uv+vec2(float(i)*sx,float(j)*st*2.)).r*31.875+.5);f+=texture2D(zp,vec2((n+.5)/32.,.5)).rgb;}
+          for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){float n=floor(texture2D(zi,uv+vec2(float(i)*sx,float(j)*st*2.)).r*(zn-.125*zn/32.)+.5);f+=texture2D(zp,vec2((n+.5)/zn,.5)).rgb;}
           gl_FragColor=vec4(f/9.*clamp(texture2D(sk,uv).r*1.5,.7,1.16),1.);return;}
         if(nat>1.5){gl_FragColor=texture2D(vj,uv);return;}
         if(nat<.5){gl_FragColor=vec4(texture2D(b,uv).rgb,1.);return;}
@@ -88,7 +88,7 @@ const Kort = (() => {
     g.linkProgram(p); g.useProgram(p);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
     g.enableVertexAttribArray(0); g.bindAttribLocation(p, 0, 'a'); g.linkProgram(p); g.useProgram(p); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-    const u = n => g.getUniformLocation(p, n), U = {}; ['r', 't', 's', 'l0', 'p0', 'gl', 'nat', 'sol', 'b', 'ly', 'vj', 'fp', 'zi', 'zp', 'sk'].forEach(n => U[n] = u(n));
+    const u = n => g.getUniformLocation(p, n), U = {}; ['r', 't', 's', 'l0', 'p0', 'gl', 'nat', 'sol', 'b', 'ly', 'vj', 'fp', 'zi', 'zp', 'sk', 'zn'].forEach(n => U[n] = u(n));
     g.uniform1i(U.b, 0); g.uniform1i(U.ly, 1); g.uniform1i(U.vj, 2); g.uniform1i(U.zi, 3); g.uniform1i(U.zp, 4); g.uniform1i(U.sk, 5); let vt = null, zt = {}, pt = null;
     const lag1 = (plads, tk, im, form, filt, w = g.CLAMP_TO_EDGE) => { g.activeTexture(g.TEXTURE0 + plads); g.bindTexture(g.TEXTURE_2D, tk); if (im) g.texImage2D(g.TEXTURE_2D, 0, form, form, g.UNSIGNED_BYTE, im); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, filt); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, filt); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, w); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); };
     g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE);
@@ -107,7 +107,7 @@ const Kort = (() => {
       skygge(im) { if (im.width <= g.getParameter(g.MAX_TEXTURE_SIZE)) lag1(5, g.createTexture(), im, g.RGB, g.LINEAR, g.REPEAT); },
       zone(o) {                            // o.im: klassenumre i gråtoner, o.pal: 32 farver
         if (!zt[o.id]) { let im = o.im; const mx = g.getParameter(g.MAX_TEXTURE_SIZE); if (im.width > mx) { const c2 = document.createElement('canvas'); c2.width = Math.min(4096, mx); c2.height = c2.width / 2; const q = c2.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(im, 0, 0, c2.width, c2.height); im = c2; } zt[o.id] = g.createTexture(); lag1(3, zt[o.id], im, g.LUMINANCE, g.NEAREST, g.REPEAT); }
-        g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, zt[o.id]); lag1(4, pt ??= g.createTexture(), new ImageData(new Uint8ClampedArray(o.pal), 32, 1), g.RGBA, g.NEAREST);
+        g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, zt[o.id]); lag1(4, pt ??= g.createTexture(), new ImageData(new Uint8ClampedArray(o.pal), o.n || 32, 1), g.RGBA, g.NEAREST); g.uniform1f(U.zn, o.n || 32);
       },
       tegn(sol) {
         if (cv.width !== c.width || cv.height !== c.height) { cv.width = c.width; cv.height = c.height; }
@@ -153,7 +153,7 @@ const Kort = (() => {
     const fys = !erhv && !dyr && !bob && (!!felt || v.stil === 'fysisk'), tm = !felt && !erhv && !dyr && !bob && v.stil === 'tema' && tema;
     x.setTransform(D, 0, 0, D, 0, 0); x.lineJoin = 'round'; x.fillStyle = v.globus ? '#22364a' : '#f4f1e8'; x.fillRect(0, 0, W, H);
     x.beginPath(); sti({ type: 'Sphere' }); x.fillStyle = tm ? '#e3ebef' : '#bcdcee'; x.fill();
-    const hi = !quiz && !felt && !erhv && !dyr && !bob && v.stil === 'historisk' && hist, zo = !quiz && !felt && !erhv && !dyr && !bob && v.stil === 'klima' && zone, r = !quiz && (zo || (fys || hi) && relief.ok && relief.klar); if (zo) zoneTegn(); else if (r) relief.tegn(); const ude = k => fokus && !fokus.has(k);
+    const hi = !quiz && !felt && !erhv && !dyr && !bob && v.stil === 'historisk' && hist, zo = !quiz && !felt && !erhv && !dyr && !bob && zone && (zone.tema ? v.stil === 'tema' && !tema : v.stil === 'klima'), r = !quiz && (zo || (fys || hi) && relief.ok && relief.klar); if (zo) zoneTegn(); else if (r) relief.tegn(); const ude = k => fokus && !fokus.has(k);
     if (lag.net) {
       const tr = v.k > 24 ? 1 : v.k > 9 ? 2 : v.k > 4 ? 5 : v.k > 1.8 ? 10 : 20;
       const g = G.geoGraticule().step([tr, tr]);
@@ -252,9 +252,10 @@ const Kort = (() => {
   function zoneNr(im, g) {                 // klassens nummer i et punkt
     zc.drawImage(im, Math.min(im.width - 1, Math.floor((g[0] + 180) / 360 * im.width)), Math.min(im.height - 1, Math.floor((90 - g[1]) / 180 * im.height)), 1, 1, 0, 0, 1, 1); return Math.round(zc.getImageData(0, 0, 1, 1).data[0] / 8);
   }
+  const pixel = (im, g) => { zoneNr(im, g); return zc.getImageData(0, 0, 1, 1).data; };
   function zoneGrov() {                    // uden WebGL: små felter
     if (!zone.lille) { const q = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); q.canvas.width = 2048; q.canvas.height = 1024; q.imageSmoothingEnabled = false; q.drawImage(zone.im, 0, 0, 2048, 1024); zone.lille = q.getImageData(0, 0, 2048, 1024).data; }
-    const n = bev ? 6 : 3; for (let py = 0; py < H; py += n) for (let px = 0; px < W; px += n) { const g = proj.invert([px, py]); if (!g || !isFinite(g[0])) continue; const q = proj(g); if (!q || Math.hypot(q[0] - px, q[1] - py) > 1) continue; const i = Math.round(zone.lille[(Math.min(1023, Math.floor((90 - g[1]) / 180 * 1024)) * 2048 + Math.min(2047, Math.floor((g[0] + 180) / 360 * 2048))) * 4] / 8) * 4, d = zone.pal; x.fillStyle = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; x.fillRect(px, py, n, n); }
+    const n = bev ? 6 : 3; for (let py = 0; py < H; py += n) for (let px = 0; px < W; px += n) { const g = proj.invert([px, py]); if (!g || !isFinite(g[0])) continue; const q = proj(g); if (!q || Math.hypot(q[0] - px, q[1] - py) > 1) continue; const i = Math.round(zone.lille[(Math.min(1023, Math.floor((90 - g[1]) / 180 * 1024)) * 2048 + Math.min(2047, Math.floor((g[0] + 180) / 360 * 2048))) * 4] / (256 / (zone.n || 32))) * 4, d = zone.pal; x.fillStyle = `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`; x.fillRect(px, py, n, n); }
   }
   // ---- havstrømme: bløde kurver med pil, røde er varme og blå er kolde
   const KURVE = new Map();
@@ -770,7 +771,7 @@ const Kort = (() => {
       }
       niveau = n; sorterByer(); bestil();
     },
-    zone(o) { zone = o; if (o && relief.ok) relief.zone(o); bestil(); }, skygge(im) { if (relief.ok) { relief.skygge(im); bestil(); } }, zoneNr, rejser(o) { rejser = o; bestil(); }, rute, stroem(o) { stroem = o; bestil(); },
+    zone(o) { zone = o; if (o && relief.ok) relief.zone(o); bestil(); }, skygge(im) { if (relief.ok) { relief.skygge(im); bestil(); } }, zoneNr, pixel, rejser(o) { rejser = o; bestil(); }, rute, stroem(o) { stroem = o; bestil(); },
     her(t) { herTil = t; }, engang(f) { engang = f; }, mine(o) { mine = o; bestil(); }, finKlar(f) { if (fin.length) f(); else vedFin = f; }, landHer(g) { for (const f of fin.length ? fin : hoej) if (lande[f.properties.k] && G.geoDistance(g, f.m) <= f.r + .01 && G.geoContains(f, g)) return f.properties.k; return null; },
     async omraader() { const t = await fetch('kort/omraader.json?v=' + window.VERSION).then(r => { if (!r.ok) throw Error(AtlasSprog.tekst('Områderne mangler')); return r.json(); }); return G.feature(t, t.objects.x).features.filter(f => f.geometry).map(opmaal); },
     vejr(o) { vejr = o; if (o && relief.ok) relief.vejr(o.im); bestil(); vind(); }, vejrVed: (a, g) => gitter(a, g[0], g[1]), vindLaerred: vc,

@@ -25,6 +25,8 @@ function aabnHash(h, flyv = true) {        // åbner et opslag ud fra adressen; 
   if ((m = /^arv=(\w+)$/.exec(h))) { const i = arv.findIndex(q => String(q.whs) === m[1]); if (i >= 0) { visArv(i, flyv); return true; } }
   if ((m = /^park=([\w-]+)$/.exec(h))) return parkAabn(m[1], flyv);
   if ((m = /^dyr=([a-z]+)$/.exec(h)) && DYR.D.some(d => d.id === m[1])) { dyreliv(m[1]); return true; } if ((m = /^kultur(?:=([A-Z0-9.]+))?$/.exec(h))) { m[1] && KTEKST[m[1]] ? kulturTal(m[1], !rejse || rejse.k !== m[1]) : kultur(); return true; } if ((m = /^pyramide(?:=(\w{3}))?$/.exec(h))) { pyramide(m[1]); return true; } if ((m = /^storbyer(?:=(\d{4}))?$/.exec(h))) { storbyer(m[1] ? +m[1] : null, null, flyv); return true; }
+  if ((m = /^religion(?:=(\w))?$/.exec(h))) { religion(m[1] || ''); return true; } if ((m = /^tro=(\w{3})$/.exec(h)) && L[m[1]]) { relV = ''; $('#tema').value = RELI; stil('tema', RELI); relLand(m[1]); return true; }
+  if ((m = /^sprogfamilie(?:=([a-z]+))?$/.exec(h))) { sprogfam(Math.max(0, SPG.findIndex(q => q && q.k === m[1]))); return true; } if ((m = /^sprog=([a-z0-9]{8})$/.exec(h))) { const c = m[1]; sprHent().then(() => { const i = sprD.s.findIndex(q => q && q.kode === c); sprG = 0; i > 0 ? sprogVis(i, null, flyv) : sprogfam(0); }).catch(() => sprogfam(0)); return true; }
   if ((m = /^storby=(.+)$/.exec(h))) { const n = m[1]; stbHent().then(d => { const b = d.b.find(q => q.da === n); storbyer(null, b ? b.i : null, flyv); }).catch(() => storbyer()); return true; } if (h === 'ordbog') { ordbog(); return true; } if ((m = /^ord=([a-z]+)$/.exec(h)) && OID.has(m[1])) { begreb(m[1], flyv); return true; } return false;
 }
 function senest() {

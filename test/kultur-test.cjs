@@ -1,0 +1,11 @@
+// Data til kortene over religion og sprog. Kør: node test/kultur-test.cjs
+'use strict';
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), j = f => JSON.parse(fs.readFileSync(path.join(R, f), 'utf8')); let fejl = 0;
+const er = (ok, n) => { if (!ok) { fejl++; console.log('FEJL ' + n); } }, L = j('kort/lande.json'), rel = j('kort/religion.json'), sp = j('kort/sprog.json'), js = fs.readFileSync(path.join(R, 'assets/app/sprogrel.js'), 'utf8'), en = j('sprog/en.json');
+for (const [k, q] of Object.entries(rel)) { er(L[k], 'ukendt land ' + k); if (q.a) { const s = Object.values(q.a).reduce((a, b) => a + b, 0); er(s > 31 && s < 102 && (s > 89 || k === 'RUS'), `${k}: tallene giver ${s.toFixed(1)}`); er(Object.keys(q.a).every(g => 'kpocmhbjfxnu'.includes(g)), k + ': ukendt gruppe'); } else er(q.t, k + ': hverken tal eller tekst'); }
+er(Object.values(L).filter(l => l.selv && !rel[l.k]).length <= 1, 'selvstændige stater uden religion'); er(rel.DNK.a.p === 71.4 && rel.IND.a.h === 79.8 && rel.ISR.a.j === 73.5, 'kendte tal');
+const g = [...js.matchAll(/^  \['([a-z]+)', '([^']+)', '.?', '#[0-9a-f]{6}', '([^']+)'\]/gm)]; er(g.length === 36 && sp.a.length === 37, 'sproggrupper: ' + g.length); for (const q of g) er(en[q[2]] && en[q[3]], 'mangler på engelsk: ' + q[2]);
+er(Math.abs(sp.a.reduce((a, b) => a + b, 0) - 100) < 12, 'andele af landjorden'); er(sp.s.length > 4000, 'antal sprog'); const koder = new Set();
+for (const q of sp.s) { er(q[0] && q[2] > 0 && q[2] < 37 && q[5] >= 0 && q[5] < 7 && Math.abs(q[6]) <= 180 && Math.abs(q[7]) <= 90 && q[8].length % 3 === 0 && (q[8].match(/.{3}/g) || []).every(k => L[k]), 'sprog ' + q[0]); if (q[4]) { er(!koder.has(q[4]), 'to gange ' + q[4]); koder.add(q[4]); } }
+const navn = n => sp.s.find(q => q[1] === n), grp = n => g[navn(n)[2] - 1][1]; for (const [n, k] of Object.entries({ dansk: 'germansk', finsk: 'uralsk', ungarsk: 'uralsk', swahili: 'bantu', hindi: 'indoarisk', tamil: 'dravidisk', grønlandsk: 'inuit', baskisk: 'baskisk', malagassisk: 'austronesisk', vietnamesisk: 'austroasiatisk', hausa: 'tchadisk', persisk: 'iransk', nordsamisk: 'uralsk' })) er(navn(n) && grp(n) === k, `${n} skal være ${k}`);
+if (fejl) process.exit(1); console.log(`Kulturtest bestået: ${Object.keys(rel).length} lande og ${sp.s.length} sprog.`);
