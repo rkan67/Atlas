@@ -100,7 +100,7 @@ Fjorten store rejser fra Leif den Lykkelige til Knud Rasmussen.
 ## Hvor præcist er det?
 Ruterne viser hovedtrækkene. Fra de ældste rejser findes der kun fortællinger, så dem ved man mindst om. Længden er målt på kortets rute, ikke i skibets logbog.`],
 ['Kulturgeografi', `
-Hvor bor menneskene, hvor gamle er de, hvor flytter de hen, og hvem går i skole?
+Hvor bor menneskene, hvor gamle er de, hvad taler og tror de, hvor flytter de hen, og hvem går i skole?
 - Vælg Kulturgeografi i menuen Oplev, og vælg et emne. Kortet skifter, og panelet fortæller, hvad du ser.
 - Se udviklingen på kortet afspiller årene, og Hele ranglisten viser alle lande.
 ## Befolkningspyramiden
@@ -109,12 +109,20 @@ Hvor bor menneskene, hvor gamle er de, hvor flytter de hen, og hvem går i skole
 - Vælg et andet land under Sammenlign med. Det tegnes som et orange omrids.
 - Behold omridset gemmer årets figur, så du kan sammenligne med et andet år.
 - Knappen findes også på hvert landeopslag.
+## Religioner
+- Kortet viser den største religion i hvert land. Striber betyder, at to er næsten lige store.
+- Vælg en enkelt religion i listen for at se, hvor stor en del af befolkningen den har i hvert land.
+- Klik på et land for at se hele fordelingen. Den findes også på landeopslaget.
+## Sprog og sprogfamilier
+- Farven viser sprogfamilien. Klik på kortet for at se, hvilket sprog der tales, hvem det er i familie med, og om det er truet.
+- Klik på en farve i forklaringen for at fremhæve familien, eller søg efter et sprog i panelet.
+- Hvert sted har kun ét sprog på kortet, også hvor folk taler flere.
 ## Verdens største byområder
 - Cirklens areal viser, hvor mange der bor i byen. Klik på en by for at se dens udvikling fra 1975 til 2050.
 - Røde cirkler er FN’s tal, og lilla er en fremskrivning.
 - FN tæller sammenhængende, tæt bebyggelse og ikke kommuner. Derfor kan tallene være anderledes, end du er vant til.
 ## Hvor nye er tallene?
-Tallene fra Verdensbanken opdateres af sig selv, og årstallet står ved hvert land. Bytallene er fra FN’s udgave fra 2025 og følger med programmet.`],
+Tallene fra Verdensbanken opdateres af sig selv, og årstallet står ved hvert land. Bytallene er fra FN’s udgave fra 2025 og følger med programmet. Det gør kortene over religion og sprog også, så de ændrer sig kun med nye udgaver af atlasset.`],
 ['Erhvervskort', `
 Som i skoleatlasset viser symbolerne, hvor verdens varer kommer fra: landbrug, fiskeri, energi, råstoffer og industri.
 - Vælg Erhvervskort i menuen Oplev, eller brug tasten 9.

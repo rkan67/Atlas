@@ -1,4 +1,4 @@
-ATLAS – webudgave 1.26.0
+ATLAS – webudgave 1.27.0
 Copyright © Rasmus Andersen
 
 SÅDAN KOMMER DU I GANG
@@ -75,6 +75,8 @@ KILDER OG LICENSER
 Natural Earth (public domain): grænser, floder, søer, navne
 NASA Blue Marble, topografi og Black Marble (public domain): det fysiske kort og byernes lys
 GeoNames (CC BY 4.0): mindre byer
+Glottography efter Asher og Moseley (2007) og Glottolog 5.4 (begge CC BY 4.0), bearbejdet: sprogkortet
+CIA World Factbook (offentlig ejendom): religioner
 FN, World Urbanization Prospects 2025 (CC BY 3.0 IGO): verdens største byområder i kort/storbyer.json
   Ændret: byer over cirka 1 mio. er valgt ud, tallene er afrundet, og navne er oversat til dansk.
 Rubel m.fl. (2017), Køppen-Geiger, via kgcPy (BSD-licens, Case Western Reserve University m.fl.): klimazoner

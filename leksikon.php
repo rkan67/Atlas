@@ -124,6 +124,8 @@ if ($findes) header('Cache-Control: public, max-age=3600');
     $rk($t('Hovedstad'), $e($hs));
     $rk($t('Verdensdel'), $t($l['kd']));
     $rk($t('Officielle sprog'), $li($l['sprog']));
+    [$rel, $raar] = $x->religion($id);
+    $rk($t('Religion'), $e(implode(', ', array_map(static fn($q) => $q[0] . ' ' . $x->tal($q[1], $q[1] < 10 ? 1 : 0) . ' %', $rel))) . ($rel && $raar ? " ($raar)" : ''));
     $rk($t('Nabolande'), implode(', ', array_map(static fn($k) => $link('land', $k, $x->navn($k)), $nabo)) ?: ($id === 'ATA' ? '' : $t('Ingen landegrænser')));
     $rk($t('Styreform'), $li($x->fakta($id, 'form')));
     $rk($t('Statsoverhoved'), $li($x->fakta($id, 'stat')));
@@ -153,7 +155,7 @@ if ($findes) header('Cache-Control: public, max-age=3600');
 <h2><?= $t('UNESCO’s verdensarv') ?> (<?= count($arv) ?>)</h2>
 <ul><?php foreach ($arv as $q): ?><li><?= $e($q[0]) ?><?= $q[1] ? ' <small>' . (int)$q[1] . '</small>' : '' ?></li><?php endforeach ?></ul>
 <?php endif ?>
-<p class="kilde"><?= $t('Kilder: Verdensbanken (CC BY 4.0), Wikidata (CC0), GeoNames (CC BY 4.0), Natural Earth, world-countries (ODbL)') ?></p>
+<p class="kilde"><?= $t('Kilder: Verdensbanken (CC BY 4.0), Wikidata (CC0), GeoNames (CC BY 4.0), CIA World Factbook, Natural Earth, world-countries (ODbL)') ?></p>
 <?php elseif ($slags === 'tal'): ?>
 <h1><?= $t('{0}: rangliste over verdens lande', $h) ?></h1>
 <p><?= $t($f) ?>.</p>

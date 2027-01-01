@@ -89,7 +89,7 @@ echo Seo::hoved($titel, $o('Gratis verdensatlas på nettet. Fysiske, politiske o
 <script src="assets/dyr.js?v=<?= $v ?>"></script>
 <script src="assets/ordbog.js?v=<?= $v ?>"></script>
 <?php // Programmet. Rækkefølgen betyder noget: app.js starter atlasset og skal stå sidst.
-foreach (['faelles', 'grafer', 'opslag', 'soegning', 'tabeller', 'tema', 'klassikere', 'jorden', 'tid', 'uro', 'historisk', 'vejrkort', 'her', 'steder', 'data', 'offline', 'quiz', 'krige', 'erhverv', 'parker', 'dyreliv', 'kultur', 'ordbog', 'senest', 'del', 'meld'] as $del): ?>
+foreach (['faelles', 'grafer', 'opslag', 'soegning', 'tabeller', 'tema', 'klassikere', 'jorden', 'tid', 'uro', 'historisk', 'vejrkort', 'her', 'steder', 'data', 'offline', 'quiz', 'krige', 'erhverv', 'parker', 'dyreliv', 'kultur', 'sprogrel', 'ordbog', 'senest', 'del', 'meld'] as $del): ?>
 <script src="assets/app/<?= $del ?>.js?v=<?= $v ?>"></script>
 <?php endforeach ?>
 <script src="assets/app.js?v=<?= $v ?>"></script>

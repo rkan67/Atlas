@@ -1,5 +1,13 @@
 # Ændringer / Changelog
 
+## 1.27.0 (2027-01-01)
+
+Human geography, part 2: religion and language.
+
+- New map of religions: the largest in each country, or the share of one religion at a time, with the breakdown for every country (CIA World Factbook, public domain).
+- New map of language families with 4,183 language areas. Click anywhere to see which language is spoken, what it is related to and whether it is endangered, or search for a language (Glottography and Glottolog 5.4, CC BY 4.0).
+- Religion is also shown in the country entries and in the encyclopedia.
+
 ## 1.26.0 (2026-12-31)
 
 The atlas can be found by search engines.

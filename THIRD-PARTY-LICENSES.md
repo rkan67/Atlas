@@ -9,6 +9,8 @@ Atlas itself is licensed under the GNU AGPL 3.0 (see [LICENSE](LICENSE)). The pa
 | NASA Blue Marble, Black Marble and topography | `kort/*.jpg` | Public domain |
 | GeoNames | `kort/byer_*.json` | CC BY 4.0 |
 | United Nations, DESA, Population Division (2025), World Urbanization Prospects: The 2025 Revision (modified: cities selected, figures rounded, names translated) | `kort/storbyer.json` | CC BY 3.0 IGO |
+| Language areas: Glottography, digitised by the Glottography project from Asher, R. E. & Moseley, C. (eds.) 2007, *Atlas of the World’s Languages*, 2nd edn. Language names, families and endangerment: Hammarström, Forkel, Haspelmath & Bank 2026, *Glottolog 5.4* (both modified: turned into a grid, grouped, small gaps filled, some areas corrected, Northern Sami and some islands added by hand, names translated) | `kort/sprog.png`, `kort/sprog.json` | CC BY 4.0 |
+| CIA World Factbook via factbook.json (modified: religions grouped, Panama from an earlier edition) | `kort/religion.json` | Public domain |
 | Köppen-Geiger, Rubel et al. (2017), via kgcPy (modified) | `kort/klima.png` | BSD 3-Clause, see `kort/klima-LICENS.txt` |
 | RESOLVE Ecoregions 2017, Dinerstein et al., via Biome Atlas (modified) | `kort/planter.png` | CC BY 4.0 |
 | Timezone Boundary Builder, OpenStreetMap contributors | `kort/tidszoner.json` | ODbL 1.0 |

@@ -16,10 +16,11 @@ function verdensdel(d, flyv = true) {
   if (d) { const s = [...fok].filter(k => L[k].selv).length, b = [...fok].reduce((a, k) => a + (vaerdi('SP.POP.TOTL', k) || 0), 0); o.innerHTML = AtlasSprog.skabelon`<b>${esc(AtlasSprog.tekst(d))}</b>${s ? AtlasSprog.saetning`${s} selvstændige stater · ${mia(b)} indbyggere` : AtlasSprog.tekst('Ingen fast befolkning')}`; if (flyv) Kort.til(...DELE[d]); } else if (flyv) Kort.til(12, 20, 1);
   stil(Kort.v.stil);
 }
-const ALLI = 'ALLIANCER';
+const ALLI = 'ALLIANCER', RELI = 'RELIGION', SPRO = 'SPROG';   // emner, der ikke er tal
+const KUL = { [RELI]: [() => relKort(), () => religion(relV, false), () => relTitel()], [SPRO]: [() => sprKort(), () => sprogfam(sprG, false), () => sprTitel()] };
 function stil(s, k = $('#tema').value) {
-  if (s !== 'historisk' && hi) { Kort.v.stil = s; hSlut(); } const nyH = s === 'historisk' && !hi; Kort.v.stil = s; if (nyH) hStart(); gem('stil', s); $$('#stil button').forEach(b => b.setAttribute('aria-pressed', b.dataset.stil === s)); $('#tema').hidden = $('#rejs').hidden = s !== 'tema'; if (s !== 'tema' && rejse) rejsSlut(); const f = $('#forklaring'); f.hidden = s !== 'tema'; $('#kvalg').hidden = s !== 'klima'; f.classList.toggle('zoner', s === 'klima' || s === 'tema' && k === ALLI); if (visning === 'alliance' && !(s === 'tema' && k === ALLI)) luk(); if (s === 'klima') return zKort($('#kvalg').value); if (visning === 'klima') luk();
-  if (s !== 'tema') return Kort.bestil(); gem('tema', k); if (k === ALLI) { $('#rejs').hidden = true; if (rejse) rejsSlut(); return aKort(); } if (rejse) return rejse.k === k ? rejsTegn() : rejs(k);
+  if (s !== 'historisk' && hi) { Kort.v.stil = s; hSlut(); } const nyH = s === 'historisk' && !hi; Kort.v.stil = s; if (nyH) hStart(); gem('stil', s); $$('#stil button').forEach(b => b.setAttribute('aria-pressed', b.dataset.stil === s)); $('#tema').hidden = $('#rejs').hidden = s !== 'tema'; if (s !== 'tema' && rejse) rejsSlut(); const f = $('#forklaring'); f.hidden = s !== 'tema'; $('#kvalg').hidden = s !== 'klima'; f.classList.toggle('zoner', s === 'klima' || s === 'tema' && (k === ALLI || !!KUL[k])); if (visning === 'religion' && !(s === 'tema' && k === RELI) || visning === 'sprog' && !(s === 'tema' && k === SPRO)) luk(); if (visning === 'alliance' && !(s === 'tema' && k === ALLI)) luk(); if (s === 'klima') return zKort($('#kvalg').value); if (visning === 'klima') luk();
+  if (s !== 'tema') return Kort.bestil(); gem('tema', k); if (k === ALLI) { $('#rejs').hidden = true; if (rejse) rejsSlut(); return aKort(); } if (KUL[k]) { $('#rejs').hidden = true; if (rejse) rejsSlut(); return KUL[k][0](); } if (rejse) return rejse.k === k ? rejsTegn() : rejs(k);
   const a = Object.entries(D.tal[k] || {}).filter(([q]) => L[q] && L[q].f && (!fok || fok.has(q))).map(q => q[1][0]).filter(v => !usikker(k, v)).sort((p, q) => p - q);
   temaFarver(k, a, q => { const v = vaerdi(k, q); return usikker(k, v) ? null : v; }, kildeK(k) + (t => t ? ', ' + t : '')(aarSpan(Object.entries(D.tal[k] || {}).filter(([q]) => L[q] && (!fok || fok.has(q))).map(q => q[1]))));
 }
@@ -99,5 +100,5 @@ async function rejs(k, oensk) {
   if (mit === rNr) { b.disabled = false; b.textContent = AtlasSprog.tekst('Tidsrejse'); }
 }
 function rejsSlut() { rejsStop(); rNr++; rejse = null; $('#rejseboks').hidden = true; $('#ramme').classList.remove('rejser'); const b = $('#rejs'); b.setAttribute('aria-pressed', false); b.disabled = false; b.textContent = AtlasSprog.tekst('Tidsrejse'); }
-const rejsSkift = () => { if (rejse) { rejsSlut(); stil('tema'); } else { if ($('#tema').value === ALLI) $('#tema').value = 'SP.DYN.LE00.IN'; if (Kort.v.stil !== 'tema' || visning === 'alliance') stil('tema'); rejs($('#tema').value); } };
+const rejsSkift = () => { if (rejse) { rejsSlut(); stil('tema'); } else { if ($('#tema').value === ALLI || KUL[$('#tema').value]) $('#tema').value = 'SP.DYN.LE00.IN'; if (Kort.v.stil !== 'tema' || visning === 'alliance') stil('tema'); rejs($('#tema').value); } };
 $('#rejs').onclick = $('#rluk').onclick = rejsSkift; $('#rspil').onclick = rejsSpil; $('#rskyd').oninput = e => { rejsStop(); rejsAar(+e.target.value); }; $('#rfart').onchange = () => { if (rTid) { rejsStop(); rejsSpil(); } };
